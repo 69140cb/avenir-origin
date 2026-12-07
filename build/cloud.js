@@ -19,7 +19,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data');if(r.error)throw r.error;const got={};(r.data||[]).forEach(x=>got[x.key]=x.data);
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.last[k]=JSON.stringify(got[k])}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();saveSoon()}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon()}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -199,3 +199,11 @@ async function acctPrefill(){const c=cloud.client;if(!c||!MYAC||!MYAC.clients.le
  if(['name','company','phone','address','cp','city'].every(k=>(c[k]||'')===(want[k]||'')))return;
  const r=await sb.rpc('ao_update_profile',{p_name:want.name,p_company:want.company,p_phone:want.phone,p_address:want.address,p_cp:want.cp,p_city:want.city});
  if(!r.error){Object.assign(cloud.client,want);renderAcct()}}
+
+/* ---------- Lecture automatique en ligne via l'API Claude (fonction serveur ao-read, clé côté serveur) ---------- */
+const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of (opt.images||[]).slice(0,4)){images.push({data:await b64(im),mime:im.type||'image/jpeg'})}
+ const {data,error}=await sb.functions.invoke('ao-read',{body:{prompt,images,model:/high|sonnet/.test(opt.modelTier||'')?'sonnet':'haiku'}});
+ if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
+ return{text:data.text||''}}
+async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;if(S.mode==='adm')renderAdm()}else cloud.apiRead=false}catch(e){cloud.apiRead=false}}
