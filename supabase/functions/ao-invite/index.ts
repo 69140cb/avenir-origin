@@ -24,17 +24,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return out({ error: "Méthode non autorisée" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!;
-  let svc = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
-  if (!svc) { try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); svc = k.default || Object.values(k)[0] || ""; } catch { /* rien */ } }
-  if (!svc) return out({ error: "Clé serveur absente : configuration Supabase à vérifier" }, 500);
-  const admin = createClient(url, svc, { auth: { persistSession: false, autoRefreshToken: false } });
+  // Clé serveur : nouvelles clés secrètes (sb_secret_…) en priorité, ancienne clé service_role sinon.
+  const keys: string[] = [];
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); if (k.default) keys.push(k.default); keys.push(...(Object.values(k) as string[])); } catch { /* rien */ }
+  const sr = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"); if (sr) keys.push(sr);
+  let admin = null as null | ReturnType<typeof createClient>;
+  for (const k of [...new Set(keys)]) {
+    const c = createClient(url, k, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { error } = await c.from("ao_members").select("id").limit(1);
+    if (!error) { admin = c; break; }
+  }
+  if (!admin) return out({ error: "Clé serveur Supabase indisponible : configuration à vérifier" }, 500);
 
   // 1. L'appelant doit être le gérant connecté
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: me, error: eMe } = await admin.auth.getUser(token);
   if (eMe || !me?.user) return out({ error: "Connexion requise" }, 401);
   const { data: mg } = await admin.from("ao_members").select("id").eq("user_id", me.user.id).eq("role", "Gérant").eq("active", true).maybeSingle();
-  if (!mg) return out({ error: "Réservé au gérant" }, 403);
+  if (!mg) return out({ error: "Réservé au gérant connecté" }, 403);
 
   // 2. Données de l'invitation
   let b: Record<string, string> = {};

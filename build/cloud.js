@@ -19,7 +19,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data');if(r.error)throw r.error;const got={};(r.data||[]).forEach(x=>got[x.key]=x.data);
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.last[k]=JSON.stringify(got[k])}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await mergeInbox();saveSoon()}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();saveSoon()}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -29,6 +29,7 @@ function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
   [['tel',m.phone],['cp',m.cp],['city',m.city],['adresse',adr],['contact',m.company?m.name:'']].forEach(([k,v])=>{if(v&&!c[k]){c[k]=v}});
   if(m.role==='Client pro'&&c.type!=='Pro')c.type='Pro'});
  if(n)setTimeout(()=>toast(n+' nouveau(x) client(s) inscrit(s) sur la boutique'),900)}
+async function loadAccStatus(){try{const r=await sb.rpc('ao_account_status');if(r.error||!Array.isArray(r.data))return;const m={};r.data.forEach(x=>{if(x.email)m[x.email]={last:x.last_sign_in,mc:!!x.must_change,inv:x.invited_at}});S.acc=m}catch(e){}}
 async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id');if(r.error||!r.data||!r.data.length)return;let n=0;
  for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&p.email&&y.email.toLowerCase()===String(p.email).toLowerCase());if(c&&c.stage==='Prospect')c.stage='Client';
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:p.name||p.email,type:p.type||'Particulier',email:p.email,city:p.city||'',stage:'Client',notes:['Créé par une commande en ligne'],follow:''};S.clients.push(c)}
@@ -189,4 +190,4 @@ document.addEventListener('click',e=>{if(cloud.mustChange&&e.target&&e.target.id
 /* ---------- Invitation d'un client avec code provisoire (fonction serveur ao-invite) ---------- */
 if(sb)window.AO_INVITE=async o=>{const {data,error}=await sb.functions.invoke('ao-invite',{body:o});
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Invitation impossible');er.active=!!(b&&b.active);throw er}
- try{await loadMembers();syncFiches()}catch(x){}return data};
+ try{await loadMembers();syncFiches();await loadAccStatus()}catch(x){}return data};
