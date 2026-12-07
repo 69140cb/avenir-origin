@@ -57,9 +57,9 @@ function applyPro(){if(!cloud.client||cloud.client.role!=='Client pro'||proAppli
 function renderAcct(){const b=document.getElementById('acctBtn');if(!b)return;b.textContent=cloud.client?(cloud.client.name?cloud.client.name.split(' ')[0]:'Mon compte'):(cloud.member?'':'Se connecter');b.hidden=!!cloud.member}
 function authDialog(mode){cloud.mode=mode||'login';open(loginView().replace('<div class="login lgbox">','<div class="lgdlg">'))}
 async function acctView(tab){const c=cloud.client;if(!c)return authDialog('login');if(cloud.mustChange)return mcDialog();
- open(`<h2>Mon compte</h2><p class="sub">${esc(c.name||'')} · ${esc(c.email)} · ${c.role==='Client pro'?'Compte professionnel'+(proApplied?' (prix pro −'+proApplied+' %)':''):'Compte client'}</p>
+ open(`<h2>Mon compte</h2><p class="sub">${[c.name,c.email].filter(Boolean).map(esc).join(' · ')} · ${c.role==='Client pro'?'Compte professionnel'+(proApplied?' (prix pro −'+proApplied+' %)':''):'Compte client'}</p>
  <div class="tools acctabs" role="tablist">${ACT.map(([k,l])=>`<button class="chip" role="tab" data-acct="${k}">${l}</button>`).join('')}</div><div id="acpane"><p class="est">Chargement…</p></div>`);
- $('#dlg').classList.add('wide');await loadAccount();if(MYAC&&MYAC.clients.length){const s=$('#dlg .sub');if(s)s.innerHTML+=' · '+MYAC.clients.map(x=>'<b>'+esc(x.name)+'</b>').join(', ')+(MYAC.me&&MYAC.me.fonction?' ('+esc(MYAC.me.fonction)+')':'')}acctTab(tab||'res')}
+ $('#dlg').classList.add('wide');await loadAccount();await acctPrefill();{const sb2=$('#dlg .sub');if(sb2&&cloud.client.name&&!sb2.textContent.startsWith(cloud.client.name))sb2.innerHTML=esc(cloud.client.name)+' · '+sb2.innerHTML}if(MYAC&&MYAC.clients.length){const s=$('#dlg .sub');if(s)s.innerHTML+=' · '+MYAC.clients.map(x=>'<b>'+esc(x.name)+'</b>').join(', ')+(MYAC.me&&MYAC.me.fonction?' ('+esc(MYAC.me.fonction)+')':'')}acctTab(tab||'res')}
 const ACT=[['res','Résumé'],['dev','Devis'],['cmd','Commandes'],['fac','Factures'],['sav','SAV'],['coo','Coordonnées']];
 let MYAC=null,acCur='res';
 async function loadAccount(){const r=await sb.rpc('ao_my_account');MYAC=r.error?null:dec(r.data||{});
@@ -191,3 +191,11 @@ document.addEventListener('click',e=>{if(cloud.mustChange&&e.target&&e.target.id
 if(sb)window.AO_INVITE=async o=>{const {data,error}=await sb.functions.invoke('ao-invite',{body:o});
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Invitation impossible');er.active=!!(b&&b.active);throw er}
  try{await loadMembers();syncFiches();await loadAccStatus()}catch(x){}return data};
+
+/* ---------- Coordonnées du compte complétées depuis la fiche entreprise / contact ---------- */
+async function acctPrefill(){const c=cloud.client;if(!c||!MYAC||!MYAC.clients.length)return;const f=MYAC.clients[0],me=MYAC.me||{};
+ const co=(f.type==='Pro'||f.siren)?f:null,ad=String(f.adresse||''),street=f.cp&&ad.includes(f.cp)?ad.split(',').filter(t=>!t.includes(f.cp)).join(',').trim():ad;
+ const want={name:c.name||[me.prenom,me.nom].filter(Boolean).join(' '),company:c.company||(co?co.name:''),phone:c.phone||me.mobile||me.tel||f.tel||'',address:c.address||street,cp:c.cp||f.cp||'',city:c.city||f.city||''};
+ if(['name','company','phone','address','cp','city'].every(k=>(c[k]||'')===(want[k]||'')))return;
+ const r=await sb.rpc('ao_update_profile',{p_name:want.name,p_company:want.company,p_phone:want.phone,p_address:want.address,p_cp:want.cp,p_city:want.city});
+ if(!r.error){Object.assign(cloud.client,want);renderAcct()}}

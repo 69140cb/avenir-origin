@@ -83,14 +83,18 @@ Deno.serve(async (req) => {
   }
 
   // 4. Fiche de compte (rôle boutique, jamais un rôle d'équipe)
-  const { data: m } = await admin.from("ao_members").select("id,role").ilike("email", email.replace(/[%_\\]/g, (x) => "\\" + x)).maybeSingle();
+  // Coordonnées reprises de la fiche entreprise / contact (ne remplacent jamais une valeur déjà saisie)
+  const prof: Record<string, string> = {};
+  for (const k of ["company", "phone", "address", "cp", "city"]) { const v = String(b[k] || "").trim().slice(0, 200); if (v) prof[k] = v; }
+  const { data: m } = await admin.from("ao_members").select("id,role,company,phone,address,cp,city").ilike("email", email.replace(/[%_\\]/g, (x) => "\\" + x)).maybeSingle();
   if (m) {
     const patch: Record<string, unknown> = { user_id: uid, active: true };
     if (["Client", "Client pro"].includes(m.role)) patch.role = role;
     if (name) patch.name = name;
+    for (const [k, v] of Object.entries(prof)) if (!(m as Record<string, string>)[k]) patch[k] = v;
     await admin.from("ao_members").update(patch).eq("id", m.id);
   } else {
-    await admin.from("ao_members").insert({ email, name: name || email, role, active: true, user_id: uid });
+    await admin.from("ao_members").insert({ email, name: name || email, role, active: true, user_id: uid, ...prof });
   }
   return out({ ok: true, code: pw, email, role, invited_at: new Date().toISOString() });
 });
