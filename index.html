@@ -358,7 +358,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -411,6 +411,17 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <div class="st"><b>Particulier</b><span>Client personne physique, dans Tiers → Contacts ; peut être relié à une entreprise</span></div>
   <div class="st auto"><b>Ventes</b><span>Devis, commandes, factures, SAV rattachés à l'entreprise</span></div>
   <div class="st auto"><b>Achats</b><span>Bons de commande, factures fournisseurs, pièces comptables</span></div>
+ </div>
+
+ <h2 id="h-ticket">Un ticket photographié, de la photo à la compta</h2>
+ <p>Posez le ticket sur une surface d'une autre couleur. Les cases grises se font toutes seules.</p>
+ <div class="flow">
+  <div class="st"><b>Photo</b><span>Comptabilité → Photo de la facture, même de biais</span></div>
+  <div class="st auto"><b>Coins trouvés</b><span>Le ticket est détecté sur le fond ; vous ajustez les ronds si besoin</span></div>
+  <div class="st auto"><b>PDF propre</b><span>Redressé, fond blanc, texte noir · conservé dans l'espace privé</span></div>
+  <div class="st auto"><b>Lecture</b><span>Fournisseur, date, montants, TVA (dans l'appli Claude) ou saisie rapide</span></div>
+  <div class="st auto"><b>Fournisseur</b><span>Restaurant, Carburant, ou l'enseigne créée dans Tiers si elle n'existe pas</span></div>
+  <div class="st"><b>Vous validez</b><span>Brouillon → Valider : pièce « Reçue », à payer ou payée</span></div>
  </div>
 
  <h2 id="h-notice">Notice pas à pas</h2>
@@ -511,6 +522,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <h3>Comptabilité : saisie des pièces</h3>
  <ol class="steps">
   <li><span class="kbd">Comptabilité</span> → <span class="kbd">Saisie & pièces</span> : <span class="kbd">Photo de la facture</span> (appareil photo du téléphone) ou <span class="kbd">PDF ou image</span>, ou glissez le fichier dans le cadre pointillé. Plusieurs fichiers d'un coup, c'est possible.</li>
+  <li><b>Photo d'un ticket : détourage automatique.</b> Posez le ticket sur une surface de couleur différente (table, bureau) et photographiez-le, même de biais. L'appli repère les 4 coins ; corrigez-les au doigt si besoin (ronds dorés), puis <span class="kbd">Recadrer</span>. Choisissez le rendu <span class="kbd">Noir et blanc</span> (scanné, conseillé), <span class="kbd">Couleur</span> ou <span class="kbd">Sans retouche</span>, puis <span class="kbd">Valider et créer le PDF</span> : le PDF redressé est joint à la pièce et conservé dans votre espace privé. <span class="kbd">Garder la photo d'origine</span> saute le recadrage.</li>
+  <li><b>Fournisseur automatique.</b> Un ticket de restaurant (brasserie, café, pizzeria, boulangerie, repas…) est rangé chez le fournisseur <b>Restaurant</b>, catégorie Réceptions et repas (compte 6257) ; un ticket de carburant (essence, gazole, SP95, AdBlue, station Total, Esso, Shell…) chez <b>Carburant</b>, catégorie Carburant (60622). Sinon, l'enseigne du ticket est créée comme fournisseur dans Tiers → Entreprises si elle n'existe pas. Les mots-clés se modifient dans Réglages → Facturation.</li>
   <li><b>Détail des lignes</b> : Claude lit aussi chaque article (référence, désignation, quantité, unité, prix unitaire HT, remise, TVA, total HT et TTC). Bouton <span class="kbd">Détail</span> sur le brouillon : tableau modifiable, <span class="kbd">+ Ajouter une ligne</span>, <span class="kbd">Importer des lignes (Excel)</span> avec son <span class="kbd">Modèle Excel</span>. Le contrôle compare la somme des lignes au total de la facture et signale l'écart en rouge ; <span class="kbd">Reprendre les totaux des lignes</span> corrige l'en-tête.</li>
   <li><b>Stock et prix d'achat</b> : chaque ligne est rapprochée d'un produit du catalogue (EAN, référence, désignation ; votre choix manuel est retenu pour ce fournisseur). <span class="kbd">Entrée en stock + prix d'achat</span> montre stock avant → après et ancien → nouveau prix net de remise ; vous cochez et confirmez. Si la facture est liée à un bon de commande déjà réceptionné, seul le prix est proposé, pour ne pas compter le stock deux fois.</li>
   <li>Claude lit la pièce : fournisseur, n°, date, HT, TVA, taux, catégorie et compte (607, 626, 6061…). L'écriture arrive dans <b>Brouillons à vérifier</b>.</li>
@@ -562,6 +575,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Créer une entreprise à partir de son SIREN</td><td>30 s (remplissage automatique + dirigeant en contact)</td><td>5 min de saisie</td></tr>
   <tr><td>Retrouver un contact et l'appeler ou lui écrire sur WhatsApp</td><td>5 s (Tiers → Contacts)</td><td>1 min (fiche tiers puis téléphone)</td></tr>
   <tr><td>Renvoyer une facture à un client qui la demande</td><td>0 min : il la télécharge dans Mon compte</td><td>3 à 5 min par demande</td></tr>
+  <tr><td>Numériser un ticket froissé photographié de biais (recadrage, redressement, PDF)</td><td>15 s</td><td>2 à 3 min (appli de scan à part, puis envoi du fichier)</td></tr>
+  <tr><td>Classer un ticket de restaurant ou de carburant et créer le fournisseur</td><td>automatique</td><td>1 à 2 min (recherche ou création du tiers)</td></tr>
   <tr><td>Remplir la fiche société depuis le Kbis (version en ligne)</td><td>30 s (PDF lu + Annuaire des entreprises)</td><td>10 à 15 min de saisie</td></tr>
  </tbody></table></div>
  <p class="est">Estimations à vérifier sur votre propre activité : chronométrez une semaine type avant de décider.</p>
@@ -614,6 +629,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Les lignes ne tombent pas juste avec le total, pourquoi ?</summary><p>Souvent une ligne oubliée (frais de port, éco-participation) ou une remise globale en pied de facture. Ajoutez la ligne (prix négatif pour une remise), ou cliquez « Reprendre les totaux des lignes » si c'est l'en-tête qui est mal lu. L'écart s'affiche en rouge tant qu'il dépasse 5 centimes.</p></details>
  <details><summary>L'appli peut-elle se tromper de produit ?</summary><p>Elle cherche d'abord l'EAN, puis la référence, puis une désignation très proche avec les mêmes puissances et températures (15 W, 3000 K…). Sinon la ligne reste « aucun ». Vérifiez la colonne « Produit du catalogue » avant l'entrée en stock : si vous corrigez, l'appli retient le choix pour ce fournisseur.</p></details>
 <details><summary>Pourquoi la lecture automatique ne marche pas parfois ?</summary><p>La lecture des factures fournisseurs demande Claude : elle marche dans l'appli ouverte dans Claude. Ailleurs, la pièce est jointe en brouillon et vous saisissez les montants. Le Kbis, lui, est lu partout (texte du PDF + Annuaire des entreprises) ; pour une photo, saisissez le SIREN puis « Compléter depuis le SIREN ».</p></details>
+ <details><summary>Faut-il cadrer parfaitement le ticket en le photographiant ?</summary><p>Non. Posez-le sur une surface d'une autre couleur (table en bois, bureau sombre) et photographiez-le, même de biais : l'appli trouve les 4 coins, redresse le ticket et produit un PDF propre, fond blanc. Si la détection se trompe (ticket blanc sur table blanche), déplacez les ronds dorés sur les coins avant « Recadrer ».</p></details>
+ <details><summary>Où vont les tickets de restaurant et d'essence ?</summary><p>Chez les fournisseurs « Restaurant » (catégorie Réceptions et repas) et « Carburant » (catégorie Carburant), créés automatiquement la première fois. Les mots qui déclenchent le classement (brasserie, pizzeria, gazole, SP98, Total…) se modifient dans Réglages → Facturation. Pour les autres tickets, l'enseigne est créée comme fournisseur si elle n'existe pas encore.</p></details>
+ <details><summary>Les photos de tickets sont-elles conservées ?</summary><p>Oui dans la version en ligne : chaque pièce (PDF détouré, photo ou PDF reçu) est enregistrée dans votre espace de stockage privé, réservé à l'équipe connectée, et reste disponible d'un appareil à l'autre. Cliquez sur l'étiquette PDF ou Photo pour l'ouvrir.</p></details>
  <details><summary>Comment donner l'accès à la boutique à un client ?</summary><p>Tiers → Entreprises → sa fiche → bloc Contacts : renseignez l'e-mail du contact (« Modifier »), puis « Inviter sur la boutique ». Le code provisoire s'affiche une seule fois, à envoyer par e-mail, WhatsApp ou SMS. Le client peut aussi créer son compte seul (Se connecter → Créer mon compte).</p></details>
  <details><summary>Le code provisoire est-il sûr ?</summary><p>Il fait 12 caractères avec majuscule, minuscule, chiffre et caractère spécial, sans caractères qui se confondent. Il n'est conservé nulle part en clair et ne sert qu'une fois : à la première connexion, le client doit choisir son propre mot de passe (12 caractères minimum, mêmes règles). Seul le dirigeant peut créer un code.</p></details>
  <details><summary>Mon client a perdu son code, que faire ?</summary><p>Sur sa ligne de contact, le bouton « Nouveau code » (ou dans Utilisateurs & droits → Clients de la boutique) en génère un autre ; l'ancien ne marche plus. S'il a déjà choisi son mot de passe, il peut aussi cliquer « Mot de passe oublié » sur l'écran de connexion.</p></details>
@@ -832,7 +850,7 @@ function soc(){
  const docs=`<p class="sub">Les pièces qu'on vous demande souvent (fournisseurs, banque, marchés, plateformes). Indiquez la date de fin de validité : l'appli vous prévient 30 jours avant.</p>
  <div class="row" style="margin:0 0 8px;align-items:center"><button data-act="sdall">${S.sdocs.length&&S.sdocs.every(d=>sdSel.has(d.id))?'Tout désélectionner':'Tout sélectionner'}</button><button class="pri" data-act="sdsend" ${sdSel.size?'':'disabled'}>Préparer l'envoi (<span id="sdN">${sdSel.size}</span>)</button></div>
  ${SDT.map(([k,l,val])=>{const d=S.sdocs.find(x=>x.type===k),[st,col]=sdStat(d);return`<div class="sdrow">${d?`<input type="checkbox" data-sdsel="${esc(d.id)}" ${sdSel.has(d.id)?'checked':''} aria-label="Sélectionner ${esc(l)}">`:'<span style="width:22px;flex:none"></span>'}<span class="t"><b>${esc(l)}</b><br><small style="color:${col};font-weight:600">${st}</small>${d?` · <button class="sdlnk" data-act="sdopen" data-v="${esc(d.id)}">${esc(d.nom)}</button>${d.path?' <small class="est">· enregistré</small>':''}`:''}${val?` <small class="est">(validité usuelle : ${val>=365?Math.round(val/365)+' an':val+' jours'})</small>`:''}</span>${d?`<input type="date" data-sdexp="${esc(d.id)}" value="${esc(d.exp||'')}" aria-label="Fin de validité" style="width:auto;min-height:38px">`:''}<label class="btn" style="min-height:38px">${d?'Remplacer':'Ajouter'}<input type="file" accept="application/pdf,image/*" class="vh" data-sdup="${k}"></label>${d?`<button data-act="sdshare" data-v="${esc(d.id)}" style="min-height:38px">Envoyer</button>`:''}${d?`<button data-act="sddel" data-v="${esc(d.id)}" style="min-height:38px" aria-label="Retirer">✕</button>`:''}</div>`}).join('')}`;
- const fact=`<div class="g3"><label class="fld"><span style="font-size:14px;font-weight:600">Échéance par défaut (jours)</span><input data-so="echeance" type="number" min="0" value="${esc(s.echeance)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Conditions de paiement</span><input data-so="delai" value="${esc(s.delai)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Délai des produits sur commande</span><input data-so="delaiCmd" value="${esc(s.delaiCmd||'5 jours ouvrés')}" placeholder="5 jours ouvrés"></label><label class="fld"><span style="font-size:14px;font-weight:600">Remise des clients pro (%)</span><input data-so="remisePro" type="number" min="0" max="60" step="0.5" value="${esc(s.remisePro||'')}" placeholder="ex. 15"></label><label class="fld"><span style="font-size:14px;font-weight:600">Régime de TVA</span><select data-so="regime">${['','Réel normal','Réel simplifié','Franchise en base (art. 293 B)'].map(o=>`<option ${o===s.regime?'selected':''}>${o}</option>`).join('')}</select></label><label class="fld"><span style="font-size:14px;font-weight:600">TVA d'après les débits</span><select data-so="tvaDebits"><option value="non" ${s.tvaDebits!=='oui'?'selected':''}>Non (TVA sur les encaissements)</option><option value="oui" ${s.tvaDebits==='oui'?'selected':''}>Oui, mention sur les factures</option></select></label><label class="fld"><span style="font-size:14px;font-weight:600">Clôture de l'exercice (JJ/MM)</span><input data-so="exercice" value="${esc(s.exercice)}" placeholder="31/12"></label><label class="fld"><span style="font-size:14px;font-weight:600">Pénalités de retard</span><input data-so="penalites" value="${esc(s.penalites)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Escompte</span><input data-so="escompte" value="${esc(s.escompte)}"></label></div><div class="row"><button class="pri" data-act="socsave">Enregistrer</button></div><p class="est">Ces informations s'impriment au pied des factures et des devis, avec l'indemnité forfaitaire de 40 € pour frais de recouvrement (obligatoire entre professionnels).</p>`;
+ const fact=`<div class="g3"><label class="fld"><span style="font-size:14px;font-weight:600">Échéance par défaut (jours)</span><input data-so="echeance" type="number" min="0" value="${esc(s.echeance)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Conditions de paiement</span><input data-so="delai" value="${esc(s.delai)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Délai des produits sur commande</span><input data-so="delaiCmd" value="${esc(s.delaiCmd||'5 jours ouvrés')}" placeholder="5 jours ouvrés"></label><label class="fld"><span style="font-size:14px;font-weight:600">Remise des clients pro (%)</span><input data-so="remisePro" type="number" min="0" max="60" step="0.5" value="${esc(s.remisePro||'')}" placeholder="ex. 15"></label></div><h3 style="font-size:18px;margin:16px 0 6px">Tickets : fournisseur automatique</h3><p class="est" style="margin:0 0 6px">Un ticket dont le nom ou le libellé contient un de ces mots est rangé chez le fournisseur « Carburant » ou « Restaurant » (créé au besoin). Mots séparés par des virgules.</p><div class="g2"><label class="fld"><span style="font-size:14px;font-weight:600">Mots « Carburant »</span><textarea data-so="kwFuel" rows="3">${esc(s.kwFuel||KW_FUEL)}</textarea></label><label class="fld"><span style="font-size:14px;font-weight:600">Mots « Restaurant »</span><textarea data-so="kwResto" rows="3">${esc(s.kwResto||KW_RESTO)}</textarea></label><label class="fld"><span style="font-size:14px;font-weight:600">Régime de TVA</span><select data-so="regime">${['','Réel normal','Réel simplifié','Franchise en base (art. 293 B)'].map(o=>`<option ${o===s.regime?'selected':''}>${o}</option>`).join('')}</select></label><label class="fld"><span style="font-size:14px;font-weight:600">TVA d'après les débits</span><select data-so="tvaDebits"><option value="non" ${s.tvaDebits!=='oui'?'selected':''}>Non (TVA sur les encaissements)</option><option value="oui" ${s.tvaDebits==='oui'?'selected':''}>Oui, mention sur les factures</option></select></label><label class="fld"><span style="font-size:14px;font-weight:600">Clôture de l'exercice (JJ/MM)</span><input data-so="exercice" value="${esc(s.exercice)}" placeholder="31/12"></label><label class="fld"><span style="font-size:14px;font-weight:600">Pénalités de retard</span><input data-so="penalites" value="${esc(s.penalites)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Escompte</span><input data-so="escompte" value="${esc(s.escompte)}"></label></div><div class="row"><button class="pri" data-act="socsave">Enregistrer</button></div><p class="est">Ces informations s'impriment au pied des factures et des devis, avec l'indemnité forfaitaire de 40 € pour frais de recouvrement (obligatoire entre professionnels).</p>`;
  return`<div class="bar-head"><h2>Réglages</h2></div><p class="sub">${w?'':'Lecture seule · '}Ces informations alimentent les factures, les devis, le pied de page de la boutique et les données envoyées à Google.</p>
  ${sec('soc','Ma société',`${esc(s.nom)} · fiche remplie à ${pct} %`,fiche)}
  ${sec('docs','Documents de la société',`${nOk} / ${SDT.length} à jour`,docs)}
@@ -1331,7 +1349,7 @@ function tkView(id){
 }
 
 /* ---------- COMPTABILITÉ (saisie des pièces, sur le modèle de B Capital Gestion) ---------- */
-const CATS=[['Achats de marchandises','607'],['Transport sur achats','6241'],['Transport sur ventes','6242'],['Énergie (électricité, eau)','6061'],['Fournitures et petit matériel','6068'],['Fournitures de bureau','6064'],['Loyer','6132'],['Assurances','616'],['Honoraires (comptable, avocat)','6226'],['Publicité et marketing','6231'],['Déplacements','6251'],['Téléphone et internet','626'],['Frais bancaires','627'],['Logiciels et abonnements','651'],['Impôts et taxes','635'],['Autre charge','628']];
+const CATS=[['Achats de marchandises','607'],['Transport sur achats','6241'],['Transport sur ventes','6242'],['Énergie (électricité, eau)','6061'],['Fournitures et petit matériel','6068'],['Fournitures de bureau','6064'],['Loyer','6132'],['Assurances','616'],['Honoraires (comptable, avocat)','6226'],['Publicité et marketing','6231'],['Déplacements','6251'],['Carburant','60622'],['Réceptions et repas','6257'],['Téléphone et internet','626'],['Frais bancaires','627'],['Logiciels et abonnements','651'],['Impôts et taxes','635'],['Autre charge','628']];
 const compte=c=>(CATS.find(x=>x[0]===c)||['','628'])[1];
 const TAUXL=[20,10,5.5,2.1,0],PCS=['Brouillon','À récupérer','Reçue','Envoyée'],PAYS=['','Carte bancaire','Virement','Prélèvement','Chèque','Espèces'];
 const r2=n=>Math.round((+n||0)*100)/100,ttcE=e=>r2(e.ht+e.tva),ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -1368,7 +1386,7 @@ function genRec(silent){
  if(n&&!silent)toast(n+' brouillon(s) du mois créé(s) à partir des factures récurrentes');return n;
 }
 const pcChip=e=>`<button class="tag pcb" data-act="pc" data-v="${esc(e.id)}" title="Changer le statut de la pièce" style="min-height:32px;border:0;${e.piece==='À récupérer'?'color:var(--bad);background:var(--panel)':e.piece==='Envoyée'?'background:var(--ink);color:var(--bg)':e.piece==='Brouillon'?'outline:1px dashed var(--bad)':''}">${esc(e.piece)}</button>`;
-const pj=e=>e.url?`<a href="${esc(e.url)}" target="_blank" rel="noopener" class="tag">${e.kind==='PDF'?'PDF':e.kind==='XML'?'XML':'Photo'}</a>`:'';
+const pj=e=>e.url||e.path?`<button type="button" class="tag" data-act="ecopen" data-v="${esc(e.id)}" style="min-height:0;cursor:pointer">${e.kind==='PDF'?'PDF':e.kind==='XML'?'XML':'Photo'}</button>`:'';
 function cpt(){
  if(!recDone){recDone=true;genRec(true)}
  const drafts=S.ecr.filter(e=>e.piece==='Brouillon'),miss=S.ecr.filter(e=>e.piece==='À récupérer').length;
@@ -1425,7 +1443,7 @@ async function pdfImages(f){
 }
 const PROMPT=`Tu aides la comptabilité d'Avenir Origin, distributeur de matériel d'éclairage. Lis cette facture ou ce ticket fournisseur (une ou plusieurs pages).
 Renvoie UNIQUEMENT un objet JSON, sans texte autour :
-{"fournisseur":"","numero":"","date":"AAAA-MM-JJ","libelle":"objet court","categorie":"","total_ht":0,"total_tva":0,"total_ttc":0,"taux_tva":20,"paiement":"","deja_payee":false,"lignes":[{"reference":"","ean":"","designation":"","quantite":0,"unite":"pièce","prix_unitaire_ht":0,"remise_pct":0,"taux_tva":20,"total_ht":0}]}
+{"fournisseur":"","siren":"","numero":"","date":"AAAA-MM-JJ","libelle":"objet court","categorie":"","total_ht":0,"total_tva":0,"total_ttc":0,"taux_tva":20,"paiement":"","deja_payee":false,"lignes":[{"reference":"","ean":"","designation":"","quantite":0,"unite":"pièce","prix_unitaire_ht":0,"remise_pct":0,"taux_tva":20,"total_ht":0}]}
 lignes = chaque article de la facture, dans l'ordre, y compris frais de port, éco-participation et remises globales (remise globale = ligne avec prix négatif). unite = pièce, lot, carton, mètre, kg, heure ou forfait. prix_unitaire_ht = prix avant remise. Ticket de caisse sans détail lisible : lignes = [].
 categorie = exactement une de ces valeurs : ${CATS.map(c=>c[0]).join(' | ')}.
 paiement = Carte bancaire, Virement, Prélèvement, Chèque, Espèces ou vide. deja_payee = true seulement si la pièce indique « payé », « acquittée » ou un ticket de caisse.
@@ -1438,23 +1456,104 @@ function applyRead(d,x){
  const ht=n(x.total_ht),tv=n(x.total_tva),tt=n(x.total_ttc);
  d.ht=r2(ht??(tt!=null&&tv!=null?tt-tv:0));d.tva=r2(tv??(tt!=null&&ht!=null?tt-ht:0));
  const t=n(x.taux_tva);d.taux=TAUXL.includes(t)?t:(d.ht?TAUXL.reduce((a,b)=>Math.abs(b-d.tva/d.ht*100)<Math.abs(a-d.tva/d.ht*100)?b:a,20):20);
- d.pay=PAYS.includes(x.paiement)?x.paiement:'';d.paid=!!x.deja_payee;d.lines=Array.isArray(x.lignes)?x.lignes.filter(l=>l&&(l.designation||l.reference)).map(l=>mkLine({ref:l.reference,ean:l.ean,des:l.designation,qty:l.quantite,unit:l.unite,pu:l.prix_unitaire_ht,rem:l.remise_pct,taux:l.taux_tva,tot:l.total_ht},d.tiers)):[];suggestPO(d);
+ d.pay=PAYS.includes(x.paiement)?x.paiement:'';d.paid=!!x.deja_payee;d.lines=Array.isArray(x.lignes)?x.lignes.filter(l=>l&&(l.designation||l.reference)).map(l=>mkLine({ref:l.reference,ean:l.ean,des:l.designation,qty:l.quantite,unit:l.unite,pu:l.prix_unitaire_ht,rem:l.remise_pct,taux:l.taux_tva,tot:l.total_ht},d.tiers)):[];autoSup(d,x.siren);suggestPO(d);
 }
 function suggestPO(d){const b=S.purchases.find(b=>poOpen(b)&&d.ht&&(norm(b.sup).split(' ')[0]===norm(d.tiers).split(' ')[0])&&Math.abs(poHT(b)-d.ht)/poHT(b)<.1);d.poSug=b?b.id:null}
+/* ---------- SCANNER DE TICKETS : détourage, redressement, rendu scanné, PDF ---------- */
+const SCN={};
+function scnLoad(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=u})}
+function scnCanvas(img,maxSide){const k=Math.min(1,maxSide/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((img.naturalWidth||img.width)*k));c.height=Math.max(1,Math.round((img.naturalHeight||img.height)*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return{c,k}}
+/* Détection des 4 coins : fond estimé sur les bords, seuil d'Otsu sur l'écart de couleur, plus grande zone connexe, points extrêmes */
+function scnDetect(img){const{c,k}=scnCanvas(img,420),W=c.width,H=c.height,px=c.getContext('2d').getImageData(0,0,W,H).data;
+ const m=Math.max(2,Math.round(Math.min(W,H)*.03)),R=[],G=[],B=[];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(x<m||y<m||x>=W-m||y>=H-m){const i=(y*W+x)*4;R.push(px[i]);G.push(px[i+1]);B.push(px[i+2])}}
+ const med=a=>{a.sort((p,q)=>p-q);return a[a.length>>1]},br=med(R),bg=med(G),bb=med(B);
+ const d=new Float32Array(W*H);for(let i=0,j=0;i<px.length;i+=4,j++){const l=(px[i]+px[i+1]+px[i+2])/3,lb=(br+bg+bb)/3;d[j]=Math.abs(px[i]-br)+Math.abs(px[i+1]-bg)+Math.abs(px[i+2]-bb)+Math.max(0,l-lb)*.8}
+ const s=new Float32Array(W*H);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){let t=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)t+=d[(y+dy)*W+x+dx];s[y*W+x]=t/9}
+ const hist=new Array(256).fill(0);let mx=1;for(const v of s)if(v>mx)mx=v;for(const v of s)hist[Math.min(255,Math.floor(v/mx*255))]++;
+ let tot=s.length,sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,best=0,th=40;for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=tot-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;th=i}}
+ const T=th/255*mx,mask=new Uint8Array(W*H);for(let i=0;i<s.length;i++)mask[i]=s[i]>T?1:0;
+ const lab=new Int32Array(W*H),q=new Int32Array(W*H);let bestL=0,bestN=0,cur=0;
+ for(let i=0;i<mask.length;i++){if(!mask[i]||lab[i])continue;cur++;let h=0,t=0;q[t++]=i;lab[i]=cur;let n=0;while(h<t){const p=q[h++];n++;const x=p%W,y=(p/W)|0;const nb=[x>0?p-1:-1,x<W-1?p+1:-1,y>0?p-W:-1,y<H-1?p+W:-1];for(const z of nb)if(z>=0&&mask[z]&&!lab[z]){lab[z]=cur;q[t++]=z}}if(n>bestN){bestN=n;bestL=cur}}
+ if(bestN<W*H*.06)return null;
+ let tl=[0,0,1e9],tr=[0,0,-1e9],brr=[0,0,-1e9],bl=[0,0,1e9];
+ for(let i=0;i<lab.length;i++){if(lab[i]!==bestL)continue;const x=i%W,y=(i/W)|0,a=x+y,b=x-y;if(a<tl[2])tl=[x,y,a];if(a>brr[2])brr=[x,y,a];if(b>tr[2])tr=[x,y,b];if(b<bl[2])bl=[x,y,b]}
+ const P=[tl,tr,brr,bl].map(p=>[p[0]/k,p[1]/k]);
+ const area=Math.abs((P[0][0]*P[1][1]-P[1][0]*P[0][1])+(P[1][0]*P[2][1]-P[2][0]*P[1][1])+(P[2][0]*P[3][1]-P[3][0]*P[2][1])+(P[3][0]*P[0][1]-P[0][0]*P[3][1]))/2;
+ if(area<(W/k)*(H/k)*.05)return null;return P}
+/* Homographie rectangle → quadrilatère, puis échantillonnage bilinéaire */
+function scnSolve(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}const x=new Array(n);for(let i=n-1;i>=0;i--){let t=b[i];for(let c=i+1;c<n;c++)t-=A[i][c]*x[c];x[i]=t/A[i][i]}return x}
+function scnHomo(w,h,Q){const S=[[0,0],[w,0],[w,h],[0,h]],A=[],b=[];for(let i=0;i<4;i++){const[x,y]=S[i],[u,v]=Q[i];A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v)}const h8=scnSolve(A,b);return[...h8,1]}
+function scnWarp(img,Q,mode){const{c:src,k}=scnCanvas(img,2600),sw=src.width,sh=src.height,sp=src.getContext('2d').getImageData(0,0,sw,sh).data,q=Q.map(p=>[p[0]*k,p[1]*k]);
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);let w=Math.max(dist(q[0],q[1]),dist(q[3],q[2])),h=Math.max(dist(q[0],q[3]),dist(q[1],q[2]));const f=Math.min(1,2000/Math.max(w,h));w=Math.max(20,Math.round(w*f));h=Math.max(20,Math.round(h*f));
+ const H=scnHomo(w,h,q),out=document.createElement('canvas');out.width=w;out.height=h;const ctx=out.getContext('2d'),od=ctx.createImageData(w,h),o=od.data;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const z=H[6]*x+H[7]*y+1,u=(H[0]*x+H[1]*y+H[2])/z,v=(H[3]*x+H[4]*y+H[5])/z;const x0=Math.floor(u),y0=Math.floor(v),j=(y*w+x)*4;if(x0<0||y0<0||x0>=sw-1||y0>=sh-1){o[j]=o[j+1]=o[j+2]=255;o[j+3]=255;continue}const fx=u-x0,fy=v-y0,i00=(y0*sw+x0)*4,i10=i00+4,i01=i00+sw*4,i11=i01+4;for(let ch=0;ch<3;ch++)o[j+ch]=(sp[i00+ch]*(1-fx)+sp[i10+ch]*fx)*(1-fy)+(sp[i01+ch]*(1-fx)+sp[i11+ch]*fx)*fy;o[j+3]=255}
+ if(mode!=='orig')scnEnhance(o,w,h,mode);ctx.putImageData(od,0,0);return out}
+/* Rendu scanné : fond éclairci (division par l'éclairage local), texte renforcé */
+function scnEnhance(o,w,h,mode){const L=new Float32Array(w*h);for(let i=0,j=0;j<L.length;i+=4,j++)L[j]=.299*o[i]+.587*o[i+1]+.114*o[i+2];
+ const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=L[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+r}}
+ const R=Math.max(8,Math.round(Math.min(w,h)/18));
+ for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),n=(y1-y0)*(x1-x0),mean=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/n,j=y*w+x,i=j*4,g=Math.max(40,mean);
+  if(mode==='bw'){let v=L[j]/g*255;v=(v-150)*2.1+150;v=v>215?255:v<0?0:v;o[i]=o[i+1]=o[i+2]=v}
+  else{const f=235/g;for(let c=0;c<3;c++){let v=o[i+c]*f;v=(v-128)*1.15+128;o[i+c]=v>255?255:v<0?0:v}}}}}
+async function scnPDF(cv){const J=await getJsPDF(),wmm=Math.min(190,Math.max(80,cv.width/cv.height>1?190:110)),hmm=wmm*cv.height/cv.width;
+ const pdf=new J({unit:'mm',format:[wmm+10,hmm+10],orientation:hmm+10>wmm+10?'p':'l'});pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',5,5,wmm,hmm);return pdf.output('blob')}
+/* Écran de contrôle : 4 poignées, aperçu, modes */
+function scanTicket(f){return new Promise(async res=>{let done=false;const fin=v=>{if(done)return;done=true;clearInterval(SCN.watch);res(v)};
+ let img;try{img=await scnLoad(f)}catch(e){return fin(null)}
+ const iw=img.naturalWidth,ih=img.naturalHeight,auto=scnDetect(img),Q=auto||[[iw*.04,ih*.04],[iw*.96,ih*.04],[iw*.96,ih*.96],[iw*.04,ih*.96]];SCN.Q=Q;SCN.mode='bw';SCN.img=img;
+ open(`<h2>Recadrer le ticket</h2><p class="sub">${auto?'Ticket détecté automatiquement.':'Bords non détectés : placez les 4 coins.'} Faites glisser les ronds sur les coins du ticket, puis « Recadrer ».</p>
+ <div id="scnBox" style="position:relative;margin:0 auto;max-width:100%;touch-action:none;user-select:none"><canvas id="scnCv" style="display:block;max-width:100%;max-height:58vh;border-radius:10px"></canvas><svg id="scnSvg" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"></svg></div>
+ <div id="scnOut" style="display:none;text-align:center"><canvas id="scnRes" style="max-width:100%;max-height:58vh;border:1px solid var(--line);border-radius:8px;background:#fff"></canvas></div>
+ <div class="row" id="scnA" style="justify-content:center"><button type="button" data-scn="full">Toute la photo</button><button type="button" data-scn="orig">Garder la photo d'origine</button><button type="button" class="pri" data-scn="crop">Recadrer</button></div>
+ <div class="row" id="scnB" style="justify-content:center;display:none"><button type="button" class="chip on" data-scn="m:bw">Noir et blanc</button><button type="button" class="chip" data-scn="m:col">Couleur</button><button type="button" class="chip" data-scn="m:orig">Sans retouche</button><button type="button" data-scn="back">Reprendre les coins</button><button type="button" class="pri" data-scn="ok">Valider et créer le PDF</button></div>`);
+ $('#dlg').classList.add('wide');
+ const cv=$('#scnCv'),{c:disp,k}=scnCanvas(img,1200);cv.width=disp.width;cv.height=disp.height;cv.getContext('2d').drawImage(disp,0,0);
+ const svg=$('#scnSvg');svg.setAttribute('viewBox',`0 0 ${cv.width} ${cv.height}`);
+ const draw=()=>{const p=SCN.Q.map(([x,y])=>[x*k,y*k]),r=Math.max(10,cv.width/40);svg.innerHTML=`<polygon points="${p.map(a=>a.join(',')).join(' ')}" fill="rgba(184,137,59,.18)" stroke="#B8893B" stroke-width="${r/4}"/>`+p.map((a,i)=>`<circle data-h="${i}" cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#fff" stroke="#B8893B" stroke-width="${r/3}" style="cursor:grab"/>`).join('')};draw();
+ let drag=-1;const pt=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*cv.width/k,(e.clientY-b.top)/b.height*cv.height/k]};
+ svg.addEventListener('pointerdown',e=>{const h=e.target.dataset&&e.target.dataset.h;if(h==null)return;drag=+h;svg.setPointerCapture(e.pointerId);e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(drag<0)return;const[x,y]=pt(e);SCN.Q[drag]=[Math.min(iw,Math.max(0,x)),Math.min(ih,Math.max(0,y))];draw()});
+ svg.addEventListener('pointerup',()=>{drag=-1});
+ const show=()=>{const r=scnWarp(img,SCN.Q,SCN.mode),o=$('#scnRes');o.width=r.width;o.height=r.height;o.getContext('2d').drawImage(r,0,0);SCN.res=r};
+ $('#dlg').addEventListener('click',async e=>{const b=e.target.closest('[data-scn]');if(!b)return;const a=b.dataset.scn;
+  if(a==='full'){SCN.Q=[[0,0],[iw,0],[iw,ih],[0,ih]];draw()}
+  else if(a==='orig'){close();fin({orig:true})}
+  else if(a==='crop'){const sb=$('#dlg .sub');if(sb)sb.textContent='Aperçu du ticket redressé : choisissez le rendu, puis validez pour créer le PDF.';$('#scnBox').style.display='none';$('#scnA').style.display='none';$('#scnOut').style.display='block';$('#scnB').style.display='flex';show()}
+  else if(a==='back'){const sb=$('#dlg .sub');if(sb)sb.textContent='Faites glisser les ronds sur les coins du ticket, puis « Recadrer ».';$('#scnBox').style.display='block';$('#scnA').style.display='flex';$('#scnOut').style.display='none';$('#scnB').style.display='none'}
+  else if(a.startsWith('m:')){SCN.mode=a.slice(2);document.querySelectorAll('[data-scn^="m:"]').forEach(x=>x.classList.toggle('on',x===b));show()}
+  else if(a==='ok'){b.disabled=true;b.textContent='Création du PDF…';try{const pdf=await scnPDF(SCN.res),jpg=await new Promise(r=>SCN.res.toBlob(r,'image/jpeg',.88));close();fin({pdf,jpg})}catch(x){b.disabled=false;b.textContent='Valider et créer le PDF';toast('PDF impossible : réessayez')}}});
+ SCN.watch=setInterval(()=>{if(!$('#ov').classList.contains('on'))fin(null)},400)})}
+
+/* ---------- FOURNISSEUR AUTOMATIQUE (règles Restaurant / Carburant) ---------- */
+const KW_RESTO='restaurant, resto, brasserie, bistrot, bistro, café, cafe, pizzeria, pizza, traiteur, boulangerie, pâtisserie, sushi, kebab, burger, crêperie, grill, snack, cafétéria, mcdonald, burger king, kfc, subway, buffalo grill, courtepaille, hippopotamus, flunch, del arte, brioche dorée, starbucks, repas, menu, couvert, plat du jour, addition';
+const KW_FUEL='carburant, essence, gazole, gasoil, diesel, sp95, sp98, sp 95, sp 98, e10, e85, sans plomb, superéthanol, adblue, gpl, station-service, station service, totalenergies, total access, esso, shell, bp, avia, agip, dyneff, intermarché carburant, carrefour station, leclerc station, auchan carburant, litre, litres';
+function kwList(v){return String(v||'').toLowerCase().split(/[,;\n]/).map(x=>x.trim()).filter(Boolean)}
+function supRule(text){const t=' '+norm(text||'')+' ',hit=L=>kwList(L).some(k=>{const n=norm(k);return n&&new RegExp('(^| )'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|x)?( |$)').test(t)});
+ if(hit(S.soc.kwFuel||KW_FUEL))return'Carburant';if(hit(S.soc.kwResto||KW_RESTO))return'Restaurant';return null}
+function ensureSup(name,siren){const sn=dig(siren||'');let s=S.suppliers.find(x=>(sn.length===9&&dig(x.siren)===sn)||norm(x.name)===norm(name));
+ if(!s){s={id:Math.max(0,...S.suppliers.map(x=>x.id))+1,code:'',name,siren:sn.length===9&&sirenOk(sn)?sn:'',tva:sn.length===9&&sirenOk(sn)?tvaOf(sn):'',forme:'',adresse:'',cp:'',city:'',pays:'France',email:'',tel:'',contacts:[],auto:true};S.suppliers.push(s);toast('Fournisseur créé : '+name)}return s}
+function autoSup(d,siren){if(!d)return;const txt=[d.tiers,d.lib,...(d.lines||[]).map(l=>l.des||'')].join(' '),k=supRule(txt);
+ if(k){d.tiers=k;d.cat=k==='Carburant'?'Carburant':'Réceptions et repas';ensureSup(k,'')}
+ else if(String(d.tiers||'').trim().length>1)d.tiers=ensureSup(String(d.tiers).trim(),siren).name}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-act="ecopen"]');if(!b)return;e.stopImmediatePropagation();const d=S.ecr.find(x=>x.id===b.dataset.v);if(!d)return;
+ const w=window.open('','_blank');let u=d.url&&d.url.startsWith('blob:')?d.url:null;if(!u&&d.path&&window.AO_FILES){try{u=await window.AO_FILES.url(d.path,600)}catch(x){}}if(!u){w&&w.close();return toast('Pièce indisponible : rajoutez-la')}if(w)w.location=u;else location.href=u},true);
+
 async function handleFiles(files){
- for(const f of [...files].slice(0,6)){
+ for(const f0 of [...files].slice(0,6)){let f=f0,scanJpg=null;
   if(/\.xml$/i.test(f.name)||/xml/.test(f.type||'')){const x=fxParse(await f.text());if(x){addEF(x,f);cv='ec';renderAdm();toast('Facture électronique lue directement ('+x.format+')')}else toast('XML non reconnu');continue}
   if((f.type==='application/pdf'||/\.pdf$/i.test(f.name))){const x=await fxFromPdf(f);if(x){addEF(x,f);cv='ec';renderAdm();toast('Factur-X détecté : données lues directement, sans lecture d\'image');continue}}
+  if(/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)){const r=await scanTicket(f);if(r&&r.pdf){f=new File([r.pdf],(f.name.replace(/\.[^.]+$/,'')||'ticket')+'.pdf',{type:'application/pdf'});scanJpg=r.jpg}}
   const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),read=!!(sampleFn&&canImg);
-  const d={id:'c'+Date.now()+Math.random().toString(36).slice(2,6),date:new Date(),tiers:'',ref:'',lib:f.name,cat:'Achats de marchandises',ht:0,taux:20,tva:0,piece:'Brouillon',source:isPdf?'PDF':'Photo',kind:isPdf?'PDF':'Photo',paid:false,pay:'',po:null,url:URL.createObjectURL(f),reading:read};
-  S.ecr.unshift(d);cv='ec';renderAdm();if(!read)continue;
-  try{const imgs=isPdf?await pdfImages(f):[await shrink(f)];const r=await sampleFn(PROMPT,{images:imgs,modelTier:'default'});const m=String(r.text).match(/\{[\s\S]*\}/);if(!m)throw 0;applyRead(d,JSON.parse(m[0]))}
+  const d={id:'c'+Date.now()+Math.random().toString(36).slice(2,6),date:new Date(),tiers:'',ref:'',lib:f.name,cat:'Achats de marchandises',ht:0,taux:20,tva:0,piece:'Brouillon',source:scanJpg?'Photo détourée':isPdf?'PDF':'Photo',kind:isPdf?'PDF':'Photo',paid:false,pay:'',po:null,url:URL.createObjectURL(f),reading:read};
+  S.ecr.unshift(d);cv='ec';renderAdm();if(window.AO_FILES)window.AO_FILES.put(f,'pieces').then(pth=>{d.path=pth;if(S.tab==='cpt')renderAdm()}).catch(()=>toast('Pièce non enregistrée en ligne : réessayez'));if(!read){autoSup(d);continue}
+  try{const imgs=scanJpg?[scanJpg]:isPdf?await pdfImages(f):[await shrink(f)];const r=await sampleFn(PROMPT,{images:imgs,modelTier:'default'});const m=String(r.text).match(/\{[\s\S]*\}/);if(!m)throw 0;applyRead(d,JSON.parse(m[0]))}
   catch(e){d.err=e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute ; complétez à la main':e&&e.code==='not_granted'?'Accès à Claude refusé ; complétez à la main':'Lecture impossible, complétez à la main'}
   d.reading=false;if(S.tab==='cpt')renderAdm();
  }
  if(files.length)toast(files.length+' pièce(s) ajoutée(s) en brouillon');
 }
-function validEcr(e){if(!e.tiers||!(e.ht>0)){ecrForm(e,false);return toast('Complétez le fournisseur et le montant')}e.piece=e.url||e.source==='PDF'||e.source==='Photo'?'Reçue':'À récupérer';delete e.poSug;renderAdm();toast('Écriture validée')}
+function validEcr(e){if(!e.tiers||!(e.ht>0)){ecrForm(e,false);return toast('Complétez le fournisseur et le montant')}e.piece=e.url||e.path||e.source==='PDF'||e.source==='Photo'?'Reçue':'À récupérer';delete e.poSug;renderAdm();toast('Écriture validée')}
 
 /* ---------- DÉTAIL DES LIGNES DES FACTURES FOURNISSEURS + STOCK ---------- */
 S.refMap=S.refMap||{};let lnTarget=null;
@@ -1612,7 +1711,7 @@ function erPeriods(){const reg=S.soc.regime||'',dec=reg===''||reg==='Réel norma
   (G[k]=G[k]||{k,from,to,dl,n:0,ht:0}).n++;G[k].ht+=ht(o)});
  return{mode:dec?'décade':bim?'bimestre':'mois',list:Object.values(G).sort((a,b)=>b.from-a.from)}}
 /* ---- FEC ---- */
-const ACC={'607':'Achats de marchandises','6241':'Transports sur achats','6242':'Transports sur ventes','6061':'Fournitures non stockables','6068':'Autres matières et fournitures','6064':'Fournitures administratives','6132':'Locations immobilières','616':'Primes d\'assurances','6226':'Honoraires','6231':'Annonces et insertions','6251':'Voyages et déplacements','626':'Frais postaux et télécommunications','627':'Services bancaires','651':'Redevances logiciels','635':'Autres impôts et taxes','628':'Divers','401':'Fournisseurs','411':'Clients','512':'Banque','44566':'TVA déductible sur autres biens et services','44571':'TVA collectée','707':'Ventes de marchandises'};
+const ACC={'60622':'Carburants','6257':'Réceptions','607':'Achats de marchandises','6241':'Transports sur achats','6242':'Transports sur ventes','6061':'Fournitures non stockables','6068':'Autres matières et fournitures','6064':'Fournitures administratives','6132':'Locations immobilières','616':'Primes d\'assurances','6226':'Honoraires','6231':'Annonces et insertions','6251':'Voyages et déplacements','626':'Frais postaux et télécommunications','627':'Services bancaires','651':'Redevances logiciels','635':'Autres impôts et taxes','628':'Divers','401':'Fournisseurs','411':'Clients','512':'Banque','44566':'TVA déductible sur autres biens et services','44571':'TVA collectée','707':'Ventes de marchandises'};
 function fecRows(){const R=[],J={VT:'Ventes',AC:'Achats',BQ:'Banque'},cnt={VT:0,AC:0,BQ:0},fm=n=>n?n.toFixed(2).replace('.',','):'0,00',vd=ymd(today);
  const add=(j,date,lines,piece,lib)=>{cnt[j]++;const num=j+String(cnt[j]).padStart(5,'0');lines.forEach(([cpt,aux,auxLib,d,c])=>R.push([j,J[j],num,ymd(date),cpt,ACC[cpt]||cpt,aux||'',auxLib||'',piece,ymd(date),lib,fm(d),fm(c),'','',vd,'','']))};
  const V=[...S.orders.map(o=>({d:o.date,o})),...S.avoirs.map(a=>({d:a.date,a}))].sort((x,y)=>x.d-y.d);
@@ -1967,8 +2066,8 @@ document.addEventListener('submit',e=>{
  else if(f.id==='ecf'&&locked(new Date($('#xd').value+'T12:00'))){toast('Cette date est dans une période clôturée : datez l\'écriture après le '+S.lockDate.toLocaleDateString('fr-FR'))}
  else if(f.id==='ecf'){let d=S.ecr.find(x=>x.id===f.dataset.v);const isNew=!d;
   if(isNew){d={id:f.dataset.v,source:'Manuel',url:null};const mv=pendMv&&S.mvts.find(m=>m.id===pendMv);pendMv=null;S.ecr.unshift(d);if(mv&&!mv.match){d.source='Banque';mv.match={k:'e',id:d.id};d.mv=mv.id}}
-  Object.assign(d,{date:new Date($('#xd').value+'T12:00'),ref:$('#xr').value.trim(),tiers:$('#xt').value.trim(),lib:$('#xl').value.trim(),cat:$('#xc').value,ht:r2($('#xh').value),taux:+$('#xx').value,tva:r2($('#xv').value),piece:$('#xp').value==='Brouillon'?(d.url?'Reçue':'À récupérer'):$('#xp').value,paid:!!$('#xg').value,pay:$('#xm').value,po:+$('#xb').value||null});
-  d.err=null;delete d.poSug;close();cv='ec';renderAdm();toast(isNew?'Écriture créée':'Écriture enregistrée')}
+  Object.assign(d,{date:new Date($('#xd').value+'T12:00'),ref:$('#xr').value.trim(),tiers:$('#xt').value.trim(),lib:$('#xl').value.trim(),cat:$('#xc').value,ht:r2($('#xh').value),taux:+$('#xx').value,tva:r2($('#xv').value),piece:$('#xp').value==='Brouillon'?(d.url||d.path?'Reçue':'À récupérer'):$('#xp').value,paid:!!$('#xg').value,pay:$('#xm').value,po:+$('#xb').value||null});
+  d.err=null;delete d.poSug;autoSup(d);close();cv='ec';renderAdm();toast(isNew?'Écriture créée':'Écriture enregistrée')}
  else if(f.id==='recf'){S.rec.push({id:Math.max(0,...S.rec.map(r=>r.id))+1,tiers:$('#rt').value.trim(),lib:$('#rl').value.trim(),cat:$('#rc').value,ht:r2($('#rh').value),taux:+$('#rx').value,day:Math.min(28,Math.max(1,+$('#rd').value||1)),where:$('#rw').value,hint:$('#ri').value.trim(),last:prevYM,on:true});close();renderAdm();toast('Facture récurrente créée : « Créer les brouillons du mois » pour la générer')}
  else if(f.id==='bkp'){close();parseBank($('#bt').value)}
  else if(f.id==='mof'){const q=parseInt($('#moq').value)||0;if(q>0){S.mos.push({id:Math.max(0,...S.mos.map(m=>m.id))+1,pid:+$('#mop').value,qty:q,date:new Date(),status:'Planifié'});renderAdm();toast('Ordre de fabrication planifié')}}
@@ -2051,7 +2150,7 @@ function supView(){const q=norm(supQ),L=S.suppliers.filter(s=>!q||norm(s.name+' 
  return`<h2>Fournisseurs</h2><p class="sub">${S.suppliers.length} fournisseurs repris de Dolibarr le 07/12/2026 · Dolibarr reste la référence jusqu'à la bascule</p>
  <div class="tools"><input id="supq" type="search" placeholder="Nom, ville, code, SIREN…" value="${esc(supQ)}" aria-label="Rechercher un fournisseur" style="max-width:300px"><button class="pri" data-act="supnew">Nouveau fournisseur</button></div>
  <div class="scroll"><table class="stack"><thead><tr><th>Fournisseur</th><th>Code</th><th>SIREN</th><th>N° TVA</th><th>Ville / pays</th><th>Contact</th><th class="num">Pièces compta</th></tr></thead><tbody>${L.map(s=>`<tr data-act="supv" data-v="${s.id}" style="cursor:pointer"><td data-l="Fournisseur"><b>${esc(s.name)}</b>${s.isClient?' <span class="tag">aussi client</span>':''}</td><td data-l="Code" style="white-space:nowrap">${esc(s.code||'')}</td><td data-l="SIREN">${esc(s.siren||'')||'<span style="color:var(--mute)">—</span>'}</td><td data-l="TVA">${esc(s.tva||'')}</td><td data-l="Ville">${esc([s.city,s.pays].filter(Boolean).join(', '))}</td><td data-l="Contact">${esc([s.contact,s.email,s.tel].filter(Boolean).join(' · '))}</td><td class="num" data-l="Pièces">${nb(s.name)}</td></tr>`).join('')||'<tr><td colspan="7">Aucun fournisseur.</td></tr>'}</tbody></table></div>
- <p class="est" style="margin-top:10px">Les dépenses sans vrai fournisseur (carburant, restaurant…) se saisissent dans Comptabilité avec leur catégorie, sans fiche fournisseur.</p>`}
+ <p class="est" style="margin-top:10px">Les tickets de carburant et de restaurant sont rangés automatiquement chez les fournisseurs « Carburant » et « Restaurant ».</p>`}
 function supForm(id){const s=id?S.suppliers.find(x=>x.id===id):{name:'',code:'',siren:'',tva:'',adresse:'',cp:'',city:'',pays:'France',email:'',tel:'',contact:''};
  const f=(k,l,t='text')=>`<div class="fld"><label for="sf_${k}">${l}</label><input id="sf_${k}" data-sf="${k}" type="${t}" value="${esc(s[k]||'')}"></div>`;
  open(`<h2>${id?esc(s.name):'Nouveau fournisseur'}</h2>${s.code?`<p class="sub">Fiche Dolibarr ${esc(s.code)}${s.isClient?' · aussi client':''}</p>`:''}<form id="suf" data-v="${id||''}">${f('name','Nom')}<div class="g2">${f('siren','SIREN')}${f('tva','N° TVA')}</div>${f('adresse','Adresse')}<div class="g2">${f('cp','Code postal')}${f('city','Ville')}</div><div class="g2">${f('pays','Pays')}${f('contact','Contact')}</div><div class="g2">${f('email','E-mail','email')}${f('tel','Téléphone','tel')}</div><div class="row"><button class="pri">Enregistrer</button></div></form>`)}
