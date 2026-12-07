@@ -53,13 +53,40 @@ async function acctView(){const c=cloud.client;if(!c)return authDialog('login');
  <form id="acf"><div class="g2"><div class="fld"><label for="ac_n">Nom et prénom</label><input id="ac_n" value="${esc(c.name||'')}"></div><div class="fld"><label for="ac_c">Société (facultatif)</label><input id="ac_c" value="${esc(c.company||'')}"></div></div>
  <div class="fld"><label for="ac_a">Adresse de livraison</label><input id="ac_a" value="${esc(c.address||'')}"></div><div class="g2"><div class="fld"><label for="ac_p">Code postal</label><input id="ac_p" value="${esc(c.cp||'')}"></div><div class="fld"><label for="ac_v">Ville</label><input id="ac_v" value="${esc(c.city||'')}"></div></div>
  <div class="fld"><label for="ac_t">Téléphone</label><input id="ac_t" type="tel" value="${esc(c.phone||'')}"></div><div class="row"><button class="pri">Enregistrer</button><button type="button" data-act="logout">Se déconnecter</button></div></form>
+ <h3 style="font-size:18px;margin:18px 0 6px">Mes factures</h3><div id="myinv"><p class="est">Chargement…</p></div>
  <h3 style="font-size:18px;margin:18px 0 6px">Mes commandes</h3><div id="myord" class="lines"><p class="est">Chargement…</p></div>
  ${c.role==='Client'?'<p class="est" style="margin-top:12px">Vous êtes un professionnel ? Écrivez-nous à '+esc((S.soc&&S.soc.email)||'contact@avenir-origin.com')+' pour activer vos prix pro.</p>':''}`);
- const r=await sb.rpc('ao_my_orders');const el=document.getElementById('myord');if(!el)return;const d=r.data||{orders:[],pending:[]};
+ loadInvoices();const r=await sb.rpc('ao_my_orders');const el=document.getElementById('myord');if(!el)return;const d=r.data||{orders:[],pending:[]};
  const nm=pid=>{const p=P(pid);return p?p.name:'Produit '+pid};const tot=ls=>(ls||[]).reduce((s,l)=>s+l.qty*l.pu,0)*(1+TVA);
  const rows=[...(d.pending||[]).map(o=>`<div><span><b>En cours de traitement</b> · ${new Date(o.date).toLocaleDateString('fr-FR')}<br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l.pid))).join(', ')}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`),
   ...(d.orders||[]).sort((a,b)=>(b.date&&b.date.__d||0)-(a.date&&a.date.__d||0)).map(o=>`<div><span><b>Commande ${o.id}</b> · ${o.date&&o.date.__d?new Date(o.date.__d).toLocaleDateString('fr-FR'):''} · ${esc(o.status||'')}<br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l.pid))).join(', ')}${o.track?' · suivi '+esc(o.track):''}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`)];
  el.innerHTML=rows.join('')||'<p class="est">Aucune commande pour l\'instant.</p>'}
+
+/* ---------- Mes factures (client) ---------- */
+let INV=null;
+function invCtx(fn){const b={soc:S.soc,clients:S.clients,orders:S.orders,avoirs:S.avoirs};S.soc={...S.soc,...INV.soc};S.clients=INV.clients;S.orders=INV.orders;S.avoirs=INV.avoirs;try{return fn()}finally{Object.assign(S,b)}}
+function invList(){if(!INV)return[];const L=[];INV.orders.filter(o=>!/annul/i.test(o.status||'')).forEach(o=>{const d=invCtx(()=>docOf(o)),t=docTot(d);L.push({k:'f',id:o.id,num:d.num,date:new Date(d.date),ttc:t.ttc,paid:o.paid})});
+ INV.avoirs.forEach(a=>{const d=invCtx(()=>docOfAv(a)),t=docTot(d);L.push({k:'a',id:a.n,num:d.num,date:new Date(d.date),ttc:-t.ttc})});return L.sort((x,y)=>y.date-x.date)}
+async function invDoc(k,id){return invCtx(()=>{if(k==='f'){const o=INV.orders.find(x=>x.id===id);return docOf(o)}const a=INV.avoirs.find(x=>x.n===id);return docOfAv(a)})}
+async function invBlob(k,id){const d=await invDoc(k,id);const b={soc:S.soc,clients:S.clients,orders:S.orders,avoirs:S.avoirs};S.soc={...S.soc,...INV.soc};S.clients=INV.clients;S.orders=INV.orders;S.avoirs=INV.avoirs;try{return await fxPDF(d)}finally{Object.assign(S,b)}}
+async function loadInvoices(){const el=document.getElementById('myinv');if(!el)return;const r=await sb.rpc('ao_my_invoices');
+ if(r.error){el.innerHTML='<p class="est">Factures indisponibles pour le moment.</p>';return}
+ INV=dec(r.data||{});INV.orders=INV.orders||[];INV.avoirs=INV.avoirs||[];INV.clients=INV.clients||[];INV.soc=INV.soc||{};renderInvoices()}
+function renderInvoices(y){const el=document.getElementById('myinv');if(!el)return;const L=invList();
+ if(!L.length){el.innerHTML='<p class="est">Aucune facture pour l\'instant. Vos factures apparaîtront ici dès votre première commande facturée'+(INV&&!INV.clients.length?' (si vous êtes déjà client, créez votre compte avec l\'e-mail connu de nos services ou écrivez-nous)':'')+'.</p>';return}
+ const years=[...new Set(L.map(x=>x.date.getFullYear()))].sort((a,b)=>b-a);y=y||years[0];const V=L.filter(x=>x.date.getFullYear()===+y);
+ el.innerHTML=`<div class="row" style="margin:0 0 8px;align-items:center"><select id="invYear" aria-label="Année" style="width:auto">${years.map(v=>`<option ${v===+y?'selected':''}>${v}</option>`).join('')}</select><button data-invall="${y}">Tout télécharger (${V.length})</button></div>
+ <div class="lines">${V.map(x=>`<div><span><b>${x.k==='a'?'Avoir':'Facture'} ${esc(x.num)}</b> · ${x.date.toLocaleDateString('fr-FR')}${x.paid===true?' · <small style="color:var(--ok);font-weight:600">Payée</small>':x.paid===false?' · <small style="color:var(--bad);font-weight:600">À régler</small>':''}</span><span style="display:flex;gap:8px;align-items:center"><b class="num">${eur(x.ttc)}</b><button data-invdl="${x.k}:${x.id}" style="min-height:36px">PDF</button></span></div>`).join('')}</div>
+ <p class="est" style="margin-top:6px">PDF au format Factur-X : lisible par tous et directement importable dans un logiciel de comptabilité.</p>`}
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='invYear')renderInvoices(e.target.value)});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-invdl],[data-invall]');if(!b||!INV)return;e.stopImmediatePropagation();
+ try{if(b.dataset.invdl){const[k,id]=b.dataset.invdl.split(':');toast('Préparation du PDF…');const d=await invDoc(k,+id);const blob=await invBlob(k,+id);await dlFn.save({filename:d.num+'.pdf',data:blob});return}
+  const y=+b.dataset.invall,V=invList().filter(x=>x.date.getFullYear()===y);toast('Préparation de '+V.length+' facture(s)…');
+  if(!window.JSZip)await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');const z=new JSZip();
+  for(const x of V)z.file(x.num.replace(/[^\w.-]+/g,'_')+'.pdf',await invBlob(x.k,x.id));
+  await dlFn.save({filename:'Factures '+((INV.soc&&INV.soc.nom)||'Avenir Origin').replace(/[^\w -]+/g,'')+' '+y+'.zip',data:await z.generateAsync({type:'blob'})});toast('Archive prête')}
+ catch(err){toast('Téléchargement impossible, réessayez')}},true);
+
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#acctBtn');if(!b)return;e.stopImmediatePropagation();cloud.client?acctView():authDialog('login')},true);
 document.addEventListener('submit',async e=>{if(e.target.id!=='acf')return;e.preventDefault();e.stopImmediatePropagation();const v=id=>$(id).value.trim();
  const r=await sb.rpc('ao_update_profile',{p_name:v('#ac_n'),p_company:v('#ac_c'),p_phone:v('#ac_t'),p_address:v('#ac_a'),p_cp:v('#ac_p'),p_city:v('#ac_v')});
