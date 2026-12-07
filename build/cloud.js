@@ -25,7 +25,7 @@ async function loadMembers(){const r=await sb.from('ao_members').select('*').ord
 async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id');if(r.error||!r.data||!r.data.length)return;let n=0;
  for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&y.email===p.email);
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:p.name||p.email,type:p.type||'Particulier',email:p.email,city:p.city||'',stage:'Client',notes:['Créé par une commande en ligne'],follow:''};S.clients.push(c)}
-  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'Payée',paid:true,carrier:'',track:'',lines:(p.lines||[]).filter(l=>P(l.pid)).map(l=>({pid:l.pid,qty:l.qty,pu:l.pu}))};
+  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'Payée',paid:true,carrier:'',track:'',lines:(p.lines||[]).filter(l=>S.products.some(q=>q.id===l.pid)).map(l=>({pid:l.pid,qty:l.qty,pu:l.pu}))};
   if(!o.lines.length)continue;o.lines.forEach(l=>P(l.pid).stock-=l.qty);S.orders.push(o);n++;
   await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique en ligne ajoutée(s)'),600)}
