@@ -325,6 +325,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 a{color:var(--sup)}
 th{color:color-mix(in srgb,var(--mute) 90%,var(--acc))}
 body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
+.sdlnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
 </style>
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
@@ -743,17 +744,17 @@ function soc(){
  const s=S.soc,pct=socPct(),ck=socChecks(),okSiren=!s.siren||sirenOk(s.siren),okSiret=!s.siret||siretOk(s.siret),tvaC=tvaOf(s.siren),read=!!(sampleFn&&canImg),w=rightOf('soc')==='w';
  const field=([k,l,req,opts])=>{const bad=(k==='siren'&&!okSiren)||(k==='siret'&&!okSiret);return`<label class="fld"><span style="font-size:14px;font-weight:600">${esc(l)}${req?' <span style="color:var(--bad)">*</span>':''}</span>${opts?`<select data-so="${k}">${opts.map(o=>`<option ${o===s[k]?'selected':''}>${esc(o)}</option>`).join('')}</select>`:`<input data-so="${k}" value="${esc(s[k])}" ${bad?'style="border-color:var(--bad)"':''}>`}${k==='siren'&&!okSiren?'<small class="low">SIREN invalide (9 chiffres, clé de contrôle)</small>':''}${k==='siret'&&!okSiret?'<small class="low">SIRET invalide (14 chiffres, clé de contrôle)</small>':''}${k==='tva'&&tvaC&&dig(s.tva)!==tvaC?`<small class="est">Calculé depuis le SIREN : <b>${tvaC}</b> <button type="button" data-act="soctva" style="min-height:30px;padding:0 8px">Utiliser</button></small>`:''}</label>`};
  const sec=(k,title,sum,body)=>`<details class="nsec" data-sec="${k}" ${socOpen[k]?'open':''}><summary><span>${title}</span><small>${sum}</small></summary><div class="in">${body}</div></details>`;
- const fiche=`<div class="capz" id="capsoc"><b style="font:800 19px 'Sofia Sans Condensed'">Remplir depuis un document</b><span class="sub" style="margin:0">Glissez ou choisissez un Kbis, un avis de situation INSEE ou les statuts : Claude relève la dénomination, le SIREN, l'adresse, le capital, le dirigeant…</span><div class="row" style="margin-top:0"><label class="btn pri">Photographier<input type="file" accept="image/*" capture="environment" class="vh" data-socdoc></label><label class="btn">Joindre un PDF ou une image<input type="file" accept="application/pdf,image/*" class="vh" data-socdoc></label></div><p class="est" id="socMsg" style="margin:0">${read?'':'Lecture automatique disponible quand l\'appli est ouverte dans Claude ; sinon, saisissez les champs.'}</p></div>
+ const fiche=`<div class="capz" id="capsoc"><b style="font:800 19px 'Sofia Sans Condensed'">Remplir depuis un document</b><span class="sub" style="margin:0">Glissez ou choisissez un Kbis, un avis de situation INSEE ou les statuts : Claude relève la dénomination, le SIREN, l'adresse, le capital, le dirigeant…</span><div class="row" style="margin-top:0"><label class="btn pri">Photographier<input type="file" accept="image/*" capture="environment" class="vh" data-socdoc></label><label class="btn">Joindre un PDF ou une image<input type="file" accept="application/pdf,image/*" class="vh" data-socdoc></label></div><p class="est" id="socMsg" style="margin:0">${read?'':'Kbis en PDF : lecture automatique et rangement dans « Documents ». Photo : saisissez le SIREN puis « Compléter depuis le SIREN ».'}</p></div>
  ${SOCF.filter(x=>x[0]!=='Fiscalité et facturation').map(([t,fs])=>`<h3 style="font-size:18px;margin:16px 0 6px">${esc(t)}</h3><div class="g3">${fs.map(field).join('')}</div>`).join('')}
  <p class="est" style="margin:4px 0 0">Vos numéros officiels figurent sur votre Kbis ou sur l'<a href="https://annuaire-entreprises.data.gouv.fr/rechercher?terme=${encodeURIComponent(s.nom)}" target="_blank" rel="noopener">Annuaire des entreprises</a> (site public de l'État).</p>
  <h3 style="font-size:18px;margin:16px 0 6px">Logo</h3><div class="row" style="margin-top:0;align-items:center">${s.logo?`<img src="${esc(s.logo)}" alt="Logo actuel" style="max-height:60px;max-width:180px;border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff">`:'<span class="est">Aucun logo</span>'}<label class="btn">${s.logo?'Changer':'Ajouter le logo'}<input type="file" id="soclogo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="vh"></label>${s.logo?'<button data-act="socnologo">Retirer</button>':''}</div>
- <div class="row"><button class="pri" data-act="socsave">Enregistrer</button><span class="est" id="soMsg"></span></div>
+ <div class="row"><button data-act="socsiren">Compléter depuis le SIREN</button><button class="pri" data-act="socsave">Enregistrer</button><span class="est" id="soMsg"></span></div>
  <div class="two" style="margin-top:16px"><div class="box"><h3>Aperçu de l'en-tête et du pied de facture</h3><div class="inv">${socHead()}<p style="margin:6px 0;color:var(--mute);font-size:13px">… lignes de la facture …</p>${socFoot()}</div></div>
  <div class="box"><h3>Mentions obligatoires des factures</h3><div class="lines">${ck.map(([l,ok])=>`<div><span>${esc(l)}</span><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✓':'À compléter'}</b></div>`).join('')}</div><p class="est" style="margin-top:8px">Avec la réforme de la facturation électronique, de nouvelles mentions s'ajoutent (SIREN du client, nature de l'opération, adresse de livraison si différente…) : à valider avec votre expert-comptable.</p></div></div>`;
  const nOk=SDT.filter(([k])=>{const d=S.sdocs.find(x=>x.type===k);return d&&sdStat(d)[0]!=='Expiré'}).length;
  const docs=`<p class="sub">Les pièces qu'on vous demande souvent (fournisseurs, banque, marchés, plateformes). Indiquez la date de fin de validité : l'appli vous prévient 30 jours avant.</p>
  <div class="row" style="margin:0 0 8px;align-items:center"><button data-act="sdall">${S.sdocs.length&&S.sdocs.every(d=>sdSel.has(d.id))?'Tout désélectionner':'Tout sélectionner'}</button><button class="pri" data-act="sdsend" ${sdSel.size?'':'disabled'}>Préparer l'envoi (<span id="sdN">${sdSel.size}</span>)</button></div>
- ${SDT.map(([k,l,val])=>{const d=S.sdocs.find(x=>x.type===k),[st,col]=sdStat(d);return`<div class="sdrow">${d?`<input type="checkbox" data-sdsel="${esc(d.id)}" ${sdSel.has(d.id)?'checked':''} aria-label="Sélectionner ${esc(l)}">`:'<span style="width:22px;flex:none"></span>'}<span class="t"><b>${esc(l)}</b><br><small style="color:${col};font-weight:600">${st}</small>${d?` · <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.nom)}</a>`:''}${val?` <small class="est">(validité usuelle : ${val>=365?Math.round(val/365)+' an':val+' jours'})</small>`:''}</span>${d?`<input type="date" data-sdexp="${esc(d.id)}" value="${esc(d.exp||'')}" aria-label="Fin de validité" style="width:auto;min-height:38px">`:''}<label class="btn" style="min-height:38px">${d?'Remplacer':'Ajouter'}<input type="file" accept="application/pdf,image/*" class="vh" data-sdup="${k}"></label>${d?`<button data-act="sddel" data-v="${esc(d.id)}" style="min-height:38px" aria-label="Retirer">✕</button>`:''}</div>`}).join('')}`;
+ ${SDT.map(([k,l,val])=>{const d=S.sdocs.find(x=>x.type===k),[st,col]=sdStat(d);return`<div class="sdrow">${d?`<input type="checkbox" data-sdsel="${esc(d.id)}" ${sdSel.has(d.id)?'checked':''} aria-label="Sélectionner ${esc(l)}">`:'<span style="width:22px;flex:none"></span>'}<span class="t"><b>${esc(l)}</b><br><small style="color:${col};font-weight:600">${st}</small>${d?` · <button class="sdlnk" data-act="sdopen" data-v="${esc(d.id)}">${esc(d.nom)}</button>${d.path?' <small class="est">· enregistré</small>':''}`:''}${val?` <small class="est">(validité usuelle : ${val>=365?Math.round(val/365)+' an':val+' jours'})</small>`:''}</span>${d?`<input type="date" data-sdexp="${esc(d.id)}" value="${esc(d.exp||'')}" aria-label="Fin de validité" style="width:auto;min-height:38px">`:''}<label class="btn" style="min-height:38px">${d?'Remplacer':'Ajouter'}<input type="file" accept="application/pdf,image/*" class="vh" data-sdup="${k}"></label>${d?`<button data-act="sdshare" data-v="${esc(d.id)}" style="min-height:38px">Envoyer</button>`:''}${d?`<button data-act="sddel" data-v="${esc(d.id)}" style="min-height:38px" aria-label="Retirer">✕</button>`:''}</div>`}).join('')}`;
  const fact=`<div class="g3"><label class="fld"><span style="font-size:14px;font-weight:600">Échéance par défaut (jours)</span><input data-so="echeance" type="number" min="0" value="${esc(s.echeance)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Conditions de paiement</span><input data-so="delai" value="${esc(s.delai)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Délai des produits sur commande</span><input data-so="delaiCmd" value="${esc(s.delaiCmd||'5 jours ouvrés')}" placeholder="5 jours ouvrés"></label><label class="fld"><span style="font-size:14px;font-weight:600">Remise des clients pro (%)</span><input data-so="remisePro" type="number" min="0" max="60" step="0.5" value="${esc(s.remisePro||'')}" placeholder="ex. 15"></label><label class="fld"><span style="font-size:14px;font-weight:600">Régime de TVA</span><select data-so="regime">${['','Réel normal','Réel simplifié','Franchise en base (art. 293 B)'].map(o=>`<option ${o===s.regime?'selected':''}>${o}</option>`).join('')}</select></label><label class="fld"><span style="font-size:14px;font-weight:600">TVA d'après les débits</span><select data-so="tvaDebits"><option value="non" ${s.tvaDebits!=='oui'?'selected':''}>Non (TVA sur les encaissements)</option><option value="oui" ${s.tvaDebits==='oui'?'selected':''}>Oui, mention sur les factures</option></select></label><label class="fld"><span style="font-size:14px;font-weight:600">Clôture de l'exercice (JJ/MM)</span><input data-so="exercice" value="${esc(s.exercice)}" placeholder="31/12"></label><label class="fld"><span style="font-size:14px;font-weight:600">Pénalités de retard</span><input data-so="penalites" value="${esc(s.penalites)}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Escompte</span><input data-so="escompte" value="${esc(s.escompte)}"></label></div><div class="row"><button class="pri" data-act="socsave">Enregistrer</button></div><p class="est">Ces informations s'impriment au pied des factures et des devis, avec l'indemnité forfaitaire de 40 € pour frais de recouvrement (obligatoire entre professionnels).</p>`;
  return`<div class="bar-head"><h2>Réglages</h2></div><p class="sub">${w?'':'Lecture seule · '}Ces informations alimentent les factures, les devis, le pied de page de la boutique et les données envoyées à Google.</p>
  ${sec('soc','Ma société',`${esc(s.nom)} · fiche remplie à ${pct} %`,fiche)}
@@ -764,11 +765,69 @@ function soc(){
 const PROMPT_SOC=`Tu lis un document officiel d'une entreprise française (extrait Kbis, avis de situation INSEE, statuts ou facture émise par elle). Réponds UNIQUEMENT par un objet JSON :
 {"nom":null,"forme":null,"capital":null,"siren":null,"siret":null,"rcs":null,"ape":null,"activite":null,"dirigeant":null,"qualite":null,"adresse":null,"cp":null,"ville":null,"tva":null}
 "forme" parmi SAS, SASU, SARL, EURL, SA, SCI, Entreprise individuelle, Micro-entreprise. "capital" en euros sans espace. "siren" 9 chiffres, "siret" 14 chiffres (siège). "rcs" sous la forme « RCS Ville ». "qualite" parmi Président, Gérant, Directeur général. "adresse" = numéro et rue du siège. Mets null pour tout ce qui est absent ou illisible : n'invente rien.`;
-async function readSocDoc(f){const m=$('#socMsg'),msg=t=>{if(m)m.textContent=t};if(!(sampleFn&&canImg)){msg('Lecture automatique indisponible dans cette vue : saisissez les champs.');return}
+async function readSocDoc(f){const m=$('#socMsg'),msg=t=>{if(m)m.textContent=t};if(!(sampleFn&&canImg))return readSocLocal(f,msg);if(/kbis/i.test(f.name))sdStore('Kbis',f,true);
  try{msg('Claude lit le document…');const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);const imgs=isPdf?await pdfImages(f):[await shrink(f)];const r=await sampleFn(PROMPT_SOC,{images:imgs,modelTier:'default'});const x=JSON.parse(String(r.text).match(/\{[\s\S]*\}/)[0]);const got=[];
   Object.entries(x).forEach(([k,v])=>{if(v==null||v==='')return;const i=document.querySelector(`[data-so="${k}"]`);if(!i)return;i.value=String(v).trim();got.push(k)});
   msg(got.length?'Rempli : '+got.length+' champ(s). Vérifiez, puis cliquez sur Enregistrer.':'Aucune information lisible : essayez un Kbis ou un avis INSEE plus net.')}
  catch(e){msg(e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute.':'Lecture impossible : saisissez les champs.')}}
+
+
+/* ---------- KBIS SANS CLAUDE + DOCUMENTS ENREGISTRÉS + ENVOI RAPIDE ---------- */
+const FJ={'5710':'SAS','5720':'SASU','5499':'SARL','5498':'EURL','5599':'SA','5505':'SA','5699':'SA','6540':'SCI','1000':'Entreprise individuelle'};
+const TV={RUE:'rue',AV:'avenue',BD:'boulevard',CHE:'chemin',RTE:'route',IMP:'impasse',ALL:'allée',PL:'place',QUAI:'quai',CRS:'cours',SQ:'square',PAS:'passage',ZI:'ZI',ZA:'ZA',LD:'lieu-dit',RES:'résidence',MTE:'montée'};
+const cap=t=>String(t||'').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase());
+function setSo(k,v){if(v==null||v==='')return 0;const i=document.querySelector(`[data-so="${k}"]`);if(!i)return 0;i.value=String(v).trim();return 1}
+async function socFromSiren(sn,extra){let n=0;
+ try{const r=await fetch('https://recherche-entreprises.api.gouv.fr/search?q='+sn+'&page=1&per_page=1');const j=await r.json();const e=(j.results||[]).find(x=>x.siren===sn);
+  if(e){const g=e.siege||{},rue=[g.numero_voie,g.indice_repetition,TV[g.type_voie]||cap(g.type_voie),cap(g.libelle_voie)].filter(Boolean).join(' ');
+   const dg=(e.dirigeants||[]).find(d=>d.type_dirigeant==='personne physique')||(e.dirigeants||[])[0];
+   const q=dg&&dg.qualite?(/pr[ée]sident/i.test(dg.qualite)?'Président':/g[ée]rant/i.test(dg.qualite)?'Gérant':/directeur/i.test(dg.qualite)?'Directeur général':''):'';
+   n+=setSo('nom',e.nom_raison_sociale||e.nom_complet)+setSo('forme',FJ[e.nature_juridique])+setSo('siren',sn)+setSo('siret',g.siret)+setSo('ape',g.activite_principale||e.activite_principale)
+    +setSo('adresse',rue+(g.complement_adresse?', '+cap(g.complement_adresse):''))+setSo('cp',g.code_postal)+setSo('ville',cap(g.libelle_commune))
+    +setSo('dirigeant',dg?(dg.prenoms?cap(dg.prenoms.split(' ')[0])+' '+String(dg.nom||'').toUpperCase():dg.denomination):'')+setSo('qualite',q)}}
+ catch(e){}
+ n+=setSo('tva',tvaOf(sn))+setSo('capital',extra.capital)+setSo('rcs',extra.rcs);return n}
+async function pdfText(f){await ensurePdfJs();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,4);i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t.replace(/ /g,' ')}
+async function readSocLocal(f,msg){const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+ if(!isPdf){msg('Photo reçue. Saisissez le SIREN puis cliquez sur « Compléter depuis le SIREN ».');return}
+ msg('Lecture du document…');let t='';try{t=await pdfText(f)}catch(e){}
+ const kb=/kbis|registre du commerce|immatriculation principale/i.test(t)||/kbis/i.test(f.name);if(kb)sdStore('Kbis',f,true);
+ const flat=t.replace(/\s+/g,' ');let sn='';
+ const m1=flat.match(/(\d{3}\s?\d{3}\s?\d{3})\s*R\.?\s?C\.?\s?S/i)||flat.match(/(?:identification|SIREN)[^0-9]{0,40}(\d{3}\s?\d{3}\s?\d{3})/i)||flat.match(/\b(\d{3} \d{3} \d{3})\b/);
+ if(m1)sn=dig(m1[1]);if(sn&&!sirenOk(sn))sn='';
+ const cp=flat.match(/capital(?: social)?\s*(?:de)?\s*:?\s*([\d][\d\s.]*(?:,\d{2})?)\s*(?:€|euros?|EUR)/i);
+ const rc=flat.match(/R\.?\s?C\.?\s?S\.?\s+(?:de\s+)?([A-ZÉÈÀÂÎÔÛ][A-Za-zÉÈÀÂÎÔÛéèàâêîôûç' -]{2,30}?)(?=\s+(?:le|du|en|\d|Date|Num|N°|-|$))/)||flat.match(/Greffe du Tribunal de Commerce de ([A-ZÉÈ][A-Za-zéèêç' -]{2,30}?)(?=\s+(?:Code|Le|le|\d|Extrait|$))/);
+ const extra={capital:cp?cp[1].replace(/[\s.]/g,'').replace(/,00$/,''):'',rcs:rc?'RCS '+cap(rc[1].trim()):''};
+ if(!sn){msg((kb?'Kbis rangé dans « Documents ». ':'')+'SIREN non trouvé dans le PDF : saisissez-le puis « Compléter depuis le SIREN ».');return}
+ const n=await socFromSiren(sn,extra);msg('Rempli : '+n+' champ(s)'+(kb?' · Kbis rangé dans « Documents de la société »':'')+'. Vérifiez, puis cliquez sur Enregistrer.')}
+async function sdStore(k,f,quiet){const ex=S.sdocs.find(x=>x.type===k),val=(SDT.find(x=>x[0]===k)||[])[2];
+ const exp=val?(()=>{const d=new Date(today);d.setDate(d.getDate()+val);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})():'';
+ let path=null;if(window.AO_FILES){try{toast('Enregistrement du document…');path=await window.AO_FILES.put(f,k)}catch(e){toast('Enregistrement impossible : '+(e.message||e));return}}
+ const d=ex||{id:'sd'+Date.now(),type:k};d.url=URL.createObjectURL(f);d.nom=f.name;d.mime=f.type||'application/pdf';d.exp=exp||d.exp||'';if(path){if(d.path&&d.path!==path)window.AO_FILES.del(d.path).catch(()=>{});d.path=path}else delete d.path;if(!ex)S.sdocs.push(d);
+ socOpen.docs=true;const keep=[...document.querySelectorAll('[data-so]')].map(i=>[i.dataset.so,i.value]);renderAdm();keep.forEach(([k2,v2])=>{const i=document.querySelector(`[data-so="${k2}"]`);if(i)i.value=v2});
+ if(!quiet)toast((path?'Document enregistré':'Document ajouté (démo : non conservé)')+(exp?' · validité proposée, à ajuster':''));else toast(path?'Kbis enregistré dans Documents':'Kbis ajouté aux Documents')}
+async function sdUrl(d,long){if(d.path&&window.AO_FILES)return window.AO_FILES.url(d.path,long?604800:600);return d.url&&d.url.startsWith('blob:')?d.url:null}
+async function sdOpen(id){const d=S.sdocs.find(x=>x.id===id);if(!d)return;const w=window.open('','_blank');const u=await sdUrl(d).catch(()=>null);if(!u){w&&w.close();return toast('Fichier indisponible : remplacez-le pour l\'enregistrer')}if(w)w.location=u;else location.href=u}
+async function sdShare(L){if(!L.length)return;const lab=d=>(SDT.find(x=>x[0]===d.type)||[])[1];
+ open('<h2>Envoyer '+(L.length>1?L.length+' documents':esc(lab(L[0])))+'</h2><p class="est">Préparation des liens…</p>');
+ const links=await Promise.all(L.map(d=>sdUrl(d,true).catch(()=>null)));const pub=L.every((d,i)=>d.path&&links[i]);
+ const body=`Bonjour,\n\nVoici ${L.length>1?'les documents':'le document'} de la société ${S.soc.nom} :\n${L.map((d,i)=>'- '+lab(d)+(d.exp?' (valable jusqu\'au '+new Date(d.exp+'T12:00').toLocaleDateString('fr-FR')+')':'')+(pub?' : '+links[i]:'')).join('\n')}${pub?'\n\n(Liens de téléchargement valables 7 jours.)':''}\n\nCordialement,\n${S.soc.dirigeant||''}\n${S.soc.nom}`;
+ const short=`${S.soc.nom} – ${L.map((d,i)=>lab(d)+(pub?' : '+links[i]:'')).join(' · ')}`;
+ window._sdS={L,links,body,short,subj:(L.length>1?'Documents':lab(L[0]))+' – '+S.soc.nom};
+ const canFile=!!(navigator.canShare&&navigator.share);
+ $('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+`<h2>Envoyer ${L.length>1?L.length+' documents':esc(lab(L[0]))}</h2>
+ ${canFile?`<button class="pri" data-act="sdgo" data-v="file" style="width:100%;margin-bottom:10px">Partager le fichier PDF (Mail, WhatsApp, Messages…)</button>`:''}
+ <div class="g3"><label class="fld"><span style="font-size:14px;font-weight:600">E-mail du destinataire</span><input id="sdMail" type="email" placeholder="facultatif"></label><label class="fld"><span style="font-size:14px;font-weight:600">Mobile du destinataire</span><input id="sdTel" type="tel" placeholder="facultatif, ex. 06 12 34 56 78"></label></div>
+ <div class="row"><button data-act="sdgo" data-v="mail">E-mail</button><button data-act="sdgo" data-v="wa">WhatsApp</button><button data-act="sdgo" data-v="sms">SMS</button><button data-act="sdgo" data-v="copy">Copier le message</button></div>
+ <p class="est">${pub?'E-mail, WhatsApp et SMS envoient un lien de téléchargement sécurisé, valable 7 jours. « Partager le fichier » joint directement le PDF (téléphone et Mac).':'Dans la démo, les fichiers ne sont pas en ligne : le message est envoyé sans lien. Joignez le fichier vous-même.'}</p>
+ <pre class="inv" id="invTxt" style="white-space:pre-wrap">${esc(body)}</pre>`}
+async function sdGo(kind){const z=window._sdS;if(!z)return;const mail=($('#sdMail')||{}).value||'',tel0=dig(($('#sdTel')||{}).value||''),tel=tel0.length===10&&tel0[0]==='0'?'33'+tel0.slice(1):tel0;
+ if(kind==='file'){try{const files=await Promise.all(z.L.map(async(d,i)=>{const r=await fetch(z.links[i]||d.url);const b=await r.blob();return new File([b],d.nom||((d.type||'document')+'.pdf'),{type:b.type||d.mime||'application/pdf'})}));
+   if(navigator.canShare({files}))await navigator.share({files,title:z.subj,text:z.subj});else toast('Partage de fichier non pris en charge ici : utilisez E-mail ou WhatsApp')}catch(e){if(e&&e.name!=='AbortError')toast('Partage impossible : utilisez E-mail ou WhatsApp')}return}
+ if(kind==='copy'){navigator.clipboard?.writeText(z.body).then(()=>toast('Message copié'),()=>toast('Copie refusée par le navigateur'));return}
+ const u=kind==='mail'?`mailto:${encodeURIComponent(mail)}?subject=${encodeURIComponent(z.subj)}&body=${encodeURIComponent(z.body)}`:kind==='wa'?`https://wa.me/${tel}?text=${encodeURIComponent(z.body)}`:`sms:${tel?'+'+tel:''}${/iPhone|iPad|Mac/.test(navigator.userAgent)?'&':'?'}body=${encodeURIComponent(z.short)}`;
+ if(kind==='wa')window.open(u,'_blank','noopener');else location.href=u}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="sdgo"]');if(b)sdGo(b.dataset.v)});
 
 /* ---------- CONNEXION ET DROITS ---------- */
 const COLORS=['#16181d','#0f6e78','#b7791f','#7c3aed','#c2361b','#1d7a3e'];
@@ -1475,10 +1534,13 @@ document.addEventListener('click',e=>{
  if(a==='dd'){if(S.dd===n&&Date.now()-(S.ddT||0)<600)return;S.dd=S.dd===n?null:n;setDD();return}
  if(a==='cv'){cv=v;return renderAdm()}
  if(a==='soctva'){const i=document.querySelector('[data-so=tva]');if(i)i.value=tvaOf(document.querySelector('[data-so=siren]').value);return toast('N° de TVA calculé : cliquez sur Enregistrer')}
+ if(a==='socsiren'){const i=document.querySelector('[data-so="siren"]'),sn=dig(i?i.value:'');const m=$('#soMsg');if(!/^\d{9}$/.test(sn)){if(m)m.textContent='Saisissez d\'abord les 9 chiffres du SIREN.';return}if(m)m.textContent='Recherche…';return socFromSiren(sn,{}).then(n=>{if(m)m.textContent=n?'Rempli : '+n+' champ(s). Vérifiez, puis cliquez sur Enregistrer.':'SIREN introuvable dans l\'Annuaire des entreprises.'})}
  if(a==='socsave'){document.querySelectorAll('[data-so]').forEach(i=>S.soc[i.dataset.so]=i.value.trim());const st=dig(S.soc.siret),sn=dig(S.soc.siren);if(st.length===14&&!sn)S.soc.siren=st.slice(0,9);if(sirenOk(S.soc.siren)&&!S.soc.tva&&!/293 B/.test(S.soc.regime))S.soc.tva=tvaOf(S.soc.siren);SEO.shop=S.soc.nom;renderAdm();return toast('Société enregistrée')}
  if(a==='sdall'){const all=S.sdocs.length&&S.sdocs.every(d=>sdSel.has(d.id));S.sdocs.forEach(d=>all?sdSel.delete(d.id):sdSel.add(d.id));return renderAdm()}
  if(a==='sddel'){S.sdocs=S.sdocs.filter(x=>x.id!==v);sdSel.delete(v);return renderAdm()}
- if(a==='sdsend'){const L=S.sdocs.filter(d=>sdSel.has(d.id)),lab=d=>(SDT.find(x=>x[0]===d.type)||[])[1];const txt=`Bonjour,\n\nVeuillez trouver ci-joint les documents de la société ${S.soc.nom} :\n${L.map(d=>'- '+lab(d)+(d.exp?' (valable jusqu\'au '+new Date(d.exp+'T12:00').toLocaleDateString('fr-FR')+')':'')).join('\n')}\n\nCordialement,\n${S.soc.dirigeant||''}\n${S.soc.nom}`;return open(`<h2>Envoyer ${L.length} document(s)</h2><ol class="steps"><li>Ouvrez chaque document et enregistrez-le : ${L.map(d=>`<a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(lab(d))}</a>`).join(' · ')}</li><li>Copiez le message ci-dessous dans votre messagerie et joignez les fichiers.</li></ol><pre class="inv" id="invTxt" style="white-space:pre-wrap">${esc(txt)}</pre><div class="row"><button class="pri" data-act="copyinv">Copier le message</button></div>`)}
+ if(a==='sdsend'){return sdShare(S.sdocs.filter(d=>sdSel.has(d.id)))}
+ if(a==='sdshare'){return sdShare(S.sdocs.filter(d=>d.id===v))}
+ if(a==='sdopen'){return sdOpen(v)}
  if(a==='socnologo'){S.soc.logo=null;renderAdm();return}
  if(a==='login'){const u=S.users.find(x=>x.id===n);S.me=n;u.last=new Date();S.cur={u:n,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);S.mode='adm';S.dd=null;render();scrollTo(0,0);return toast('Connecté : '+u.name+' ('+u.role+')')}
  if(a==='utile'){const u=me();if(!u){S.mode='adm';return render()}return open(`<h2>${esc(u.name)}</h2><p>${esc(u.email)}<br>Rôle : <b>${esc(u.role)}</b> · ${esc((S.roles[u.role]||{}).desc||'')}</p><div class="row"><button data-act="mypw">Changer mon mot de passe</button><button class="pri" data-act="logout">Se déconnecter</button></div>`)}
@@ -1591,7 +1653,7 @@ document.addEventListener('change',e=>{
  if(t.id==='efin'&&t.files[0]){receiveEF(t.files[0]);t.value='';return}
  if(t.dataset.sdexp){const d=S.sdocs.find(x=>x.id===t.dataset.sdexp);d.exp=t.value;renderAdm();return}
  if(t.dataset.sdsel){t.checked?sdSel.add(t.dataset.sdsel):sdSel.delete(t.dataset.sdsel);const n=$('#sdN');if(n){n.textContent=sdSel.size;n.parentElement.disabled=!sdSel.size}return}
- if(t.dataset.sdup&&t.files[0]){const f=t.files[0],k=t.dataset.sdup,ex=S.sdocs.find(x=>x.type===k),val=(SDT.find(x=>x[0]===k)||[])[2];const exp=val?(()=>{const d=new Date(today);d.setDate(d.getDate()+val);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})():'';if(ex){ex.url=URL.createObjectURL(f);ex.nom=f.name;ex.exp=exp||ex.exp}else S.sdocs.push({id:'sd'+Date.now(),type:k,url:URL.createObjectURL(f),nom:f.name,exp});socOpen.docs=true;renderAdm();toast('Document ajouté'+(exp?' · validité proposée, à ajuster':''));return}
+ if(t.dataset.sdup&&t.files[0]){sdStore(t.dataset.sdup,t.files[0]);return}
  if(t.matches('[data-socdoc]')&&t.files[0]){readSocDoc(t.files[0]);return}
  if(a==='rgt'){const [r,k]=t.dataset.v.split('|');S.roles[r].r[k]=t.value;t.dataset.l=t.value;toast('Droits '+r+' mis à jour');return}
  if(a==='urole'){const u=S.users.find(x=>x.id===n);u.role=t.value;renderAdm();toast(u.name+' : rôle '+t.value);return}
@@ -1830,6 +1892,15 @@ async function cloudBoot(){if(!sb){render();return}
  if(session&&(S.space==='adm'||/type=(recovery|signup)/.test(location.hash))){S.space='adm';return afterSignIn(session)}
  render();loadPublic()}
 const _checkout=checkout;checkout=function(e){if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price}))};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
+
+/* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
+if(sb)window.AO_FILES={
+ async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
+  const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
+  if(error)throw new Error(error.message==='new row violates row-level security policy'?'accès réservé à l\'équipe connectée':error.message);setTimeout(saveNow,300);return path},
+ async url(path,sec){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,sec||600);if(error)throw error;return data.signedUrl},
+ async del(path){await sb.storage.from('ao-files').remove([path])}
+};
 
 cloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

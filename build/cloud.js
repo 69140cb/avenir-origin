@@ -107,3 +107,12 @@ async function cloudBoot(){if(!sb){render();return}
  if(session&&(S.space==='adm'||/type=(recovery|signup)/.test(location.hash))){S.space='adm';return afterSignIn(session)}
  render();loadPublic()}
 const _checkout=checkout;checkout=function(e){if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price}))};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
+
+/* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
+if(sb)window.AO_FILES={
+ async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
+  const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
+  if(error)throw new Error(error.message==='new row violates row-level security policy'?'accès réservé à l\'équipe connectée':error.message);setTimeout(saveNow,300);return path},
+ async url(path,sec){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,sec||600);if(error)throw error;return data.signedUrl},
+ async del(path){await sb.storage.from('ao-files').remove([path])}
+};
