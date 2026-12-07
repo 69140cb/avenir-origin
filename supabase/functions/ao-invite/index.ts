@@ -11,13 +11,16 @@ const cors = {
 const out = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 
-const W = ["LAITON","LIN","AMBRE","CUIVRE","OPALE","ZINC","CEDRE","SABLE","IVOIRE","OCRE","AZUR","JADE","NACRE","PERLE","SAPHIR","TOPAZE",
-  "ACIER","BRONZE","CRISTAL","ETOILE","FLAMME","GALET","HALO","LUEUR","LUMEN","MIROIR","ORAGE","PRISME","RAYON","SOLEIL","VOLT","ZENITH",
-  "AURORE","BOREAL","CORAIL","DUNE","ECLAT","FANAL","GIVRE","LUNE","NUAGE","ONYX","PHARE","QUARTZ","RUBIS","SILEX","TERRE","VELOURS"];
+// Code provisoire fort : 12 caractères, au moins une majuscule, une minuscule, un chiffre et un caractère spécial.
+// Caractères qui se confondent exclus (0/O, 1/l/I) pour une saisie sans erreur depuis un SMS.
+const U = "ABCDEFGHJKLMNPQRSTUVWXYZ", L = "abcdefghijkmnopqrstuvwxyz", D = "23456789", P = "!#$%&*+=?@";
+function rnd(n: number) { const r = new Uint32Array(1); crypto.getRandomValues(r); return r[0] % n; }
 function code() {
-  const r = new Uint32Array(3);
-  crypto.getRandomValues(r);
-  return `${W[r[0] % W.length]}-${W[r[1] % W.length]}-${String(r[2] % 10000).padStart(4, "0")}`;
+  const all = U + L + D + P;
+  const c = [U[rnd(U.length)], L[rnd(L.length)], D[rnd(D.length)], P[rnd(P.length)]];
+  while (c.length < 12) c.push(all[rnd(all.length)]);
+  for (let i = c.length - 1; i > 0; i--) { const k = rnd(i + 1); [c[i], c[k]] = [c[k], c[i]]; }
+  return c.join("");
 }
 
 Deno.serve(async (req) => {
@@ -31,10 +34,10 @@ Deno.serve(async (req) => {
   let admin = null as null | ReturnType<typeof createClient>;
   for (const k of [...new Set(keys)]) {
     const c = createClient(url, k, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { error } = await c.from("ao_members").select("id").limit(1);
-    if (!error) { admin = c; break; }
+    const { data: dd, error } = await c.from("ao_members").select("id").limit(1);
+    if (!error && dd && dd.length) { admin = c; break; }
   }
-  if (!admin) return out({ error: "Clé serveur Supabase indisponible : configuration à vérifier" }, 500);
+  if (!admin) return out({ error: "Clé serveur Supabase indisponible : configuration à vérifier", env: Object.keys(Deno.env.toObject()).filter((n) => n.startsWith("SUPABASE")), tried: keys.length }, 500);
 
   // 1. L'appelant doit être le gérant connecté
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
