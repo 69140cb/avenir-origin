@@ -19,11 +19,18 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data');if(r.error)throw r.error;const got={};(r.data||[]).forEach(x=>got[x.key]=x.data);
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.last[k]=JSON.stringify(got[k])}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();await mergeInbox();saveSoon()}
+ await loadMembers();syncFiches();await mergeInbox();saveSoon()}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
+function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
+ (cloud.members||[]).filter(m=>['Client','Client pro'].includes(m.role)&&m.email).forEach(m=>{let c=S.clients.find(y=>low(y.email)===low(m.email));
+  const adr=[m.address,[m.cp,m.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:m.company||m.name||m.email,contact:m.company?(m.name||''):'',type:m.company||m.role==='Client pro'?'Pro':'Particulier',email:m.email,tel:m.phone||'',adresse:adr,cp:m.cp||'',city:m.city||'',stage:'Prospect',notes:['Inscrit sur la boutique'],follow:''};S.clients.push(c);n++;return}
+  [['tel',m.phone],['cp',m.cp],['city',m.city],['adresse',adr],['contact',m.company?m.name:'']].forEach(([k,v])=>{if(v&&!c[k]){c[k]=v}});
+  if(m.role==='Client pro'&&c.type!=='Pro')c.type='Pro'});
+ if(n)setTimeout(()=>toast(n+' nouveau(x) client(s) inscrit(s) sur la boutique'),900)}
 async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id');if(r.error||!r.data||!r.data.length)return;let n=0;
- for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&y.email===p.email);
+ for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&p.email&&y.email.toLowerCase()===String(p.email).toLowerCase());if(c&&c.stage==='Prospect')c.stage='Client';
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:p.name||p.email,type:p.type||'Particulier',email:p.email,city:p.city||'',stage:'Client',notes:['Créé par une commande en ligne'],follow:''};S.clients.push(c)}
   const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'Payée',paid:true,carrier:'',track:'',lines:(p.lines||[]).filter(l=>S.products.some(q=>q.id===l.pid)).map(l=>({pid:l.pid,qty:l.qty,pu:l.pu}))};
   if(!o.lines.length)continue;o.lines.forEach(l=>P(l.pid).stock-=l.qty);S.orders.push(o);n++;

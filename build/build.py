@@ -23,7 +23,7 @@ cloud=open('/home/claude/avenir-origin/build/cloud.js').read()
 rep("render();if(/^#(produit|categorie)-/.test(location.hash))route();",cloud+"\ncloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});\nif('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});")
 # 4b. account button + client roles
 rep('<button class="cartb" id="cartBtn" data-act="cart">','<button class="acctb" id="acctBtn" type="button">Se connecter</button>\n  <button class="cartb" id="cartBtn" data-act="cart">')
-rep("<td>${u.id===1?'<b>Gérant</b>':`<select data-act=\"urole\" data-v=\"${u.id}\" style=\"max-width:170px\">${roles.map(","<td>${u.id===1?'<b>Gérant</b>':`<select data-act=\"urole\" data-v=\"${u.id}\" style=\"max-width:170px\">${[...roles,'Client','Client pro'].map(")
+# (rôles Client / Client pro désormais dans le prototype)
 # 4. css
 rep('</head>','<style>.savebadge{font-size:12px;color:var(--ok);font-weight:550;white-space:nowrap;padding:0 6px}.savebadge.bad{color:var(--bad)}.acctb{min-height:40px;border-radius:99px;padding:0 14px}.acctb[hidden]{display:none}.lgdlg h2{font-size:24px}.lgdlg .lgk{margin-bottom:6px}body:not(.space-adm) .savebadge{display:none}@media(max-width:600px){.savebadge{display:none}}</style>\n</head>')
 # 5. help texts
