@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Avenir Origin · Éclairage pro</title>
 <meta name="theme-color" content="#FAF6EF">
@@ -327,6 +328,32 @@ th{color:color-mix(in srgb,var(--mute) 90%,var(--acc))}
 body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 .sdlnk{background:none;border:0;padding:0;min-height:0;color:var(--acc);text-decoration:underline;font:inherit;cursor:pointer}
 .adot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap}.adot i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+
+/* ===== MOBILE (Dictaphone n°12, 07/12/2026) : mêmes couleurs que sur ordinateur + menu en boutons ===== */
+:root:not([data-theme=dark]){color-scheme:light}
+@media(max-width:900px){
+ .top{flex-wrap:nowrap!important;gap:6px;height:56px!important;min-height:56px!important;padding:0 10px!important;overflow:hidden}
+ .logo{font-size:15px;white-space:nowrap;flex:none}.logo i{width:12px;height:12px}
+ body.space-adm .logo{font-size:0;gap:0}body.space-adm .logo i{margin-right:0}
+ body.space-adm .logo::after{display:none}
+ .sw{padding:3px;gap:2px;border-radius:10px;flex:0 1 auto;min-width:0;margin-left:auto}
+ .sw button{min-height:34px!important;padding:0 9px!important;font-size:13px;white-space:nowrap}
+ #mShop{font-size:0!important}#mShop::after{content:"Boutique";font-size:13px}
+ #rgLink{display:none!important}
+ .utile{padding:0 3px!important;min-height:38px!important;flex:none}.utile span:not(.av){display:none}.utile .av{width:30px;height:30px;display:grid!important}
+ .cartb{min-height:38px;padding:0 10px;font-size:13px;flex:none}
+ .side{padding:6px 10px!important}
+ .sbtog{min-height:42px!important;border-radius:10px;padding:0 12px}
+ .side.open .sbl{display:block;padding-top:8px;max-height:calc(100vh - 120px);overflow:auto}
+ .sbg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px}
+ .sbh{grid-column:1/-1;margin:4px 2px 0!important;font-size:11px!important}
+ .sbi{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px!important;padding:8px 4px!important;border-radius:12px;background:var(--bg);border:1px solid var(--line);text-align:center;font-size:11.5px;line-height:1.15;color:var(--ink)}
+ .sbi span{white-space:normal;overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}.sbi .ic{width:20px;height:20px;margin:0}
+ .sbi.on{box-shadow:inset 0 -3px 0 var(--acc)!important;border-color:var(--acc)}
+ .sbi small{position:absolute;top:4px;right:4px;margin:0!important;font-size:10px;min-width:18px;height:18px;padding:0 4px}
+ .sbf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:0!important;padding-top:0!important}
+}
+@media(max-width:380px){.sbg,.sbf{grid-template-columns:repeat(3,minmax(0,1fr))}.sw button{padding:0 7px!important;font-size:12px}#mShop::after{font-size:12px}}
 </style>
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
@@ -399,7 +426,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <h3>Côté gestion (vous)</h3>
  <ol class="steps">
-  <li>Le menu de gauche regroupe les modules en 5 rubriques : <span class="kbd">Pilotage</span>, <span class="kbd">Tiers</span> (Entreprises, Contacts), <span class="kbd">Ventes & CRM</span>, <span class="kbd">Opérations</span>, <span class="kbd">Finance & RH</span>, avec <span class="kbd">Réglages</span> en bas. Le module ouvert est surligné, les pastilles rouges indiquent ce qui est à traiter. Sur téléphone, le bouton <span class="kbd">Menu</span> déplie la liste.</li>
+  <li>Le menu de gauche regroupe les modules en 5 rubriques : <span class="kbd">Pilotage</span>, <span class="kbd">Tiers</span> (Entreprises, Contacts), <span class="kbd">Ventes & CRM</span>, <span class="kbd">Opérations</span>, <span class="kbd">Finance & RH</span>, avec <span class="kbd">Réglages</span> en bas. Le module ouvert est surligné, les pastilles rouges indiquent ce qui est à traiter. Sur téléphone, le bouton <span class="kbd">Menu</span> ouvre une grille de petits boutons (4 par ligne), rangés par rubrique.</li>
   <li><span class="kbd">Tableau de bord</span> : ventes et marge sur 30 jours, graphique des 7 derniers jours, alertes stock, dernières commandes.</li>
   <li><span class="kbd">Commandes</span> : cliquez sur un numéro → changez le statut dans la liste déroulante → <span class="kbd">Voir la facture</span> ou <span class="kbd">Fiche client</span>.</li>
   <li><span class="kbd">Tiers → Entreprises</span> : toutes les personnes morales (clients, prospects, fournisseurs) avec une étiquette, des filtres et la recherche ; <span class="kbd">Nouvelle entreprise</span> se remplit depuis le SIREN (le dirigeant devient contact). <span class="kbd">Tiers → Contacts</span> : toutes les personnes (contacts des entreprises et clients particuliers), avec appel, WhatsApp et la pastille du compte boutique (🟢 actif, 🟠 invité, ⚪ sans compte, 🔴 échec).</li>
@@ -552,7 +579,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 
  <h2 id="h-faq">FAQ</h2>
  <details><summary>Mes données sont-elles enregistrées ?</summary><p>Dans la version en ligne (69140cb.github.io/avenir-origin), oui : tout est enregistré dans votre base Supabase à chaque modification (badge « Enregistré »). L'appli de démonstration dans Claude, elle, repart de zéro à chaque rechargement.</p></details>
- <details><summary>Est-ce que je peux l'utiliser sur iPhone et sur Mac ?</summary><p>Oui, c'est la même appli. Dans « Gestion », un bandeau en haut porte 4 menus déroulants (les 14 modules rangés par famille) ; sur téléphone, les 4 menus tiennent sur deux lignes et s'ouvrent en pleine largeur. Sur Mac, elle peut s'installer comme une application avec sa propre icône.</p></details>
+ <details><summary>Est-ce que je peux l'utiliser sur iPhone et sur Mac ?</summary><p>Oui, c'est la même appli, avec les mêmes couleurs claires « Lin & laiton » sur iPhone et sur Mac (même si le téléphone est en mode sombre). Sur ordinateur, les modules sont dans le menu de gauche ; sur téléphone, la barre du haut tient sur une seule ligne (Boutique, Gestion, Aide, votre pastille) et le bouton « Menu » ouvre une grille de petits boutons, 4 par ligne (3 sur les petits écrans), rangés par rubrique avec les pastilles rouges. Sur iPhone et sur Mac, elle peut s'installer comme une application avec sa propre icône (Partager → Sur l'écran d'accueil).</p></details>
  <details><summary>Le paiement est-il réel ?</summary><p>Non, il est simulé. La vraie version utilisera un prestataire de paiement (Stripe ou équivalent), payé à la commission sur chaque vente.</p></details>
  <details><summary>Que deviennent Dolibarr, PrestaShop et Merlin ?</summary><p>Ils restent en place pendant la construction. On importe leurs données, on teste en parallèle, puis on bascule. Merlin n'est plus nécessaire puisque boutique et gestion partagent la même base.</p></details>
  <details><summary>Et la facturation électronique obligatoire ?</summary><p>Une appli maison ne peut pas transmettre elle-même les factures à l'administration : il faut passer par une plateforme agréée. Le plus simple est de garder Tiime pour cette étape et d'y envoyer les factures de l'appli.</p></details>
