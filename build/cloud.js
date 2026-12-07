@@ -46,7 +46,7 @@ const CLIENT_ROLES=['Client','Client pro'];
 async function afterSignIn(session){cloud.authMsg='';if(!session){cloud.member=null;cloud.client=null;S.me=null;return render()}
  const c=await sb.rpc('ao_claim');const role=c.data;
  if(!role){cloud.authMsg='Ce compte ('+(session.user.email||'')+') est désactivé. Contactez Avenir Origin.';await sb.auth.signOut();cloud.member=null;cloud.client=null;S.me=null;render();return toast(cloud.authMsg)}
- if(CLIENT_ROLES.includes(role)){const r=await sb.from('ao_members').select('*').eq('user_id',session.user.id).maybeSingle();cloud.client=r.data||{email:session.user.email,role};cloud.member=null;S.me=null;applyPro();S.space='shop';S.mode='shop';close();render();renderAcct();return toast('Bienvenue'+(cloud.client.name?' '+cloud.client.name.split(' ')[0]:'')+(role==='Client pro'?' · prix pro appliqués':''))}
+ if(CLIENT_ROLES.includes(role)){const r=await sb.from('ao_members').select('*').eq('user_id',session.user.id).maybeSingle();cloud.client=r.data||{email:session.user.email,role};cloud.member=null;S.me=null;applyPro();S.space='shop';S.mode='shop';close();render();renderAcct();cloud.mustChange=!!(session.user.user_metadata&&session.user.user_metadata.must_change);if(cloud.mustChange){setTimeout(mcDialog,300);return}return toast('Bienvenue'+(cloud.client.name?' '+cloud.client.name.split(' ')[0]:'')+(role==='Client pro'?' · prix pro appliqués':''))}
  try{await loadAll()}catch(e){cloud.authMsg='Lecture de la base impossible : '+(e.message||e);S.me=null;return render()}
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
@@ -55,7 +55,7 @@ let proApplied=false;
 function applyPro(){if(!cloud.client||cloud.client.role!=='Client pro'||proApplied)return;const r=Math.min(60,Math.max(0,parseFloat((S.soc&&S.soc.remisePro)||0)||0));if(!r)return;S.products.forEach(p=>p.price=Math.round(p.price*(1-r/100)*100)/100);proApplied=r}
 function renderAcct(){const b=document.getElementById('acctBtn');if(!b)return;b.textContent=cloud.client?(cloud.client.name?cloud.client.name.split(' ')[0]:'Mon compte'):(cloud.member?'':'Se connecter');b.hidden=!!cloud.member}
 function authDialog(mode){cloud.mode=mode||'login';open(loginView().replace('<div class="login lgbox">','<div class="lgdlg">'))}
-async function acctView(tab){const c=cloud.client;if(!c)return authDialog('login');
+async function acctView(tab){const c=cloud.client;if(!c)return authDialog('login');if(cloud.mustChange)return mcDialog();
  open(`<h2>Mon compte</h2><p class="sub">${esc(c.name||'')} · ${esc(c.email)} · ${c.role==='Client pro'?'Compte professionnel'+(proApplied?' (prix pro −'+proApplied+' %)':''):'Compte client'}</p>
  <div class="tools acctabs" role="tablist">${ACT.map(([k,l])=>`<button class="chip" role="tab" data-acct="${k}">${l}</button>`).join('')}</div><div id="acpane"><p class="est">Chargement…</p></div>`);
  $('#dlg').classList.add('wide');await loadAccount();if(MYAC&&MYAC.clients.length){const s=$('#dlg .sub');if(s)s.innerHTML+=' · '+MYAC.clients.map(x=>'<b>'+esc(x.name)+'</b>').join(', ')+(MYAC.me&&MYAC.me.fonction?' ('+esc(MYAC.me.fonction)+')':'')}acctTab(tab||'res')}
@@ -135,7 +135,7 @@ function loginView(){
   <form id="fgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="row"><button class="pri" style="width:100%">Recevoir le lien</button></div><p class="est" id="lgmsg"></p></form>
   <p class="est" style="margin-top:12px"><a href="#gestion" data-act="authmode" data-v="login">Retour à la connexion</a></p></div>`;
  return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Connexion</h2><p class="sub">Clients et équipe Avenir Origin.</p>${msg}
-  <form id="lgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="fld"><label for="lgp">Mot de passe</label><input id="lgp" type="password" required autocomplete="current-password"></div><div class="row"><button class="pri" style="width:100%">Se connecter</button></div><p class="est" id="lgmsg" style="color:var(--bad)"></p></form>
+  <form id="lgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="fld"><label for="lgp">Mot de passe</label><input id="lgp" type="password" required autocomplete="current-password"></div><p class="est" style="margin:-4px 0 8px">Vous avez reçu un code provisoire ? Saisissez-le ici comme mot de passe.</p><div class="row"><button class="pri" style="width:100%">Se connecter</button></div><p class="est" id="lgmsg" style="color:var(--bad)"></p></form>
   <p class="est" style="margin-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="#gestion" data-act="authmode" data-v="forgot">Mot de passe oublié</a><a href="#gestion" data-act="authmode" data-v="signup">Créer mon compte</a></p></div>`;
 }
 function tmpPwForm(id){const u=S.users.find(x=>x.id===id);if(!u)return;
@@ -176,3 +176,17 @@ if(sb)window.AO_FILES={
  async url(path,sec){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,sec||600);if(error)throw error;return data.signedUrl},
  async del(path){await sb.storage.from('ao-files').remove([path])}
 };
+
+/* ---------- Code provisoire : changement obligatoire à la première connexion ---------- */
+function mcDialog(){open(`<h2>Choisissez votre mot de passe</h2><p class="sub">Vous vous êtes connecté avec un code provisoire. Choisissez maintenant votre propre mot de passe : le code provisoire ne fonctionnera plus.</p>
+ <form id="mcf"><div class="fld"><label for="mc1">Nouveau mot de passe</label><input id="mc1" type="password" required minlength="10" autocomplete="new-password"></div><div class="fld"><label for="mc2">Confirmer</label><input id="mc2" type="password" required autocomplete="new-password"></div><p class="est">10 caractères minimum, avec au moins une lettre et un chiffre.</p><div class="row"><button class="pri" style="width:100%">Enregistrer mon mot de passe</button></div><p class="est" id="mcmsg" style="color:var(--bad)"></p></form>`);
+ const x=$('#dlg .x');if(x)x.remove()}
+document.addEventListener('submit',async e=>{if(e.target.id!=='mcf')return;e.preventDefault();e.stopImmediatePropagation();const p=$('#mc1').value,m=$('#mcmsg');
+ if(!pwRule(p))return m.textContent='Mot de passe trop faible : 10 caractères, une lettre et un chiffre au minimum.';if(p!==$('#mc2').value)return m.textContent='Les deux mots de passe ne sont pas identiques.';
+ const r=await sb.auth.updateUser({password:p,data:{must_change:false}});if(r.error)return m.textContent=r.error.message;cloud.mustChange=false;close();toast('Mot de passe enregistré : bienvenue dans votre espace');acctView()},true);
+document.addEventListener('click',e=>{if(cloud.mustChange&&e.target&&e.target.id==='ov'){e.stopImmediatePropagation();e.preventDefault()}},true);
+
+/* ---------- Invitation d'un client avec code provisoire (fonction serveur ao-invite) ---------- */
+if(sb)window.AO_INVITE=async o=>{const {data,error}=await sb.functions.invoke('ao-invite',{body:o});
+ if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Invitation impossible');er.active=!!(b&&b.active);throw er}
+ try{await loadMembers();syncFiches()}catch(x){}return data};
