@@ -43,8 +43,8 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: me, error: eMe } = await admin.auth.getUser(token);
   if (eMe || !me?.user) return out({ error: "Connexion requise" }, 401);
-  const { data: mg } = await admin.from("ao_members").select("id").eq("user_id", me.user.id).eq("role", "Gérant").eq("active", true).maybeSingle();
-  if (!mg) return out({ error: "Réservé au gérant connecté" }, 403);
+  const { data: mg } = await admin.from("ao_members").select("id").eq("user_id", me.user.id).in("role", ["Gérant", "Directeur général"]).eq("active", true).maybeSingle();
+  if (!mg) return out({ error: "Réservé au dirigeant (Président ou Directeur général) connecté" }, 403);
 
   // 2. Données de l'invitation
   let b: Record<string, string> = {};

@@ -51,7 +51,7 @@ async function afterSignIn(session){cloud.authMsg='';if(!session){cloud.member=n
  try{await loadAll()}catch(e){cloud.authMsg='Lecture de la base impossible : '+(e.message||e);S.me=null;return render()}
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
- const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+u.role+')')}
+ const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')')}
 let proApplied=false;
 function applyPro(){if(!cloud.client||cloud.client.role!=='Client pro'||proApplied)return;const r=Math.min(60,Math.max(0,parseFloat((S.soc&&S.soc.remisePro)||0)||0));if(!r)return;S.products.forEach(p=>p.price=Math.round(p.price*(1-r/100)*100)/100);proApplied=r}
 function renderAcct(){const b=document.getElementById('acctBtn');if(!b)return;b.textContent=cloud.client?(cloud.client.name?cloud.client.name.split(' ')[0]:'Mon compte'):(cloud.member?'':'Se connecter');b.hidden=!!cloud.member}
@@ -129,7 +129,7 @@ const _cartView=cartView;cartView=function(){_cartView.apply(this,arguments);con
 function loginView(){
  if(!sb)return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Connexion impossible</h2><p class="sub">La base de données ne répond pas (pas de connexion internet ?). Rechargez la page.</p></div>`;
  const msg=cloud.authMsg?`<p class="est" style="color:var(--bad)">${esc(cloud.authMsg)}</p>`:'';
- if(cloud.mode==='signup')return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Créer mon compte</h2><p class="sub">Pour commander et suivre vos commandes. Membres de l'équipe : utilisez l'e-mail enregistré par le gérant.</p>${msg}
+ if(cloud.mode==='signup')return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Créer mon compte</h2><p class="sub">Pour commander et suivre vos commandes. Membres de l'équipe : utilisez l'e-mail enregistré par le dirigeant.</p>${msg}
   <form id="sgf"><div class="fld"><label for="lgn">Nom et prénom</label><input id="lgn" autocomplete="name"></div><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="fld"><label for="lgp">Mot de passe</label><input id="lgp" type="password" required minlength="12" autocomplete="new-password"></div><div class="fld"><label for="lgp2">Confirmer</label><input id="lgp2" type="password" required autocomplete="new-password"></div><p class="est">12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial (! # $ % …).</p><div class="row"><button class="pri" style="width:100%">Créer mon compte</button></div><p class="est" id="lgmsg" style="color:var(--bad)"></p></form>
   <p class="est" style="margin-top:12px"><a href="#gestion" data-act="authmode" data-v="login">J'ai déjà un compte : me connecter</a></p></div>`;
  if(cloud.mode==='forgot')return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Mot de passe oublié</h2><p class="sub">Vous recevez un e-mail avec un lien pour choisir un nouveau mot de passe.</p>${msg}
