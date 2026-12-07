@@ -88,6 +88,46 @@ async function histView(){open('<h2>Journal des modifications</h2><p class="est"
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="histview"]');if(!b)return;e.stopImmediatePropagation();histView()},true);
 {const _uv=usersView;usersView=function(){return _uv.apply(this,arguments)+`<div class="box" style="margin-top:18px"><h3>Journal des modifications</h3><p class="sub" style="margin-bottom:8px">Qui a ajouté, modifié ou supprimé quoi, et quand. Les enregistrements de plusieurs personnes en même temps sont fusionnés fiche par fiche : personne n'écrase le travail d'un autre.</p><button data-act="histview">Ouvrir le journal</button></div>`}}
 
+/* ---- Sauvegardes (v11) : chaque nuit + à la demande, export Excel, restauration par le Président ---- */
+const bkDate=d=>new Date(d).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+const bkCell=v=>v==null?'':typeof v==='object'?(typeof v.__d==='number'&&Object.keys(v).length===1?new Date(v.__d):JSON.stringify(v)):v;
+async function bkXlsx(docs,members,name){const X=await getXLSX(),wb=X.utils.book_new(),used=new Set();
+ const sheet=(label,rows)=>{let n=label.replace(/[\\/?*\[\]:]/g,' ').slice(0,31),i=2;while(used.has(n))n=label.slice(0,28)+' '+i++;used.add(n);const ws=X.utils.aoa_to_sheet(rows.length?rows:[['(vide)']],{cellDates:true});X.utils.book_append_sheet(wb,ws,n)};
+ const sum=[['Rubrique','Nombre de lignes']];
+ Object.keys(docs).sort((a,b)=>(KLAB[a]||a).localeCompare(KLAB[b]||b,'fr')).forEach(k=>{const v=docs[k],lab=KLAB[k]||k;
+  if(Array.isArray(v)){const cols=[...new Set(v.flatMap(x=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x):['valeur']))];sheet(lab,[cols,...v.map(x=>cols.map(c=>bkCell(x&&typeof x==='object'&&!Array.isArray(x)?x[c]:x)))]);sum.push([lab,v.length])}
+  else if(v&&typeof v==='object'){sheet(lab,[['Champ','Valeur'],...Object.keys(v).map(c=>[c,bkCell(v[c])])]);sum.push([lab,Object.keys(v).length])}});
+ if(members&&members.length){const cols=[...new Set(members.flatMap(Object.keys))];sheet('Comptes',[cols,...members.map(m=>cols.map(c=>bkCell(m[c])))]);sum.push(['Comptes',members.length])}
+ const ws=X.utils.aoa_to_sheet(sum);ws['!cols']=[{wch:36},{wch:18}];X.utils.book_append_sheet(wb,ws,'Sommaire');wb.SheetNames.unshift(wb.SheetNames.pop());
+ const buf=X.write(wb,{bookType:'xlsx',type:'array',cellDates:true});await dlFn.save({filename:name,data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})})}
+async function bkView(){open('<h2>Sauvegardes</h2><p class="est">Chargement…</p>');$('#dlg').classList.add('wide');
+ const r=await sb.rpc('ao_backup_list'),pres=me()&&me().role==='Gérant';
+ const L=r.error?[]:(r.data||[]);
+ $('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+`<h2>Sauvegardes</h2><p class="sub">Une copie complète de toutes les données est faite <b>chaque nuit vers 3 h</b> (les 35 dernières sont gardées, environ un mois). Vous pouvez aussi en faire une à la main avant une grosse modification. Chaque sauvegarde se télécharge en Excel : un onglet par rubrique.</p>
+ ${r.error?`<p class="est" style="color:var(--bad)">Sauvegardes indisponibles : ${esc(r.error.message)}</p>`:''}
+ <div class="row"><button class="pri" data-bk="now">Sauvegarder maintenant</button><button data-bk="xlsnow">Exporter les données actuelles en Excel</button></div>
+ <div class="scroll" style="margin-top:10px"><table class="stack"><thead><tr><th>Date</th><th>Type</th><th>Par</th><th class="num">Taille</th><th></th></tr></thead><tbody>${L.map(b=>`<tr><td>${bkDate(b.at)}</td><td>${esc(b.kind)}</td><td>${esc(b.who||'')}</td><td class="num">${Math.max(1,Math.round(b.taille/1024))} Ko</td><td style="white-space:nowrap"><button data-bk="xls:${b.id}" style="min-height:36px">Excel</button> <button data-bk="json:${b.id}" style="min-height:36px">Fichier complet</button>${pres?` <button data-bk="rest:${b.id}" style="min-height:36px">Restaurer…</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="est">Aucune sauvegarde pour l\'instant.</td></tr>'}</tbody></table></div>
+ <p class="est">« Fichier complet » (.json) sert à tout remettre en place si besoin. La restauration est réservée au Président ; l'état actuel est d'abord sauvegardé automatiquement.</p>`}
+async function bkGet(id){const r=await sb.from('ao_backups').select('at,data').eq('id',id).maybeSingle();if(r.error||!r.data)throw new Error(r.error?r.error.message:'introuvable');return r.data}
+async function bkRestoreDlg(id){const b=await bkGet(id),keys=Object.keys(b.data.docs||{}).sort((x,y)=>(KLAB[x]||x).localeCompare(KLAB[y]||y,'fr'));
+ $('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+`<h2>Restaurer la sauvegarde du ${bkDate(b.at)}</h2><p class="sub">Cochez les rubriques à remettre <b>dans l'état de cette date</b>. Tout ce qui a été saisi depuis dans ces rubriques sera remplacé. L'état actuel est sauvegardé juste avant, pour pouvoir revenir en arrière.</p>
+ <div class="g2">${keys.map(k=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-bkk="${esc(k)}"> ${esc(KLAB[k]||k)} <small class="est">(${Array.isArray(b.data.docs[k])?b.data.docs[k].length+' lignes':'réglages'})</small></label>`).join('')}</div>
+ <div class="row"><button class="acc" data-bk="go:${id}">Restaurer les rubriques cochées</button><button data-bk="back">Retour</button></div><p class="est" id="bkmsg"></p>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bk],[data-act="bkview"]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.act==='bkview')return bkView();const[a,id]=b.dataset.bk.split(':');
+ try{
+  if(a==='now'){b.disabled=true;b.textContent='Sauvegarde…';await saveNow();const r=await sb.rpc('ao_backup',{p_kind:'manuelle',p_who:(me()||{}).name||''});if(r.error)throw r.error;toast('Sauvegarde faite');return bkView()}
+  if(a==='xlsnow'){toast('Préparation du fichier Excel…');const docs={};KEYS.forEach(k=>docs[k]=enc(getKey(k)));await bkXlsx(docs,cloud.members,'Avenir Origin données '+new Date().toISOString().slice(0,10)+'.xlsx');return}
+  if(a==='xls'){toast('Préparation du fichier Excel…');const x=await bkGet(+id);await bkXlsx(x.data.docs||{},x.data.members||[],'Avenir Origin sauvegarde '+new Date(x.at).toISOString().slice(0,16).replace('T',' ').replace(':','h')+'.xlsx');return}
+  if(a==='json'){const x=await bkGet(+id);await dlFn.save({filename:'Avenir Origin sauvegarde '+new Date(x.at).toISOString().slice(0,16).replace('T',' ').replace(':','h')+'.json',data:new Blob([JSON.stringify(x.data)],{type:'application/json'})});return}
+  if(a==='rest')return bkRestoreDlg(+id);if(a==='back')return bkView();
+  if(a==='go'){const keys=[...document.querySelectorAll('[data-bkk]:checked')].map(x=>x.dataset.bkk);if(!keys.length)return toast('Cochez au moins une rubrique');
+   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : remplacer '+keys.length+' rubrique(s)';return}
+   b.disabled=true;$('#bkmsg').textContent='Restauration…';const r=await sb.rpc('ao_restore',{p_id:+id,p_keys:keys,p_who:(me()||{}).name||''});if(r.error)throw r.error;
+   await pull();toast(r.data+' rubrique(s) restaurée(s)');close();renderAdm()}
+ }catch(err){toast('Impossible : '+(err.message||err))}},true);
+{const _uv2=usersView;usersView=function(){return _uv2.apply(this,arguments)+`<div class="box" style="margin-top:18px"><h3>Sauvegardes</h3><p class="sub" style="margin-bottom:8px">Copie complète chaque nuit vers 3 h, téléchargeable en Excel ; sauvegarde à la demande ; restauration rubrique par rubrique.</p><button data-act="bkview">Ouvrir les sauvegardes</button></div>`}}
+
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
