@@ -331,7 +331,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -358,6 +358,34 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td><b>Ressources humaines</b></td><td>Demandes de congés</td><td>Variables de paie → gestionnaire de paie, Finance</td></tr>
  </tbody></table></div>
 
+ <h2 id="h-acces">Ouvrir l'accès boutique d'un client</h2>
+ <p>Deux chemins : le client crée lui-même son compte, ou vous l'invitez avec un code provisoire. Les cases grises se font toutes seules.</p>
+ <div class="flow">
+  <div class="st"><b>Fiche entreprise</b><span>Tiers → Entreprises → bloc Contacts → e-mail du contact renseigné</span></div>
+  <div class="st"><b>Inviter sur la boutique</b><span>Client ou Client pro → « Créer l'accès et préparer le message »</span></div>
+  <div class="st auto"><b>Compte créé</b><span>Relié à l'entreprise, coordonnées reprises, code de 12 caractères (ex. Kp7#vR2m!xQ9)</span></div>
+  <div class="st"><b>Envoi du code</b><span>E-mail, WhatsApp, SMS ou copier · pastille 🟠</span></div>
+  <div class="st"><b>Le client se connecte</b><span>Boutique → Se connecter → e-mail + code, puis il choisit son mot de passe</span></div>
+  <div class="st auto"><b>Mon compte</b><span>Devis, commandes, factures, SAV de l'entreprise · pastille 🟢</span></div>
+ </div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Pastille</th><th>Signification</th><th>Que faire</th></tr></thead><tbody>
+  <tr><td>🟢 Compte actif</td><td>Il s'est connecté et a choisi son mot de passe</td><td>Rien</td></tr>
+  <tr><td>🟠 Invité · pas encore connecté</td><td>Compte créé, code envoyé</td><td>Relancer, ou « Nouveau code » s'il l'a perdu</td></tr>
+  <tr><td>⚪ Pas de compte boutique</td><td>Ni inscrit ni invité</td><td>« Inviter sur la boutique » (e-mail obligatoire)</td></tr>
+  <tr><td>🔴 Invitation échouée</td><td>Le compte n'a pas été créé (raison au survol)</td><td>Corriger l'e-mail ou réessayer</td></tr>
+ </tbody></table></div>
+
+ <h2 id="h-tiers">Tiers : entreprises, contacts et comptes</h2>
+ <p>Une entreprise (personne morale) peut être cliente, fournisseur ou les deux, avec une seule fiche. Ses contacts sont des personnes ; chacun peut recevoir un compte boutique.</p>
+ <div class="flow">
+  <div class="st"><b>Entreprise</b><span>☑ Client ☑ Fournisseur · SIREN, adresse, étape (Prospect / Client / Fidèle)</span></div>
+  <div class="st"><b>Contacts</b><span>Personnes de l'entreprise : fonction, rôle (Principal, Facturation, Livraison…), e-mail, mobile</span></div>
+  <div class="st auto"><b>Compte boutique</b><span>Si « Accès à l'espace client » est coché : il voit les documents de l'entreprise</span></div>
+  <div class="st"><b>Particulier</b><span>Client personne physique, dans Tiers → Contacts ; peut être relié à une entreprise</span></div>
+  <div class="st auto"><b>Ventes</b><span>Devis, commandes, factures, SAV rattachés à l'entreprise</span></div>
+  <div class="st auto"><b>Achats</b><span>Bons de commande, factures fournisseurs, pièces comptables</span></div>
+ </div>
+
  <h2 id="h-notice">Notice pas à pas</h2>
  <h3>Côté boutique (vos clients)</h3>
  <ol class="steps">
@@ -366,17 +394,20 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li>Cliquez sur <span class="kbd">Ajouter</span> sur un produit. Le compteur du <span class="kbd">Panier</span> augmente.</li>
   <li>Ouvrez <span class="kbd">Panier</span>, ajustez les quantités (0 = retirer), remplissez nom, e-mail, ville, type de compte.</li>
   <li>Cliquez sur <span class="kbd">Payer</span>. Le paiement est simulé dans la démo.</li>
+  <li><span class="kbd">Se connecter</span> (en haut à droite) : le client se connecte avec son e-mail et son mot de passe, ou crée son compte (<span class="kbd">Créer mon compte</span>). S'il a reçu un <b>code provisoire</b>, il le tape comme mot de passe : l'appli lui demande aussitôt de choisir le sien.</li>
+  <li><span class="kbd">Mon compte</span> (bouton à son prénom) : onglets <span class="kbd">Résumé</span> (facturé, réglé, reste à régler), <span class="kbd">Devis</span>, <span class="kbd">Commandes</span> (avec suivi du colis), <span class="kbd">Factures</span> (PDF, tri par année, tout télécharger), <span class="kbd">SAV</span> et <span class="kbd">Coordonnées</span> (seule partie modifiable, pré-remplie depuis la fiche de son entreprise).</li>
  </ol>
  <h3>Côté gestion (vous)</h3>
  <ol class="steps">
-  <li>Le menu de gauche regroupe les modules en 4 rubriques : <span class="kbd">Pilotage</span>, <span class="kbd">Ventes & CRM</span>, <span class="kbd">Opérations</span>, <span class="kbd">Finance & RH</span>, avec <span class="kbd">Réglages</span> en bas. Le module ouvert est surligné, les pastilles rouges indiquent ce qui est à traiter. Sur téléphone, le bouton <span class="kbd">Menu</span> déplie la liste.</li>
+  <li>Le menu de gauche regroupe les modules en 5 rubriques : <span class="kbd">Pilotage</span>, <span class="kbd">Tiers</span> (Entreprises, Contacts), <span class="kbd">Ventes & CRM</span>, <span class="kbd">Opérations</span>, <span class="kbd">Finance & RH</span>, avec <span class="kbd">Réglages</span> en bas. Le module ouvert est surligné, les pastilles rouges indiquent ce qui est à traiter. Sur téléphone, le bouton <span class="kbd">Menu</span> déplie la liste.</li>
   <li><span class="kbd">Tableau de bord</span> : ventes et marge sur 30 jours, graphique des 7 derniers jours, alertes stock, dernières commandes.</li>
   <li><span class="kbd">Commandes</span> : cliquez sur un numéro → changez le statut dans la liste déroulante → <span class="kbd">Voir la facture</span> ou <span class="kbd">Fiche client</span>.</li>
   <li><span class="kbd">Tiers → Entreprises</span> : toutes les personnes morales (clients, prospects, fournisseurs) avec une étiquette, des filtres et la recherche ; <span class="kbd">Nouvelle entreprise</span> se remplit depuis le SIREN (le dirigeant devient contact). <span class="kbd">Tiers → Contacts</span> : toutes les personnes (contacts des entreprises et clients particuliers), avec appel, WhatsApp et la pastille du compte boutique (🟢 actif, 🟠 invité, ⚪ sans compte, 🔴 échec).</li>
   <li><span class="kbd">Suivi commercial</span> : trois colonnes Prospect / Client / Fidèle. Cliquez sur une fiche pour changer l'étape, noter une relance, ajouter une note d'appel et voir l'historique d'achats. <span class="kbd">Nouveau prospect</span> pour un contact sans commande.</li>
   <li><span class="kbd">Contacts</span> : dans chaque fiche, <span class="kbd">Ajouter un contact</span> pour une personne (fonction, rôle Principal / Facturation / Livraison / Technique, e-mail, mobile). La case « Accès à l'espace client » lui ouvre les devis, commandes et factures de l'entreprise quand elle crée son compte sur la boutique avec cet e-mail. <span class="kbd">Personnes et entreprises liées</span> relie un client particulier à sa société. Recherche d'une personne en haut de Clients ; import en masse avec le <span class="kbd">Modèle Excel contacts</span>.</li>
   <li><span class="kbd">Produits & stock</span> : modifiez le prix de vente ou le stock directement dans le tableau (validez en quittant la case). <span class="kbd">Nouveau produit</span> pour l'ajouter, <span class="kbd">Importer un CSV fournisseur</span> pour un fichier de prix en masse.</li>
-  <li><span class="kbd">Fournisseurs</span> : les 23 fournisseurs repris de Dolibarr (code, SIREN, TVA, adresse, contact), recherche, modification et ajout. Les clients repris de Dolibarr (28) sont dans <span class="kbd">Clients</span>, avec leur code Dolibarr. Jusqu'à la bascule, Dolibarr reste la référence.</li>
+  <li><span class="kbd">Fiche entreprise</span> : cases <span class="kbd">☑ Client</span> et <span class="kbd">☑ Fournisseur</span> cumulables (une seule fiche, mêmes contacts) ; décocher est refusé s'il existe déjà des commandes, factures ou achats de ce côté. Les 28 clients et 23 fournisseurs repris de Dolibarr y sont, avec leur code Dolibarr ; jusqu'à la bascule, Dolibarr reste la référence.</li>
+  <li><span class="kbd">Inviter sur la boutique</span> : sur la ligne d'un contact (ou d'un particulier), vérifiez l'e-mail, choisissez Client ou Client pro, puis <span class="kbd">Créer l'accès et préparer le message</span>. La fenêtre « Accès créé » affiche le code provisoire <b>une seule fois</b> : envoyez-le par e-mail, WhatsApp ou SMS. S'il est perdu : <span class="kbd">Nouveau code</span>.</li>
   <li><span class="kbd">Achats fournisseurs</span> : <span class="kbd">Générer le réassort</span>, puis <span class="kbd">Réceptionner</span> quand la marchandise arrive.</li>
   <li><span class="kbd">Factures</span> : la liste complète avec HT et TTC ; cliquez sur une facture puis <span class="kbd">Copier le texte</span>.</li>
  </ol>
@@ -409,7 +440,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <h3>Connexion et droits</h3>
  <ol class="steps">
-  <li><b>Le site public n'affiche que la boutique</b> : ni Gestion, ni Aide, ni bouton de connexion. La gestion s'ouvre à une adresse à part : l'adresse de la boutique suivie de <span class="kbd">#gestion</span> (en production : <b>gestion.schift.fr</b>). Raccourci discret : triple-clic sur le pied de page de la boutique.</li>
+  <li><b>Une seule porte d'entrée</b> : tout le monde se connecte par le bouton <span class="kbd">Se connecter</span> de la boutique. Un client arrive dans <span class="kbd">Mon compte</span> ; un membre de l'équipe voit en plus les boutons <span class="kbd">Gestion</span> et <span class="kbd">Aide</span>. Accès direct à la gestion : l'adresse de la boutique suivie de <span class="kbd">#gestion</span>.</li>
   <li>Écran de connexion : <b>e-mail + mot de passe</b>. Première ouverture : le gérant crée son mot de passe. Ensuite il crée l'accès de chaque personne avec un <b>mot de passe provisoire</b>, que la personne remplace à sa première connexion (12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial). Après 5 erreurs, le compte est bloqué 15 minutes ; déconnexion automatique après 30 minutes sans activité.</li>
   <li>Une fois connecté, seuls vos modules apparaissent dans le menu de gauche. Un module en <b>lecture</b> affiche un bandeau « Lecture seule » et ses boutons de modification sont grisés.</li>
   <li>Les rôles sans le droit « prix d'achat et marges » ne voient ni les prix d'achat, ni les marges (catalogue, tableau de bord).</li>
@@ -421,8 +452,10 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td><b>Gérant</b></td><td>Tous les modules, utilisateurs et droits</td><td>—</td><td>Oui</td></tr>
   <tr><td><b>Commercial</b></td><td>Commandes, ventes & devis, clients, marketing, service client</td><td>Tableau de bord, produits & stock, SEO</td><td>Non</td></tr>
   <tr><td><b>Préparation</b></td><td>Produits & stock, achats, production, logistique</td><td>Tableau de bord, commandes</td><td>Non</td></tr>
-  <tr><td><b>E-commerce</b></td><td>SEO, marketing, service client</td><td>Tableau de bord, clients, produits & stock</td><td>Non</td></tr>
+  <tr><td><b>Équipe e-commerce</b> (membre de l'équipe)</td><td>SEO, marketing, service client</td><td>Tableau de bord, clients, produits & stock</td><td>Non</td></tr>
   <tr><td><b>Comptable</b> (externe)</td><td>Comptabilité</td><td>Finance & trésorerie, factures, RH</td><td>Oui</td></tr>
+  <tr><td><b>Client</b> (boutique)</td><td>Ses coordonnées</td><td>Mon compte : devis, commandes, factures, SAV</td><td>Non</td></tr>
+  <tr><td><b>Client pro</b> (boutique)</td><td>Ses coordonnées</td><td>Comme Client, avec la remise pro sur les prix</td><td>Non</td></tr>
  </tbody></table></div>
  <h3>SEO & référencement (comme PrestaShop)</h3>
  <ol class="steps">
@@ -497,6 +530,11 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Remplir la fiche société</td><td>1 min (Kbis lu par Claude + vérification)</td><td>10 à 15 min de saisie</td></tr>
   <tr><td>Envoyer Kbis, RIB et attestations à un fournisseur</td><td>1 min (sélection + message prêt)</td><td>10 min à retrouver les fichiers</td></tr>
   <tr><td>Donner un accès limité à un nouveau salarié ou au comptable</td><td>1 min (choix du rôle)</td><td>10 à 20 min de réglages par logiciel (Dolibarr, PrestaShop)</td></tr>
+  <tr><td>Ouvrir l'accès boutique d'un client pro (compte, code, message)</td><td>1 min</td><td>10 min (compte PrestaShop + groupe de prix + e-mail)</td></tr>
+  <tr><td>Créer une entreprise à partir de son SIREN</td><td>30 s (remplissage automatique + dirigeant en contact)</td><td>5 min de saisie</td></tr>
+  <tr><td>Retrouver un contact et l'appeler ou lui écrire sur WhatsApp</td><td>5 s (Tiers → Contacts)</td><td>1 min (fiche tiers puis téléphone)</td></tr>
+  <tr><td>Renvoyer une facture à un client qui la demande</td><td>0 min : il la télécharge dans Mon compte</td><td>3 à 5 min par demande</td></tr>
+  <tr><td>Remplir la fiche société depuis le Kbis (version en ligne)</td><td>30 s (PDF lu + Annuaire des entreprises)</td><td>10 à 15 min de saisie</td></tr>
  </tbody></table></div>
  <p class="est">Estimations à vérifier sur votre propre activité : chronométrez une semaine type avant de décider.</p>
  <h3>Temps pour passer de la démo à la vraie version</h3>
@@ -513,7 +551,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <p><b>Total : 12 à 18 semaines</b> (environ 3 à 4 mois) ; on peut ouvrir la boutique dès l'étape 4 et ajouter le reste ensuite. en avançant à un rythme régulier. <span class="est">Ordre de grandeur, à confirmer au cadrage.</span></p>
 
  <h2 id="h-faq">FAQ</h2>
- <details><summary>Mes données sont-elles enregistrées ?</summary><p>Pas dans la démo : un rechargement de page remet tout à zéro. La vraie version enregistre tout dans une base de données hébergée, sauvegardée chaque jour.</p></details>
+ <details><summary>Mes données sont-elles enregistrées ?</summary><p>Dans la version en ligne (69140cb.github.io/avenir-origin), oui : tout est enregistré dans votre base Supabase à chaque modification (badge « Enregistré »). L'appli de démonstration dans Claude, elle, repart de zéro à chaque rechargement.</p></details>
  <details><summary>Est-ce que je peux l'utiliser sur iPhone et sur Mac ?</summary><p>Oui, c'est la même appli. Dans « Gestion », un bandeau en haut porte 4 menus déroulants (les 14 modules rangés par famille) ; sur téléphone, les 4 menus tiennent sur deux lignes et s'ouvrent en pleine largeur. Sur Mac, elle peut s'installer comme une application avec sa propre icône.</p></details>
  <details><summary>Le paiement est-il réel ?</summary><p>Non, il est simulé. La vraie version utilisera un prestataire de paiement (Stripe ou équivalent), payé à la commission sur chaque vente.</p></details>
  <details><summary>Que deviennent Dolibarr, PrestaShop et Merlin ?</summary><p>Ils restent en place pendant la construction. On importe leurs données, on teste en parallèle, puis on bascule. Merlin n'est plus nécessaire puisque boutique et gestion partagent la même base.</p></details>
@@ -529,7 +567,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Le réassort automatique peut-il commander trop ?</summary><p>Il crée au plus un bon en cours par produit, pour remonter à environ trois fois le seuil. Dans la vraie version, vous pourrez imposer une validation avant envoi au fournisseur.</p></details>
  <details><summary>Où modifier le nom, le SIREN ou l'adresse de la société ?</summary><p>Réglages (en haut à droite) → Ma société, puis « Enregistrer ». Les factures, les devis, le pied de page de la boutique et les données Google utilisent aussitôt les nouvelles informations.</p></details>
  <details><summary>Qui peut voir et modifier les Réglages ?</summary><p>Le gérant modifie tout. Par défaut, le commercial et le comptable consultent en lecture seule ; les autres rôles ne voient pas le lien. Ajustable dans Utilisateurs & droits (ligne « Réglages société »).</p></details>
- <details><summary>Les documents de la société sont-ils conservés ?</summary><p>Pas dans la démo (rien n'est enregistré). La vraie version les stocke de façon sécurisée et vous prévient 30 jours avant la fin de validité d'un Kbis ou d'une attestation.</p></details>
+ <details><summary>Les documents de la société sont-ils conservés ?</summary><p>Oui dans la version en ligne : Kbis, RIB, attestations sont rangés dans un espace de stockage privé (réservé à l'équipe connectée), avec la mention « enregistré ». L'appli vous prévient 30 jours avant la fin de validité. Bouton « Envoyer » : PDF joint (Mail, WhatsApp, Messages) ou lien sécurisé valable 7 jours.</p></details>
  <details><summary>Suis-je obligé d'émettre des factures électroniques dès maintenant ?</summary><p>Pour une PME, l'émission devient obligatoire le 1er septembre 2027. La réception, elle, est obligatoire pour toutes les entreprises depuis le 1er septembre 2026 : il faut avoir choisi une plateforme agréée. L'appli prépare déjà les Factur-X pour pouvoir commencer avant l'échéance.</p></details>
  <details><summary>L'appli est-elle une plateforme agréée ?</summary><p>Non. Seules les plateformes immatriculées par l'administration peuvent transmettre les factures et les données. L'appli produit les fichiers au bon format (Factur-X EN 16931) et lit ceux que vous recevez ; la plateforme (par exemple Tiime) les achemine. Dans la vraie version, la liaison avec la plateforme se fait automatiquement.</p></details>
  <details><summary>Qu'est-ce que l'e-reporting pour ma boutique ?</summary><p>Les ventes aux particuliers ne donnent pas lieu à facture électronique : leurs totaux par taux de TVA sont transmis à l'administration par la plateforme, par décade si vous êtes au réel normal mensuel, chaque mois au réel simplifié. Pour des ventes de biens, la TVA est due à la livraison : pas de transmission des données de paiement.</p></details>
@@ -547,7 +585,15 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Claude peut-il se tromper en lisant une facture ?</summary><p>Oui, surtout sur une photo floue ou une facture à plusieurs taux de TVA. C'est pour cela que tout arrive en brouillon : rien n'entre dans la compta sans votre validation. Vérifiez au moins le total TTC et le fournisseur.</p></details>
  <details><summary>Les lignes ne tombent pas juste avec le total, pourquoi ?</summary><p>Souvent une ligne oubliée (frais de port, éco-participation) ou une remise globale en pied de facture. Ajoutez la ligne (prix négatif pour une remise), ou cliquez « Reprendre les totaux des lignes » si c'est l'en-tête qui est mal lu. L'écart s'affiche en rouge tant qu'il dépasse 5 centimes.</p></details>
  <details><summary>L'appli peut-elle se tromper de produit ?</summary><p>Elle cherche d'abord l'EAN, puis la référence, puis une désignation très proche avec les mêmes puissances et températures (15 W, 3000 K…). Sinon la ligne reste « aucun ». Vérifiez la colonne « Produit du catalogue » avant l'entrée en stock : si vous corrigez, l'appli retient le choix pour ce fournisseur.</p></details>
-<details><summary>Pourquoi la lecture automatique ne marche pas parfois ?</summary><p>Elle demande l'accès à Claude dans la vue où l'appli est ouverte. Sinon, la pièce est quand même jointe en brouillon et vous saisissez les montants ; « Voir un exemple » montre ce que donne une lecture.</p></details>
+<details><summary>Pourquoi la lecture automatique ne marche pas parfois ?</summary><p>La lecture des factures fournisseurs demande Claude : elle marche dans l'appli ouverte dans Claude. Ailleurs, la pièce est jointe en brouillon et vous saisissez les montants. Le Kbis, lui, est lu partout (texte du PDF + Annuaire des entreprises) ; pour une photo, saisissez le SIREN puis « Compléter depuis le SIREN ».</p></details>
+ <details><summary>Comment donner l'accès à la boutique à un client ?</summary><p>Tiers → Entreprises → sa fiche → bloc Contacts : renseignez l'e-mail du contact (« Modifier »), puis « Inviter sur la boutique ». Le code provisoire s'affiche une seule fois, à envoyer par e-mail, WhatsApp ou SMS. Le client peut aussi créer son compte seul (Se connecter → Créer mon compte).</p></details>
+ <details><summary>Le code provisoire est-il sûr ?</summary><p>Il fait 12 caractères avec majuscule, minuscule, chiffre et caractère spécial, sans caractères qui se confondent. Il n'est conservé nulle part en clair et ne sert qu'une fois : à la première connexion, le client doit choisir son propre mot de passe (12 caractères minimum, mêmes règles). Seul le gérant peut créer un code.</p></details>
+ <details><summary>Mon client a perdu son code, que faire ?</summary><p>Sur sa ligne de contact, le bouton « Nouveau code » (ou dans Utilisateurs & droits → Clients de la boutique) en génère un autre ; l'ancien ne marche plus. S'il a déjà choisi son mot de passe, il peut aussi cliquer « Mot de passe oublié » sur l'écran de connexion.</p></details>
+ <details><summary>Que signifient les pastilles verte, orange, grise et rouge ?</summary><p>Verte : compte actif. Orange : invité, pas encore connecté. Grise : pas de compte boutique. Rouge : invitation échouée (la raison s'affiche au survol). Elles apparaissent sur chaque contact, dans Tiers → Contacts et dans Utilisateurs & droits.</p></details>
+ <details><summary>Un contact voit-il les factures de toute l'entreprise ?</summary><p>Oui, si la case « Accès à l'espace client de l'entreprise » est cochée sur sa fiche (par défaut pour les contacts Principal et Facturation). Décochez-la pour un contact qui ne doit rien voir. Il ne voit jamais vos notes internes, vos prix d'achat ni les devis pas encore envoyés.</p></details>
+ <details><summary>Une entreprise peut-elle être à la fois cliente et fournisseur ?</summary><p>Oui : cochez les deux cases en haut de sa fiche. Elle garde une seule fiche et les mêmes contacts, et apparaît dans le filtre « Client + fournisseur » (ex. T & D Électricité, NPI).</p></details>
+ <details><summary>Où sont passés les écrans Clients et Fournisseurs ?</summary><p>Les fiches sont dans Tiers → Entreprises (clients, prospects, fournisseurs) et Tiers → Contacts (personnes). L'écran en colonnes Prospect / Client / Fidèle s'appelle maintenant « Suivi commercial », dans Ventes & CRM.</p></details>
+ <details><summary>Pourquoi les coordonnées de Mon compte sont-elles déjà remplies ?</summary><p>Elles sont reprises de la fiche de l'entreprise (société, adresse, ville) et du contact (nom, mobile) à l'invitation ou à la première ouverture. Le client peut les modifier ; ce qu'il a saisi n'est jamais écrasé.</p></details>
  <details><summary>Le journal en partie double remplace-t-il le FEC ?</summary><p>Non. Il prépare les écritures (achats, ventes, banque) avec les comptes du plan comptable pour faire gagner du temps au comptable ; le FEC officiel est produit par son logiciel.</p></details>
  <details><summary>Où trouver le bon format pour un import ?</summary><p>Bouton « Modèle Excel » à côté de chaque import : un fichier .xlsx à remplir, avec un onglet « Mode d'emploi ». L'import accepte ce fichier directement, sans conversion en CSV.</p></details>
  <details><summary>Comment fixer le seuil d'alerte d'un produit ?</summary><p>Dans la démo, il est fixé par produit (5 par défaut pour les nouveaux). La vraie version permettra de le modifier dans la fiche produit.</p></details>
