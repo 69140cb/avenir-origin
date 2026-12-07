@@ -1463,7 +1463,7 @@ function applyRead(d,x){
 function suggestPO(d){const b=S.purchases.find(b=>poOpen(b)&&d.ht&&(norm(b.sup).split(' ')[0]===norm(d.tiers).split(' ')[0])&&Math.abs(poHT(b)-d.ht)/poHT(b)<.1);d.poSug=b?b.id:null}
 /* ---------- SCANNER DE TICKETS : détourage, redressement, rendu scanné, PDF ---------- */
 const SCN={};
-function scnLoad(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>ok(im);im.onerror=ko;im.src=u})}
+function scnLoad(f){return new Promise((ok,ko)=>{const u=URL.createObjectURL(f),im=new Image(),tm=setTimeout(()=>ko(new Error('photo trop longue à ouvrir')),15000);im.onload=()=>{clearTimeout(tm);ok(im)};im.onerror=()=>{clearTimeout(tm);ko(new Error('format de photo non lisible'))};im.decoding='async';im.src=u})}
 function scnCanvas(img,maxSide){const k=Math.min(1,maxSide/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round((img.naturalWidth||img.width)*k));c.height=Math.max(1,Math.round((img.naturalHeight||img.height)*k));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return{c,k}}
 /* Détection des 4 coins : fond estimé sur les bords, seuil d'Otsu sur l'écart de couleur, plus grande zone connexe, points extrêmes */
 function scnDetect(img){const{c,k}=scnCanvas(img,420),W=c.width,H=c.height,px=c.getContext('2d').getImageData(0,0,W,H).data;
@@ -1501,8 +1501,10 @@ function scnEnhance(o,w,h,mode){const L=new Float32Array(w*h);for(let i=0,j=0;j<
 async function scnPDF(cv){const J=await getJsPDF(),wmm=Math.min(190,Math.max(80,cv.width/cv.height>1?190:110)),hmm=wmm*cv.height/cv.width;
  const pdf=new J({unit:'mm',format:[wmm+10,hmm+10],orientation:hmm+10>wmm+10?'p':'l'});pdf.addImage(cv.toDataURL('image/jpeg',.85),'JPEG',5,5,wmm,hmm);return pdf.output('blob')}
 /* Écran de contrôle : 4 poignées, aperçu, modes */
-function scanTicket(f){return new Promise(async res=>{let done=false;const fin=v=>{if(done)return;done=true;clearInterval(SCN.watch);res(v)};
- let img;try{img=await scnLoad(f)}catch(e){return fin(null)}
+function scanTicket(f){return new Promise(res=>{scanTicket0(f,res).catch(e=>{try{close()}catch(x){}clearInterval(SCN.watch);toast('Recadrage impossible ('+((e&&e.message)||e)+') : photo gardée telle quelle');res(null)})})}
+function scanTicket0(f,res){return new Promise(async(res0,rej)=>{try{await scanTicket1(f,res)}catch(e){rej(e)}})}
+async function scanTicket1(f,res){let done=false;const fin=v=>{if(done)return;done=true;clearInterval(SCN.watch);res(v)};
+ let img;try{img=await scnLoad(f)}catch(e){toast('Recadrage impossible ('+e.message+') : photo gardée telle quelle');return fin(null)}
  const iw=img.naturalWidth,ih=img.naturalHeight,auto=scnDetect(img),Q=auto||[[iw*.04,ih*.04],[iw*.96,ih*.04],[iw*.96,ih*.96],[iw*.04,ih*.96]];SCN.Q=Q;SCN.mode='bw';SCN.img=img;
  open(`<h2>Recadrer le ticket</h2><p class="sub">${auto?'Ticket détecté automatiquement.':'Bords non détectés : placez les 4 coins.'} Faites glisser les ronds sur les coins du ticket, puis « Recadrer ».</p>
  <div id="scnBox" style="position:relative;margin:0 auto;max-width:100%;touch-action:none;user-select:none"><canvas id="scnCv" style="display:block;max-width:100%;max-height:58vh;border-radius:10px"></canvas><svg id="scnSvg" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"></svg></div>
@@ -1525,7 +1527,7 @@ function scanTicket(f){return new Promise(async res=>{let done=false;const fin=v
   else if(a==='back'){const sb=$('#dlg .sub');if(sb)sb.textContent='Faites glisser les ronds sur les coins du ticket, puis « Recadrer ».';$('#scnBox').style.display='block';$('#scnA').style.display='flex';$('#scnOut').style.display='none';$('#scnB').style.display='none'}
   else if(a.startsWith('m:')){SCN.mode=a.slice(2);document.querySelectorAll('[data-scn^="m:"]').forEach(x=>x.classList.toggle('on',x===b));show()}
   else if(a==='ok'){b.disabled=true;b.textContent='Création du PDF…';try{const pdf=await scnPDF(SCN.res),jpg=await new Promise(r=>SCN.res.toBlob(r,'image/jpeg',.88));close();fin({pdf,jpg})}catch(x){b.disabled=false;b.textContent='Valider et créer le PDF';toast('PDF impossible : réessayez')}}});
- SCN.watch=setInterval(()=>{if(!$('#ov').classList.contains('on'))fin(null)},400)})}
+ SCN.watch=setInterval(()=>{if(!$('#ov').classList.contains('on'))fin(null)},400)}
 
 /* ---------- FOURNISSEUR AUTOMATIQUE (règles Restaurant / Carburant) ---------- */
 const KW_RESTO='restaurant, resto, brasserie, bistrot, bistro, café, cafe, pizzeria, pizza, traiteur, boulangerie, pâtisserie, sushi, kebab, burger, crêperie, grill, snack, cafétéria, mcdonald, burger king, kfc, subway, buffalo grill, courtepaille, hippopotamus, flunch, del arte, brioche dorée, starbucks, repas, menu, couvert, plat du jour, addition';
@@ -1550,8 +1552,9 @@ async function rereadEcr(id){const d=S.ecr.find(x=>x.id===id);if(!d||!sampleFn)r
  catch(e){d.err=e&&e.code==='rate_limited'?'Trop de demandes, réessayez dans une minute':'Relecture impossible : '+((e&&e.message)||'complétez à la main')}
  d.reading=false;renderAdm()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="reread"]');if(b){e.stopImmediatePropagation();rereadEcr(b.dataset.v)}},true);
-async function handleFiles(files){
- for(const f0 of [...files].slice(0,6)){let f=f0,scanJpg=null;
+async function handleFiles(files){files=[...files];try{await handleFiles0(files)}catch(e){toast('Pièce non ajoutée : '+((e&&e.message)||e));console.error(e)}}
+async function handleFiles0(files){
+ for(const f0 of files.slice(0,6)){let f=f0,scanJpg=null;
   if(/\.xml$/i.test(f.name)||/xml/.test(f.type||'')){const x=fxParse(await f.text());if(x){addEF(x,f);cv='ec';renderAdm();toast('Facture électronique lue directement ('+x.format+')')}else toast('XML non reconnu');continue}
   if((f.type==='application/pdf'||/\.pdf$/i.test(f.name))){const x=await fxFromPdf(f);if(x){addEF(x,f);cv='ec';renderAdm();toast('Factur-X détecté : données lues directement, sans lecture d\'image');continue}}
   if(/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)){const r=await scanTicket(f);if(r&&r.pdf){f=new File([r.pdf],(f.name.replace(/\.[^.]+$/,'')||'ticket')+'.pdf',{type:'application/pdf'});scanJpg=r.jpg}}
@@ -2023,7 +2026,7 @@ document.addEventListener('change',e=>{
  const t=e.target,a=t.dataset.act,n=+t.dataset.v;
  if(t.id==='csv'&&t.files[0]){readImport(t.files[0],importCsv);t.value='';return}
  if(t.id==='soclogo'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.soc.logo=r.result;renderAdm();toast('Logo ajouté')};r.readAsDataURL(t.files[0]);return}
- if(t.matches('[data-cap]')&&t.files.length){handleFiles(t.files);return}
+ if(t.matches('[data-cap]')&&t.files.length){const fl=[...t.files];t.value='';toast('Photo reçue : préparation du recadrage…');setTimeout(()=>handleFiles(fl),60);return}
  if(t.dataset.ln!=null&&t.dataset.i!=null){lnEdit(t);return}
  if(t.id==='lnimp'&&t.files[0]){readImport(t.files[0],importLines);t.value='';return}
  if(t.id==='bkcsv'&&t.files[0]){readImport(t.files[0],parseBank);t.value='';return}
