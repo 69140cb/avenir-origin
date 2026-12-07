@@ -9,15 +9,87 @@ const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
 function publicCatalog(){return S.products.map(p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,price:p.price,stock:p.stock>0?Math.min(p.stock,99):0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc}))}
 function saveSoon(){if(!cloud.member)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(saveNow,1200)}
-async function saveNow(){if(!cloud.member||!sb)return;if(cloud.saving){cloud.dirty=true;return}cloud.saving=true;
- try{const rows=[];for(const k of KEYS){if(k==='roles'&&!(me()&&me().role==='Gérant'))continue;const d=enc(getKey(k)),s=JSON.stringify(d);if(cloud.last[k]!==s){rows.push({key:k,data:d,updated_at:new Date().toISOString()});cloud.last[k]=s}}
-  const pc=enc(publicCatalog()),ps=JSON.stringify(pc);if(cloud.last.public_catalog!==ps){rows.push({key:'public_catalog',data:pc,updated_at:new Date().toISOString()});cloud.last.public_catalog=ps}
-  if(rows.length){const r=await sb.from('ao_docs').upsert(rows,{onConflict:'key'});if(r.error){rows.forEach(x=>delete cloud.last[x.key]);throw r.error}setSaved('Enregistré')}}
- catch(e){setSaved('Non enregistré : '+(e.message||'réseau'),true)}
- cloud.saving=false;if(cloud.dirty){cloud.dirty=false;saveSoon()}}
 function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=document.createElement('span');b.id='saveBadge';b.className='savebadge';const top=document.querySelector('.top');top&&top.insertBefore(b,document.getElementById('uTile'))}b.textContent=t;b.classList.toggle('bad',!!bad);b.title=bad?'Vérifiez la connexion internet ; l\'appli réessaie à la prochaine modification':'Toutes les modifications sont enregistrées dans la base Avenir Origin'}
-async function loadAll(){const r=await sb.from('ao_docs').select('key,data');if(r.error)throw r.error;const got={};(r.data||[]).forEach(x=>got[x.key]=x.data);
- KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.last[k]=JSON.stringify(got[k])}});
+/* ---- Fiabilité à plusieurs : fusion par fiche + version par rubrique (v10) ----
+   Chaque rubrique (clients, ventes…) a un numéro de version. On n'écrit que si personne ne l'a changée depuis
+   notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
+   et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
+cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
+const KLAB={products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Achats',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)'};
+const isList=Array.isArray;
+function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
+function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
+const J=x=>JSON.stringify(x);
+function vDiff(base,loc){const B=itemsOf(base),L=itemsOf(loc),up=[],del=[];L.forEach((x,id)=>{if(!B.has(id)||J(B.get(id))!==J(x))up.push([id,x,B.has(id)])});B.forEach((x,id)=>{if(!L.has(id))del.push([id,x])});return{up,del}}
+function applyDiff(server,d,arr){if(arr){const a=[...(isList(server)?server:[])],ids=idsOf(a),ix=new Map(ids.map((id,i)=>[id,i]));
+  d.del.forEach(([id])=>{if(ix.has(id))a[ix.get(id)]=undefined});d.up.forEach(([id,x])=>{if(ix.has(id)&&a[ix.get(id)]!==undefined)a[ix.get(id)]=x;else a.push(x)});return a.filter(x=>x!==undefined)}
+ const o={...(server&&typeof server==='object'&&!isList(server)?server:{})};d.del.forEach(([id])=>delete o[id.slice(2)]);d.up.forEach(([id,x])=>o[id.slice(2)]=x);return o}
+const itLab=x=>x&&typeof x==='object'?String(x.num||x.name||x.ref||x.lib||x.title||x.subject||x.objet||x.nom||x.id||x.n||'').slice(0,120):String(x).slice(0,120);
+/* Deux personnes créent une fiche au même moment avec le même numéro interne : la nôtre prend le suivant, et ses liens suivent */
+function resolveIds(k,d,server){const S0=itemsOf(server),mine=d.up.filter(([id,x,had])=>!had&&S0.has(id)&&id.startsWith('i:')&&typeof x.id==='number');if(!mine.length)return false;
+ const loc=getKey(k);let mx=Math.max(0,...(isList(server)?server:[]).map(x=>+x.id||0),...(isList(loc)?loc:[]).map(x=>+x.id||0));
+ mine.forEach(e=>{const old=e[1].id,nw=++mx,o=isList(loc)&&loc.find(x=>x.id===old&&J(enc(x))===J(e[1]));if(o)o.id=nw;e[1]={...e[1],id:nw};e[0]='i:'+nw;
+  const re=(list,f)=>(list||[]).forEach(x=>{if(x&&x[f]===old)x[f]=nw});
+  if(k==='clients'){re(S.orders,'client');re(S.vdocs,'client');re(S.opps,'client');re(S.tickets,'client');re(S.clients,'link')}
+  if(k==='products'){[S.orders,S.vdocs,S.opps,S.purchases].forEach(L=>(L||[]).forEach(z=>re(z.lines,'pid')))}
+  if(k==='orders')re(S.avoirs,'orderId');
+  toast('Deux fiches créées au même moment : la vôtre a reçu le numéro '+nw)});return true}
+/* Deux factures validées au même moment avec le même numéro : la nôtre prend le numéro suivant (numérotation sans doublon) */
+function fixNums(k,merged,d){if(k!=='vdocs'||!isList(merged))return merged;const mineIds=new Set(d.up.map(e=>e[0]));
+ merged.forEach(x=>{if(!x.num||!mineIds.has('i:'+x.id))return;if(!merged.some(y=>y!==x&&y.num===x.num))return;const pre=x.num.slice(0,x.num.lastIndexOf('-')+1),old=x.num;
+  const n=Math.max(0,...merged.filter(y=>y.num&&y.num.startsWith(pre)).map(y=>+y.num.slice(pre.length)||0))+1;x.num=pre+String(n).padStart(4,'0');
+  const o=(S.vdocs||[]).find(y=>y.id===x.id);if(o)o.num=x.num;toast('Numéro ajusté : '+old+' → '+x.num+' (un collègue a validé au même moment)')});return merged}
+/* Remplace le contenu local par la version fusionnée en gardant les mêmes objets (les écrans ouverts restent valides) */
+function inPlace(k,next){const cur=getKey(k);
+ if(k==='misc'||k==='roles'||cur!==S[k]){setKey(k,dec(next));return}
+ if(isList(cur)&&isList(next)){const nd=dec(next),ci=idsOf(enc(cur)),ni=idsOf(next),cm=new Map(ci.map((id,i)=>[id,cur[i]])),out=[];
+  ni.forEach((id,i)=>{const o=cm.get(id);if(o&&typeof o==='object'){if(J(enc(o))!==J(next[i])){Object.keys(o).forEach(p=>delete o[p]);Object.assign(o,nd[i])}out.push(o)}else out.push(nd[i])});cur.splice(0,cur.length,...out);return}
+ if(cur&&typeof cur==='object'&&!isList(cur)&&next&&typeof next==='object'){const nd=dec(next);Object.keys(cur).forEach(p=>{if(!(p in nd))delete cur[p]});Object.assign(cur,nd);return}
+ setKey(k,dec(next))}
+const lastJ=k=>cloud.base[k]===undefined?undefined:J(cloud.base[k]);
+async function saveKey(k){const loc=enc(getKey(k));if(lastJ(k)===J(loc))return false;const base=cloud.base[k],arr=isList(loc),d=vDiff(base,loc);
+ let rev=cloud.rev[k]??-1,data=loc,merged=false;
+ const log=[...d.up.map(([id,x,had])=>({item:id,action:had?'modification':'ajout',label:itLab(x)})),...d.del.map(([id,x])=>({item:id,action:'suppression',label:itLab(x)}))].slice(0,100);
+ for(let t=0;t<5;t++){
+  const r=await sb.rpc('ao_save',{p_key:k,p_data:data,p_rev:rev,p_log:log,p_who:(me()||{}).name||''});if(r.error)throw r.error;
+  if(r.data!=null){cloud.rev[k]=r.data;cloud.base[k]=JSON.parse(J(data));if(merged){const now=enc(getKey(k)),during=vDiff(loc,now);inPlace(k,applyDiff(data,during,arr))}return merged}
+  const s=await sb.from('ao_docs').select('data,rev').eq('key',k).maybeSingle();if(s.error)throw s.error;
+  const sv=s.data?s.data.data:(arr?[]:{});rev=s.data?s.data.rev:-1;resolveIds(k,d,sv);data=fixNums(k,applyDiff(sv,d,arr),d);merged=true}
+ throw new Error('trop de modifications simultanées, réessai automatique')}
+async function saveNow(){if(!cloud.member||!sb)return;if(cloud.saving||cloud.pulling){cloud.dirty=true;return}cloud.saving=true;let any=false,mg=false;
+ try{for(const k of KEYS){if(k==='roles'&&!(me()&&me().role==='Gérant'))continue;if(lastJ(k)===J(enc(getKey(k))))continue;any=true;if(await saveKey(k))mg=true}
+  const pc=enc(publicCatalog()),ps=J(pc);if(cloud.last.public_catalog!==ps){const r=await sb.from('ao_docs').upsert([{key:'public_catalog',data:pc,updated_at:new Date().toISOString()}],{onConflict:'key'});if(r.error)throw r.error;cloud.last.public_catalog=ps;any=true}
+  if(any)setSaved(mg?'Enregistré · fusionné avec un collègue':'Enregistré');if(mg)softRender()}
+ catch(e){setSaved('Non enregistré : '+(e.message||'réseau'),true);cloud.dirty=true}
+ cloud.saving=false;if(cloud.dirty){cloud.dirty=false;saveSoon()}}
+/* Récupère toutes les 15 s les modifications des collègues et les intègre sans perdre les vôtres */
+function softRender(){const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);if(S.mode==='adm'&&S.me&&!$('#ov').classList.contains('on')&&!typing){renderAdm();cloud.pendingRender=false}else cloud.pendingRender=true}
+async function pull(){if(!cloud.member||!sb||cloud.saving||cloud.pulling||document.hidden)return;cloud.pulling=true;let n=0;
+ try{const r=await sb.from('ao_docs').select('key,rev');if(r.error)throw r.error;const ch=(r.data||[]).filter(x=>KEYS.includes(x.key)&&x.rev!==cloud.rev[x.key]).map(x=>x.key);
+  if(ch.length){const s=await sb.from('ao_docs').select('key,data,rev').in('key',ch);if(s.error)throw s.error;
+   for(const x of s.data||[]){const k=x.key,loc=enc(getKey(k)),arr=isList(loc),mine=cloud.base[k]===undefined?{up:[],del:[]}:vDiff(cloud.base[k],loc);resolveIds(k,mine,x.data);
+    const merged=fixNums(k,applyDiff(x.data,mine,arr),mine);cloud.base[k]=x.data;cloud.rev[k]=x.rev;inPlace(k,merged);if(mine.up.length||mine.del.length)cloud.dirty=true;n++}}}
+ catch(e){}
+ cloud.pulling=false;if(n){softRender();if(cloud.dirty){cloud.dirty=false;saveSoon()}}}
+setInterval(pull,15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
+window.addEventListener('focus',()=>pull());
+document.addEventListener('click',()=>{if(cloud.pendingRender&&!$('#ov').classList.contains('on'))setTimeout(()=>{if(cloud.pendingRender)softRender()},50)});
+/* Journal des modifications (Utilisateurs & droits) */
+async function histView(){open('<h2>Journal des modifications</h2><p class="est">Chargement…</p>');$('#dlg').classList.add('wide');
+ const r=await sb.from('ao_history').select('at,who,key,action,label').order('at',{ascending:false}).limit(400);
+ if(r.error){$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button><h2>Journal des modifications</h2><p class="est">Journal indisponible : '+esc(r.error.message)+'</p>';return}
+ const L=r.data||[],who=[...new Set(L.map(x=>x.who).filter(Boolean))],keys=[...new Set(L.map(x=>x.key))];
+ const rows=f=>L.filter(x=>(!f.w||x.who===f.w)&&(!f.k||x.key===f.k)).map(x=>`<tr><td>${new Date(x.at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(x.who||'—')}</td><td>${esc(KLAB[x.key]||x.key)}</td><td>${x.action==='suppression'?'<b style="color:var(--bad)">suppression</b>':x.action==='ajout'?'<b style="color:var(--ok)">ajout</b>':'modification'}</td><td>${esc(x.label||'')}</td></tr>`).join('')||'<tr><td colspan="5" class="est">Aucune modification enregistrée.</td></tr>';
+ $('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+`<h2>Journal des modifications</h2><p class="sub">Les 400 dernières modifications : qui, quand, quelle rubrique, quelle fiche.</p>
+ <div class="tools"><select id="hjw" style="width:auto"><option value="">Toutes les personnes</option>${who.map(w=>`<option>${esc(w)}</option>`).join('')}</select><select id="hjk" style="width:auto"><option value="">Toutes les rubriques</option>${keys.map(k=>`<option value="${esc(k)}">${esc(KLAB[k]||k)}</option>`).join('')}</select></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Qui</th><th>Rubrique</th><th>Action</th><th>Fiche</th></tr></thead><tbody id="hjb">${rows({})}</tbody></table></div>`;
+ const up=()=>{$('#hjb').innerHTML=rows({w:$('#hjw').value,k:$('#hjk').value})};$('#hjw').onchange=up;$('#hjk').onchange=up}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="histview"]');if(!b)return;e.stopImmediatePropagation();histView()},true);
+{const _uv=usersView;usersView=function(){return _uv.apply(this,arguments)+`<div class="box" style="margin-top:18px"><h3>Journal des modifications</h3><p class="sub" style="margin-bottom:8px">Qui a ajouté, modifié ou supprimé quoi, et quand. Les enregistrements de plusieurs personnes en même temps sont fusionnés fiche par fiche : personne n'écrase le travail d'un autre.</p><button data-act="histview">Ouvrir le journal</button></div>`}}
+
+async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
+ KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
  await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon()}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
