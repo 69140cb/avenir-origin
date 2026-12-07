@@ -142,13 +142,18 @@ function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
   if(m.role==='Client pro'&&c.type!=='Pro')c.type='Pro'});
  if(n)setTimeout(()=>toast(n+' nouveau(x) client(s) inscrit(s) sur la boutique'),900)}
 async function loadAccStatus(){try{const r=await sb.rpc('ao_account_status');if(r.error||!Array.isArray(r.data))return;const m={};r.data.forEach(x=>{if(x.email)m[x.email]={last:x.last_sign_in,mc:!!x.must_change,inv:x.invited_at}});S.acc=m}catch(e){}}
-async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id');if(r.error||!r.data||!r.data.length)return;let n=0;
- for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&p.email&&y.email.toLowerCase()===String(p.email).toLowerCase());if(c&&c.stage==='Prospect')c.stage='Client';
-  if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:p.name||p.email,type:p.type||'Particulier',email:p.email,city:p.city||'',stage:'Client',notes:['Créé par une commande en ligne'],follow:''};S.clients.push(c)}
-  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'Payée',paid:true,carrier:'',track:'',lines:(p.lines||[]).filter(l=>S.products.some(q=>q.id===l.pid)).map(l=>({pid:l.pid,qty:l.qty,pu:l.pu}))};
-  if(!o.lines.length)continue;o.lines.forEach(l=>P(l.pid).stock-=l.qty);S.orders.push(o);n++;
-  await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
- if(n)setTimeout(()=>toast(n+' commande(s) de la boutique en ligne ajoutée(s)'),600)}
+async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id').limit(100);if(r.error||!r.data||!r.data.length)return;let n=0,bad=0;
+ const txt=(v,m)=>String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,m);
+ for(const x of r.data){const p=x.payload||{},email=txt(p.email,120).toLowerCase();
+  /* Une commande venue d'internet n'est jamais crue sur parole : prix repris du catalogue, quantités bornées, statut « À vérifier » */
+  const lines=(Array.isArray(p.lines)?p.lines:[]).slice(0,50).map(l=>({pid:+l.pid,qty:Math.floor(+l.qty)})).filter(l=>S.products.some(q=>q.id===l.pid)&&l.qty>=1&&l.qty<=999);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
+  let c=S.clients.find(y=>y.email&&y.email.toLowerCase()===email);
+  if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
+  const pro=(c.type==='Pro'||(typeof isCo==='function'&&isCo(c)))&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
+  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
+ if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)&&r.data.data.length){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
   if(!m){const r=await sb.from('ao_members').insert({email:u.email.toLowerCase(),name:u.name,role:u.role,active:u.on}).select().single();if(!r.error){u.id=r.data.id;cloud.members.push(r.data)}else toast('Utilisateur non enregistré : '+r.error.message);continue}
@@ -199,7 +204,7 @@ function acctTab(k){acCur=k;document.querySelectorAll('[data-acct]').forEach(b=>
  if(k==='cmd'){const tot=ls=>(ls||[]).reduce((s,l)=>s+l.qty*l.pu,0)*(1+TVA),nm=l=>l.name||((P(l.pid)||{}).name)||'Article';
   const rows=[...MYAC.pending.map(o=>`<div><span><b>En cours de traitement</b> · ${fd(o.date)}<br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`),
    ...MYAC.vdocs.filter(v=>v.t==='C').sort((a,b)=>new Date(b.date)-new Date(a.date)).map(v=>vCtx(()=>{const T=vTot(v),[st,col]=vCliStat(vStat(v));return`<div><span><b>Commande ${esc(v.num)}</b> · ${fd(v.date)} · <b style="color:${col}">${st}</b><br><small>${esc(v.objet||'')}${v.livr?' · livraison prévue le '+fd(v.livr):''}</small></span><span style="display:flex;gap:8px;align-items:center"><b class="num">${eur(T.ttc)}</b><button data-vdl="${v.id}" style="min-height:36px">PDF</button></span></div>`})),
-   ...[...MYAC.orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>`<div><span><b>Commande ${esc(o.cmd||o.id)}</b> · ${fd(o.date)} · <b>${esc(o.status||'')}</b><br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}${o.track?` · ${esc(o.carrier||'Colis')} <a href="${trackUrl(o.carrier,o.track)}" target="_blank" rel="noopener">suivre le colis ${esc(o.track)}</a>`:''}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`)];
+   ...[...MYAC.orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>`<div><span><b>Commande ${esc(o.cmd||o.id)}</b> · ${fd(o.date)} · <b>${esc(o.status==='À vérifier'?'Reçue, en cours de traitement':o.status||'')}</b><br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}${o.track?` · ${esc(o.carrier||'Colis')} <a href="${trackUrl(o.carrier,o.track)}" target="_blank" rel="noopener">suivre le colis ${esc(o.track)}</a>`:''}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`)];
   el.innerHTML=rows.length?`<div class="lines">${rows.join('')}</div>`:none('Aucune commande pour l\'instant.');return}
  if(k==='sav'){const T=[...MYAC.tickets].sort((a,b)=>new Date(b.date)-new Date(a.date));
   el.innerHTML=(T.length?T.map(t=>`<details class="nsec"><summary><span>#${t.id} · ${esc(t.subject||'Demande')}</span><small>${esc(t.status||'')} · ${fd(t.date)}</small></summary><div class="in">${(t.msgs||[]).map(m=>`<p style="margin:0 0 8px"><b>${m.me?esc(MYAC.soc.nom||'Avenir Origin'):'Vous'}</b> <small class="est">${fd(m.d)}</small><br>${esc(m.t||'')}</p>`).join('')||'<p class="est">Aucun message.</p>'}</div></details>`).join(''):none('Aucune demande au service client.'))+`<p class="est" style="margin-top:8px">Une question, un retour, une pièce défectueuse ? Écrivez à ${esc(MYAC.soc.email||'contact@avenir-origin.com')}${MYAC.soc.tel?' ou appelez le '+esc(MYAC.soc.tel):''}.</p>`;return}
@@ -217,7 +222,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- Mes factures (client) ---------- */
 let INV=null;
 function invCtx(fn){const b={soc:S.soc,clients:S.clients,orders:S.orders,avoirs:S.avoirs};S.soc={...S.soc,...INV.soc};S.clients=INV.clients;S.orders=INV.orders;S.avoirs=INV.avoirs;try{return fn()}finally{Object.assign(S,b)}}
-function invList(){if(!INV)return[];const L=[];INV.orders.filter(o=>!/annul/i.test(o.status||'')).forEach(o=>{const d=invCtx(()=>docOf(o)),t=docTot(d);L.push({k:'f',id:o.id,num:d.num,date:new Date(d.date),ttc:t.ttc,paid:o.paid})});
+function invList(){if(!INV)return[];const L=[];INV.orders.filter(o=>!/annul|vérifier/i.test(o.status||'')).forEach(o=>{const d=invCtx(()=>docOf(o)),t=docTot(d);L.push({k:'f',id:o.id,num:d.num,date:new Date(d.date),ttc:t.ttc,paid:o.paid})});
  INV.avoirs.forEach(a=>{const d=invCtx(()=>docOfAv(a)),t=docTot(d);L.push({k:'a',id:a.n,num:d.num,date:new Date(d.date),ttc:-t.ttc})});
  (INV.vdocs||[]).filter(v=>v.t==='F'&&v.num).forEach(v=>vCtx(()=>{const t=vTot(v),av=v.sub==='avoir';L.push({k:av?'a':'v',vid:v.id,id:v.id,lab:vLabel(v),num:v.num,date:new Date(v.date),ttc:av?-t.ttc:t.ttc,paid:av?undefined:vStat(v)==='Payée'})}));return L.sort((x,y)=>y.date-x.date)}
 async function invDoc(k,id){const v=(INV.vdocs||[]).find(x=>x.id===id&&x.t==='F');if(v&&(k==='v'||v.sub==='avoir'))return vCtx(()=>vDocOut(v,vCl(v)));return invCtx(()=>{if(k==='f'){const o=INV.orders.find(x=>x.id===id);return docOf(o)}const a=INV.avoirs.find(x=>x.n===id);return docOfAv(a)})}

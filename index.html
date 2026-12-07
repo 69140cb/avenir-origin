@@ -364,7 +364,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
  <div class="flow">
   <div class="st"><b>Le client commande</b><span>Boutique → Ajouter → Panier → Payer</span></div>
-  <div class="st auto"><b>Commande créée</b><span>Gestion → Commandes, statut « Payée »</span></div>
+  <div class="st auto"><b>Commande reçue</b><span>Gestion → Commandes, statut « À vérifier » (prix du catalogue) → vous la passez en « Payée »</span></div>
   <div class="st auto"><b>Stock retiré</b><span>Les quantités vendues sont déduites</span></div>
   <div class="st auto"><b>Fiche client</b><span>Créée ou mise à jour dans le CRM</span></div>
   <div class="st auto"><b>Facture prête</b><span>Numérotée F-2026-…, TVA calculée</span></div>
@@ -631,6 +631,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <p><b>Total : 12 à 18 semaines</b> (environ 3 à 4 mois) ; on peut ouvrir la boutique dès l'étape 4 et ajouter le reste ensuite. en avançant à un rythme régulier. <span class="est">Ordre de grandeur, à confirmer au cadrage.</span></p>
 
  <h2 id="h-faq">FAQ</h2>
+ <details><summary>Pourquoi une commande de la boutique est « À vérifier » ?</summary><p>Par sécurité, une commande arrivée d'internet n'est jamais acceptée telle quelle : les prix sont recalculés depuis votre catalogue (impossible d'imposer un faux prix), les quantités sont limitées, et la commande arrive en « À vérifier ». Ouvrez-la (Commandes), vérifiez le client et le paiement, puis passez-la en « Payée » : le stock est retiré à ce moment-là et la facture apparaît. Si c'est une fausse commande : « Annulée ». Le client voit « Reçue, en cours de traitement ».</p></details>
  <details><summary>Mes données sont-elles sauvegardées ?</summary><p>Oui, dans la version en ligne : une copie complète de toutes les rubriques (tiers, ventes, comptabilité, produits, réglages…) est faite chaque nuit vers 3 h, et les 35 dernières sont gardées (environ un mois). Utilisateurs & droits → « Ouvrir les sauvegardes » : « Sauvegarder maintenant » avant une grosse modification, « Excel » pour télécharger une sauvegarde (un onglet par rubrique, plus un sommaire), « Fichier complet » pour l'archiver. Conseil : téléchargez une sauvegarde Excel une fois par mois et rangez-la avec vos documents comptables.</p></details>
  <details><summary>Comment revenir en arrière après une erreur ?</summary><p>Utilisateurs & droits → « Ouvrir les sauvegardes » → « Restaurer… » sur la sauvegarde voulue (réservé au Président). Cochez seulement les rubriques à remettre (par exemple « Ventes »), puis confirmez. L'état actuel est sauvegardé juste avant : on peut annuler la restauration de la même façon. La restauration est notée dans le journal des modifications.</p></details>
  <details><summary>Que se passe-t-il si deux personnes modifient en même temps ?</summary><p>Rien n'est perdu. Chaque enregistrement est comparé fiche par fiche avec la version en ligne : si un collègue a ajouté un client pendant que vous saisissiez un devis, les deux sont gardés (le badge en haut affiche « Enregistré · fusionné avec un collègue »). Les modifications des autres apparaissent toutes seules dans les 15 secondes. Si deux personnes créent une fiche ou valident une facture exactement au même moment, la seconde reçoit automatiquement le numéro suivant, avec un message. Seul cas restant : deux personnes qui changent la MÊME fiche en même temps ; la dernière modification l'emporte, et le journal garde la trace des deux.</p></details>
@@ -777,7 +778,7 @@ const lowList=()=>S.products.filter(p=>p.stock<=p.min);
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)};
 const open=h=>{$('#dlg').classList.remove('wide');$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+h;$('#ov').classList.add('on');if(S.mode==='adm'&&S.me&&rightOf(S.tab)==='r')readOnly($('#dlg'))};
 const close=()=>$('#ov').classList.remove('on');
-const statusTag=s=>`<span class="tag" style="${s==='Payée'?'background:var(--acc);color:#16181d':s==='Livrée'?'color:var(--ok)':''}">${esc(s)}</span>`;
+const statusTag=s=>`<span class="tag" style="${s==='Payée'?'background:var(--acc);color:#16181d':s==='Livrée'?'color:var(--ok)':s==='À vérifier'?'background:#f6e3c8;color:#8a5a12':s==='Annulée'?'color:var(--mute)':''}">${esc(s)}</span>`;
 
 /* ---------- SEO (données) ---------- */
 const slugify=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
@@ -930,7 +931,7 @@ async function socFromSiren(sn,extra){let n=0;
     +setSo('dirigeant',dg?(dg.prenoms?cap(dg.prenoms.split(' ')[0])+' '+String(dg.nom||'').toUpperCase():dg.denomination):'')+setSo('qualite',q)}}
  catch(e){}
  n+=setSo('tva',tvaOf(sn))+setSo('capital',extra.capital)+setSo('rcs',extra.rcs);return n}
-async function pdfText(f){await ensurePdfJs();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,4);i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t.replace(/ /g,' ')}
+async function pdfText(f){await ensurePdfJs();const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,enableXfa:false}).promise;let t='';for(let i=1;i<=Math.min(pdf.numPages,4);i++){const c=await(await pdf.getPage(i)).getTextContent();t+=c.items.map(x=>x.str).join(' ')+'\n'}return t.replace(/ /g,' ')}
 async function readSocLocal(f,msg){const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
  if(!isPdf){msg('Photo reçue. Saisissez le SIREN puis cliquez sur « Compléter depuis le SIREN ».');return}
  msg('Lecture du document…');let t='';try{t=await pdfText(f)}catch(e){}
@@ -1038,7 +1039,7 @@ function renderAdm(){
  if(S.tab==='sup'||!TABS.find(t=>t[0]===S.tab&&t[1]))S.tab=S.tab==='sup'?'ent':'dash';
  if(!rightOf(S.tab)){const f=TABS.find(t=>t[1]&&rightOf(t[0]));S.tab=f?f[0]:'dash'}
  jrTouch((TABS.find(t=>t[0]===S.tab)||[])[1]);
- const badge={vdev:S.vdocs.filter(d=>d.t==='D'&&vStat(d)==='Envoyé').length,stock:lowList().length,orders:S.orders.filter(o=>o.status==='Payée').length,sav:S.tickets.filter(t=>t.status==='Ouvert').length,seo:S.products.filter(p=>audit(p).score<50).length,rh:S.leaves.filter(l=>l.status==='En attente').length,fin:S.orders.filter(o=>!o.paid).length,efac:efChecks().filter(x=>!x[1]).length,cpt:S.ecr.filter(e=>e.piece==='Brouillon'||e.piece==='À récupérer').length+(recDone?0:S.rec.filter(r=>r.on&&r.last<ymOf(today)).length)};
+ const badge={vdev:S.vdocs.filter(d=>d.t==='D'&&vStat(d)==='Envoyé').length,stock:lowList().length,orders:S.orders.filter(o=>o.status==='Payée'||o.status==='À vérifier').length,sav:S.tickets.filter(t=>t.status==='Ouvert').length,seo:S.products.filter(p=>audit(p).score<50).length,rh:S.leaves.filter(l=>l.status==='En attente').length,fin:S.orders.filter(o=>!o.paid).length,efac:efChecks().filter(x=>!x[1]).length,cpt:S.ecr.filter(e=>e.piece==='Brouillon'||e.piece==='À récupérer').length+(recDone?0:S.rec.filter(r=>r.on&&r.last<ymOf(today)).length)};
  const groups=[];TABS.forEach(([k,l])=>{if(!l)groups.push({g:k,items:[]});else if(rightOf(k)&&k!=='soc')groups[groups.length-1].items.push([k,l])});groups.splice(0,groups.length,...groups.filter(g=>g.items.length));
  const curL=TABS.find(t=>t[0]===S.tab)[1];
  $('#side').classList.toggle('open',S.dd!=null);
@@ -1067,7 +1068,7 @@ function orders(){
 function orderView(id){
  const o=S.orders.find(x=>x.id===id),c=C(o.client);
  open(`<h2>Commande ${o.id}</h2><p>${esc(c.name)} · ${esc(c.city)} · ${o.date.toLocaleDateString('fr-FR')}</p><div class="lines">${o.lines.map(l=>`<div><span>${l.qty} × ${esc(P(l.pid).name)}</span><span class="num">${eur(l.qty*l.pu)}</span></div>`).join('')}<div><b>Total HT</b><b class="num">${eur(ht(o))}</b></div></div>
- <div class="fld" style="margin-top:14px"><label for="ost">Statut</label><select id="ost" data-act="ostatus" data-v="${o.id}">${['Payée','En préparation','Expédiée','Livrée'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div class="fld" style="margin-top:14px"><label for="ost">Statut</label><select id="ost" data-act="ostatus" data-v="${o.id}">${['À vérifier','Payée','En préparation','Expédiée','Livrée','Annulée'].map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>${o.status==='À vérifier'?'<p class="est" style="color:#b7791f">Commande reçue de la boutique : vérifiez le client, les quantités et le paiement avant de passer à « Payée ». Le stock est retiré à ce moment-là. Pas de facture tant qu\'elle est « À vérifier ».</p>':''}
  <div class="row"><button class="pri" data-act="invoice" data-v="${o.id}">Voir la facture</button><button data-act="client" data-v="${c.id}">Fiche client</button></div>`);
 }
 function invoiceView(id){
@@ -1082,7 +1083,8 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ctq'){S.ctq=e.
 const CT=c=>c.contacts||(c.contacts=[]),CTR=['Principal','Facturation','Livraison','Technique','Autre'];
 const ctName=p=>[p.civ,p.prenom,(p.nom||'').toUpperCase()].filter(Boolean).join(' ')||p.email||'Contact';
 const ctMain=c=>CT(c).find(p=>p.role==='Principal')||CT(c)[0];
-const telLink=t=>{const d=dig(t);return d?'tel:'+(d.length===10&&d[0]==='0'?'+33'+d.slice(1):'+'+d):''},waLink=t=>{const d=dig(t);return d?'https://wa.me/'+(d.length===10&&d[0]==='0'?'33'+d.slice(1):d):''};
+const telDig=t=>String(t||'').replace(/[^0-9]/g,'').slice(0,15);
+const telLink=t=>{const d=telDig(t);return d?'tel:+'+(d.length===10&&d[0]==='0'?'33'+d.slice(1):d):''},waLink=t=>{const d=telDig(t);return d?'https://wa.me/'+(d.length===10&&d[0]==='0'?'33'+d.slice(1):d):''};
 const isCo=c=>c.type==='Pro'||!!c.siren;
 function ctBlock(c,kind='c'){const R=kind+c.id,w=rightOf(kind==='s'?'ent':'crm')==='w',L=CT(c);
  const rows=L.map(p=>`<div><span><b>${esc(ctName(p))}</b>${p.fonction?' · '+esc(p.fonction):''} <small class="tag">${esc(p.role||'Autre')}</small>${p.acces&&kind==='c'?' <small class="tag" style="color:var(--ok)">espace client</small>':''} ${kind==='c'?accDot(p.email,p.invErr):''}<br><small>${[p.email?`<a href="mailto:${esc(p.email)}">${esc(p.email)}</a>`:'',p.mobile?`<a href="${telLink(p.mobile)}">${esc(p.mobile)}</a> · <a href="${waLink(p.mobile)}" target="_blank" rel="noopener">WhatsApp</a>`:'',p.tel?`<a href="${telLink(p.tel)}">${esc(p.tel)}</a>`:''].filter(Boolean).join(' · ')}${p.notes?'<br>'+esc(p.notes):''}</small></span><span style="display:flex;gap:6px">${w&&canInv()&&kind==='c'?`<button data-act="inv" data-v="${c.id}|${esc(p.id)}" style="min-height:34px">${p.invited||p.uid?'Nouveau code':'Inviter sur la boutique'}</button>`:''}${w?`<button data-act="ctedit" data-v="${R}|${esc(p.id)}" style="min-height:34px">Modifier</button><button data-act="ctdel" data-v="${R}|${esc(p.id)}" style="min-height:34px" aria-label="Supprimer le contact">✕</button>`:''}</span></div>`).join('');
@@ -1485,7 +1487,7 @@ const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement('script')
 async function pdfImages(f){
  const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
  if(!pdfReady)pdfReady=(async()=>{await loadJs(B+'pdf.min.js');await loadJs(B+'pdf.worker.min.js');window.pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js'})();
- await pdfReady;const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,out=[];
+ await pdfReady;const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,enableXfa:false}).promise,out=[];
  for(let i=1;i<=Math.min(pdf.numPages,3);i++){const p=await pdf.getPage(i),v=p.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
  return out;
 }
@@ -1880,11 +1882,11 @@ function vdev(){const L=vFilter('D',S.vdocs.filter(d=>d.t==='D')).sort(vSort),al
 orders=function(){const shop=[...S.orders].sort((a,b)=>b.date-a.date),man=vFilter('C',S.vdocs.filter(d=>d.t==='C'));const fq=VQ.C,q=norm(fq.q||'');
  const shopF=shop.filter(o=>(!fq.s||o.status===fq.s)&&(!q||norm([o.id,(C(o.client)||{}).name].join(' ')).includes(q)));
  const rows=[...man.map(d=>({d:new Date(d.date),h:vRow(d)})),...shopF.map(o=>({d:o.date,h:`<tr><td><button data-act="order" data-v="${o.id}" style="min-height:36px">${o.id}</button></td><td>${dayStr(o.date)}</td><td>${esc((C(o.client)||{}).name||'')}</td><td></td><td>${statusTag(o.status)}</td><td class="num">${eur(ht(o))}</td><td class="num">${eur(ht(o)*(1+TVA))}</td><td><small class="tag" style="background:var(--acc);color:#16181d">Boutique</small></td></tr>`}))].sort((a,b)=>b.d-a.d);
- return`<h2>Commandes</h2><p class="sub">${S.orders.filter(o=>o.status==='Payée').length} commande(s) boutique à préparer · ${S.vdocs.filter(d=>d.t==='C'&&vStat(d)==='En cours').length} commande(s) saisie(s) en cours · cliquez un numéro pour le détail</p>${vTools('C','Nouvelle commande')}
+ return`<h2>Commandes</h2><p class="sub">${S.orders.filter(o=>o.status==='À vérifier').length?'<b style="color:#8a5a12">'+S.orders.filter(o=>o.status==='À vérifier').length+' commande(s) boutique à vérifier</b> · ':''}${S.orders.filter(o=>o.status==='Payée').length} commande(s) boutique à préparer · ${S.vdocs.filter(d=>d.t==='C'&&vStat(d)==='En cours').length} commande(s) saisie(s) en cours · cliquez un numéro pour le détail</p>${vTools('C','Nouvelle commande')}
  <div class="scroll"><table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Client</th><th>Objet</th><th>Statut</th><th class="num">HT</th><th class="num">TTC</th><th>Origine</th></tr></thead><tbody>${rows.map(r=>r.h).join('')}</tbody></table></div>`};
 inv=function(){const shop=[...S.orders].sort((a,b)=>b.date-a.date),man=vFilter('F',S.vdocs.filter(d=>d.t==='F')),fq=VQ.F,q=norm(fq.q||'');
- const shopF=fq.s&&fq.s!=='Payée'&&fq.s!=='À payer'?[]:shop.filter(o=>(!fq.s||(fq.s==='Payée')===!!o.paid)&&(!q||norm([invNum(o),(C(o.client)||{}).name].join(' ')).includes(q)));
- const vv=S.vdocs.filter(d=>d.t==='F'&&d.num),htV=vv.reduce((s,d)=>s+(d.sub==='avoir'?-1:1)*vTot(d).ht,0),tot=shop.reduce((s,o)=>s+ht(o),0)+htV,du=vv.filter(d=>d.sub!=='avoir').reduce((s,d)=>s+Math.max(0,vDue(d)),0);
+ const shopF=fq.s&&fq.s!=='Payée'&&fq.s!=='À payer'?[]:shop.filter(o=>!['À vérifier','Annulée'].includes(o.status)&&(!fq.s||(fq.s==='Payée')===!!o.paid)&&(!q||norm([invNum(o),(C(o.client)||{}).name].join(' ')).includes(q)));
+ const vv=S.vdocs.filter(d=>d.t==='F'&&d.num),htV=vv.reduce((s,d)=>s+(d.sub==='avoir'?-1:1)*vTot(d).ht,0),tot=shop.filter(o=>!['À vérifier','Annulée'].includes(o.status)).reduce((s,o)=>s+ht(o),0)+htV,du=vv.filter(d=>d.sub!=='avoir').reduce((s,d)=>s+Math.max(0,vDue(d)),0);
  const rows=[...man.map(d=>({d:new Date(d.date),h:vRow(d)})),
   ...(fq.s||q?[]:S.avoirs).map(a=>{const t=docTot(docOfAv(a));return{d:a.date,h:`<tr><td><b>${esc(avNum(a))}</b> <small class="est">avoir</small></td><td>${dayStr(a.date)}</td><td>${esc((C((S.orders.find(x=>x.id===a.orderId)||{}).client)||{}).name||'')}</td><td></td><td>${vDot('Émis')}</td><td class="num">${eur(-t.ht)}</td><td class="num">${eur(-t.ttc)}</td><td class="num">—</td><td><small class="tag" style="background:var(--acc);color:#16181d">Boutique</small></td></tr>`}}),
   ...shopF.map(o=>({d:o.date,h:`<tr><td><button data-act="invoice" data-v="${o.id}" style="min-height:36px">${invNum(o)}</button></td><td>${dayStr(o.date)}</td><td>${esc((C(o.client)||{}).name||'')}</td><td>Commande ${o.id}</td><td>${vDot(o.paid?'Payée':'À payer')}</td><td class="num">${eur(ht(o))}</td><td class="num">${eur(ht(o)*(1+TVA))}</td><td class="num">${o.paid?'—':eur(ht(o)*(1+TVA))}</td><td><small class="tag" style="background:var(--acc);color:#16181d">Boutique</small></td></tr>`}))].sort((a,b)=>b.d-a.d);
@@ -2294,7 +2296,7 @@ document.addEventListener('change',e=>{
  if(a==='urole'){const u=S.users.find(x=>x.id===n);u.role=t.value;renderAdm();toast(u.name+' : rôle '+t.value);return}
  if(t.id==='xh'||t.id==='xx'){$('#xv').value=r2((+$('#xh').value||0)*(+$('#xx').value)/100);return}
  if(a==='qty'){const l=S.cart.find(x=>x.pid===n),q=Math.max(0,parseInt(t.value)||0);if(q<=0)S.cart=S.cart.filter(x=>x.pid!==n);else l.qty=q;renderShop();cartView()}
- else if(a==='ostatus'){S.orders.find(o=>o.id===n).status=t.value;renderAdm();toast('Statut mis à jour')}
+ else if(a==='ostatus'){const o=S.orders.find(o=>o.id===n),was=o.status,nw=t.value;if(o.stk===false&&was==='À vérifier'&&nw!=='Annulée'&&nw!=='À vérifier'){o.lines.forEach(l=>{const p=P(l.pid);if(p)p.stock-=l.qty});o.stk=true}if(nw==='Annulée'&&o.stk!==false&&was!=='Annulée'){o.lines.forEach(l=>{const p=P(l.pid);if(p)p.stock+=l.qty});o.stk=false}o.status=nw;renderAdm();toast('Statut mis à jour')}
  else if(a==='cstage'){C(n).stage=t.value;renderAdm()}
  else if(a==='cfollow'){C(n).follow=t.value.trim();renderAdm()}
  else if(a==='pprice'){const v=parseFloat(t.value);if(v>0)P(n).price=v;renderAdm()}
@@ -2566,13 +2568,18 @@ function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
   if(m.role==='Client pro'&&c.type!=='Pro')c.type='Pro'});
  if(n)setTimeout(()=>toast(n+' nouveau(x) client(s) inscrit(s) sur la boutique'),900)}
 async function loadAccStatus(){try{const r=await sb.rpc('ao_account_status');if(r.error||!Array.isArray(r.data))return;const m={};r.data.forEach(x=>{if(x.email)m[x.email]={last:x.last_sign_in,mc:!!x.must_change,inv:x.invited_at}});S.acc=m}catch(e){}}
-async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id');if(r.error||!r.data||!r.data.length)return;let n=0;
- for(const x of r.data){const p=x.payload||{};let c=S.clients.find(y=>y.email&&p.email&&y.email.toLowerCase()===String(p.email).toLowerCase());if(c&&c.stage==='Prospect')c.stage='Client';
-  if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:p.name||p.email,type:p.type||'Particulier',email:p.email,city:p.city||'',stage:'Client',notes:['Créé par une commande en ligne'],follow:''};S.clients.push(c)}
-  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'Payée',paid:true,carrier:'',track:'',lines:(p.lines||[]).filter(l=>S.products.some(q=>q.id===l.pid)).map(l=>({pid:l.pid,qty:l.qty,pu:l.pu}))};
-  if(!o.lines.length)continue;o.lines.forEach(l=>P(l.pid).stock-=l.qty);S.orders.push(o);n++;
-  await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
- if(n)setTimeout(()=>toast(n+' commande(s) de la boutique en ligne ajoutée(s)'),600)}
+async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id').limit(100);if(r.error||!r.data||!r.data.length)return;let n=0,bad=0;
+ const txt=(v,m)=>String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,m);
+ for(const x of r.data){const p=x.payload||{},email=txt(p.email,120).toLowerCase();
+  /* Une commande venue d'internet n'est jamais crue sur parole : prix repris du catalogue, quantités bornées, statut « À vérifier » */
+  const lines=(Array.isArray(p.lines)?p.lines:[]).slice(0,50).map(l=>({pid:+l.pid,qty:Math.floor(+l.qty)})).filter(l=>S.products.some(q=>q.id===l.pid)&&l.qty>=1&&l.qty<=999);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
+  let c=S.clients.find(y=>y.email&&y.email.toLowerCase()===email);
+  if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
+  const pro=(c.type==='Pro'||(typeof isCo==='function'&&isCo(c)))&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
+  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
+ if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)&&r.data.data.length){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
   if(!m){const r=await sb.from('ao_members').insert({email:u.email.toLowerCase(),name:u.name,role:u.role,active:u.on}).select().single();if(!r.error){u.id=r.data.id;cloud.members.push(r.data)}else toast('Utilisateur non enregistré : '+r.error.message);continue}
@@ -2623,7 +2630,7 @@ function acctTab(k){acCur=k;document.querySelectorAll('[data-acct]').forEach(b=>
  if(k==='cmd'){const tot=ls=>(ls||[]).reduce((s,l)=>s+l.qty*l.pu,0)*(1+TVA),nm=l=>l.name||((P(l.pid)||{}).name)||'Article';
   const rows=[...MYAC.pending.map(o=>`<div><span><b>En cours de traitement</b> · ${fd(o.date)}<br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`),
    ...MYAC.vdocs.filter(v=>v.t==='C').sort((a,b)=>new Date(b.date)-new Date(a.date)).map(v=>vCtx(()=>{const T=vTot(v),[st,col]=vCliStat(vStat(v));return`<div><span><b>Commande ${esc(v.num)}</b> · ${fd(v.date)} · <b style="color:${col}">${st}</b><br><small>${esc(v.objet||'')}${v.livr?' · livraison prévue le '+fd(v.livr):''}</small></span><span style="display:flex;gap:8px;align-items:center"><b class="num">${eur(T.ttc)}</b><button data-vdl="${v.id}" style="min-height:36px">PDF</button></span></div>`})),
-   ...[...MYAC.orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>`<div><span><b>Commande ${esc(o.cmd||o.id)}</b> · ${fd(o.date)} · <b>${esc(o.status||'')}</b><br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}${o.track?` · ${esc(o.carrier||'Colis')} <a href="${trackUrl(o.carrier,o.track)}" target="_blank" rel="noopener">suivre le colis ${esc(o.track)}</a>`:''}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`)];
+   ...[...MYAC.orders].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(o=>`<div><span><b>Commande ${esc(o.cmd||o.id)}</b> · ${fd(o.date)} · <b>${esc(o.status==='À vérifier'?'Reçue, en cours de traitement':o.status||'')}</b><br><small>${(o.lines||[]).map(l=>l.qty+' × '+esc(nm(l))).join(', ')}${o.track?` · ${esc(o.carrier||'Colis')} <a href="${trackUrl(o.carrier,o.track)}" target="_blank" rel="noopener">suivre le colis ${esc(o.track)}</a>`:''}</small></span><b class="num">${eur(tot(o.lines))}</b></div>`)];
   el.innerHTML=rows.length?`<div class="lines">${rows.join('')}</div>`:none('Aucune commande pour l\'instant.');return}
  if(k==='sav'){const T=[...MYAC.tickets].sort((a,b)=>new Date(b.date)-new Date(a.date));
   el.innerHTML=(T.length?T.map(t=>`<details class="nsec"><summary><span>#${t.id} · ${esc(t.subject||'Demande')}</span><small>${esc(t.status||'')} · ${fd(t.date)}</small></summary><div class="in">${(t.msgs||[]).map(m=>`<p style="margin:0 0 8px"><b>${m.me?esc(MYAC.soc.nom||'Avenir Origin'):'Vous'}</b> <small class="est">${fd(m.d)}</small><br>${esc(m.t||'')}</p>`).join('')||'<p class="est">Aucun message.</p>'}</div></details>`).join(''):none('Aucune demande au service client.'))+`<p class="est" style="margin-top:8px">Une question, un retour, une pièce défectueuse ? Écrivez à ${esc(MYAC.soc.email||'contact@avenir-origin.com')}${MYAC.soc.tel?' ou appelez le '+esc(MYAC.soc.tel):''}.</p>`;return}
@@ -2641,7 +2648,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
 /* ---------- Mes factures (client) ---------- */
 let INV=null;
 function invCtx(fn){const b={soc:S.soc,clients:S.clients,orders:S.orders,avoirs:S.avoirs};S.soc={...S.soc,...INV.soc};S.clients=INV.clients;S.orders=INV.orders;S.avoirs=INV.avoirs;try{return fn()}finally{Object.assign(S,b)}}
-function invList(){if(!INV)return[];const L=[];INV.orders.filter(o=>!/annul/i.test(o.status||'')).forEach(o=>{const d=invCtx(()=>docOf(o)),t=docTot(d);L.push({k:'f',id:o.id,num:d.num,date:new Date(d.date),ttc:t.ttc,paid:o.paid})});
+function invList(){if(!INV)return[];const L=[];INV.orders.filter(o=>!/annul|vérifier/i.test(o.status||'')).forEach(o=>{const d=invCtx(()=>docOf(o)),t=docTot(d);L.push({k:'f',id:o.id,num:d.num,date:new Date(d.date),ttc:t.ttc,paid:o.paid})});
  INV.avoirs.forEach(a=>{const d=invCtx(()=>docOfAv(a)),t=docTot(d);L.push({k:'a',id:a.n,num:d.num,date:new Date(d.date),ttc:-t.ttc})});
  (INV.vdocs||[]).filter(v=>v.t==='F'&&v.num).forEach(v=>vCtx(()=>{const t=vTot(v),av=v.sub==='avoir';L.push({k:av?'a':'v',vid:v.id,id:v.id,lab:vLabel(v),num:v.num,date:new Date(v.date),ttc:av?-t.ttc:t.ttc,paid:av?undefined:vStat(v)==='Payée'})}));return L.sort((x,y)=>y.date-x.date)}
 async function invDoc(k,id){const v=(INV.vdocs||[]).find(x=>x.id===id&&x.t==='F');if(v&&(k==='v'||v.sub==='avoir'))return vCtx(()=>vDocOut(v,vCl(v)));return invCtx(()=>{if(k==='f'){const o=INV.orders.find(x=>x.id===id);return docOf(o)}const a=INV.avoirs.find(x=>x.n===id);return docOfAv(a)})}
