@@ -23,7 +23,7 @@ async function loadAll(){const r=await sb.from('ao_docs').select('key,data');if(
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
- (cloud.members||[]).filter(m=>['Client','Client pro'].includes(m.role)&&m.email).forEach(m=>{let c=S.clients.find(y=>low(y.email)===low(m.email));
+ (cloud.members||[]).filter(m=>['Client','Client pro'].includes(m.role)&&m.email).forEach(m=>{let ctHit=false;S.clients.forEach(y=>(y.contacts||[]).forEach(p=>{if(low(p.email)===low(m.email)){ctHit=true;if(m.user_id&&p.uid!==m.user_id)p.uid=m.user_id}}));let c=S.clients.find(y=>low(y.email)===low(m.email));if(!c&&ctHit)return;
   const adr=[m.address,[m.cp,m.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:m.company||m.name||m.email,contact:m.company?(m.name||''):'',type:m.company||m.role==='Client pro'?'Pro':'Particulier',email:m.email,tel:m.phone||'',adresse:adr,cp:m.cp||'',city:m.city||'',stage:'Prospect',notes:['Inscrit sur la boutique'],follow:''};S.clients.push(c);n++;return}
   [['tel',m.phone],['cp',m.cp],['city',m.city],['adresse',adr],['contact',m.company?m.name:'']].forEach(([k,v])=>{if(v&&!c[k]){c[k]=v}});
@@ -58,7 +58,7 @@ function authDialog(mode){cloud.mode=mode||'login';open(loginView().replace('<di
 async function acctView(tab){const c=cloud.client;if(!c)return authDialog('login');
  open(`<h2>Mon compte</h2><p class="sub">${esc(c.name||'')} · ${esc(c.email)} · ${c.role==='Client pro'?'Compte professionnel'+(proApplied?' (prix pro −'+proApplied+' %)':''):'Compte client'}</p>
  <div class="tools acctabs" role="tablist">${ACT.map(([k,l])=>`<button class="chip" role="tab" data-acct="${k}">${l}</button>`).join('')}</div><div id="acpane"><p class="est">Chargement…</p></div>`);
- $('#dlg').classList.add('wide');await loadAccount();acctTab(tab||'res')}
+ $('#dlg').classList.add('wide');await loadAccount();if(MYAC&&MYAC.clients.length){const s=$('#dlg .sub');if(s)s.innerHTML+=' · '+MYAC.clients.map(x=>'<b>'+esc(x.name)+'</b>').join(', ')+(MYAC.me&&MYAC.me.fonction?' ('+esc(MYAC.me.fonction)+')':'')}acctTab(tab||'res')}
 const ACT=[['res','Résumé'],['dev','Devis'],['cmd','Commandes'],['fac','Factures'],['sav','SAV'],['coo','Coordonnées']];
 let MYAC=null,acCur='res';
 async function loadAccount(){const r=await sb.rpc('ao_my_account');MYAC=r.error?null:dec(r.data||{});
