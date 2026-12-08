@@ -298,7 +298,7 @@ window.addEventListener('beforeunload',()=>{if(cloud.member){jrTouch();saveNow()
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&cloud.member){jrTouch();saveNow()}});
 if(!window.claude)dlFn={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},1500)}};
 async function cloudBoot(){if(!sb){render();return}
- sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){cloud.recovery=true;S.space='adm';S.mode='adm';S.pwChange=true;afterSignIn(session)}});
+ sb.auth.onAuthStateChange((ev,session)=>{if(ev==='SIGNED_OUT'&&cloud.member){cloud.member=null;setTimeout(()=>autoLogout('Votre session a expiré : reconnectez-vous'),0);return}if(ev==='PASSWORD_RECOVERY'){cloud.recovery=true;S.space='adm';S.mode='adm';S.pwChange=true;afterSignIn(session)}});
  const {data:{session}}=await sb.auth.getSession();
  if(session&&(S.space==='adm'||/type=(recovery|signup)/.test(location.hash))){S.space='adm';return afterSignIn(session)}
  render();loadPublic()}
@@ -338,7 +338,7 @@ async function acctPrefill(){const c=cloud.client;if(!c||!MYAC||!MYAC.clients.le
 /* ---------- Lecture automatique en ligne via l'API Claude (fonction serveur ao-read, clé côté serveur) ---------- */
 const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
 async function readInvoke(body){let r=await sb.functions.invoke('ao-read',{body});
- if(r.error&&r.error.context&&r.error.context.status===401){try{await sb.auth.refreshSession()}catch(x){}r=await sb.functions.invoke('ao-read',{body})}
+ if(r.error&&r.error.context&&r.error.context.status===401){let ok=false;try{const x=await sb.auth.refreshSession();ok=!x.error&&!!(x.data&&x.data.session)}catch(x){}if(!ok&&cloud.member){cloud.member=null;setTimeout(()=>autoLogout('Votre session a expiré : reconnectez-vous, puis relancez la lecture'),0)}else r=await sb.functions.invoke('ao-read',{body})}
  if(r.error){let b=null;try{b=await r.error.context.json()}catch(x){}const st=r.error.context&&r.error.context.status;const er=new Error(st===401?'Votre connexion a expiré : déconnectez-vous puis reconnectez-vous, et relancez la lecture':((b&&b.error)||r.error.message||'Lecture impossible'));er.code=(b&&b.code)||'';throw er}
  return r.data}
 async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of (opt.images||[]).slice(0,4)){images.push({data:await b64(im),mime:im.type||'image/jpeg'})}
