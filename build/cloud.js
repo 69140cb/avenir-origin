@@ -165,6 +165,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)&&r.data.data.length){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
+window.AO_SYNCM=()=>syncMembers();
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
   if(!m){const r=await sb.from('ao_members').insert({email:u.email.toLowerCase(),name:u.name,role:u.role,active:u.on}).select().single();if(!r.error){u.id=r.data.id;cloud.members.push(r.data)}else toast('Utilisateur non enregistré : '+r.error.message);continue}
   if(m.name!==u.name||m.role!==u.role||m.active!==u.on||m.email!==u.email){const r=await sb.from('ao_members').update({name:u.name,role:u.role,active:u.on,email:u.email.toLowerCase()}).eq('id',m.id).select().single();if(!r.error)Object.assign(m,r.data)}}}

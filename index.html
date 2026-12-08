@@ -415,6 +415,17 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <div class="st auto"><b>Ventes</b><span>Devis, commandes, factures, SAV rattachés à l'entreprise</span></div>
   <div class="st auto"><b>Achats</b><span>Bons de commande, factures fournisseurs, pièces comptables</span></div>
  </div>
+ <h3>Mettre en sommeil ou supprimer une fiche (Président et Directeur général)</h3>
+ <p>En bas de la fiche d'une entreprise ou d'un particulier : encart « Mise en sommeil · suppression ».</p>
+ <div class="scroll"><table class="stack"><thead><tr><th></th><th>Mettre en sommeil</th><th>Supprimer</th></tr></thead><tbody>
+  <tr><td>Quand</td><td>Client ou fournisseur qui ne travaille plus avec vous</td><td>Fiche créée par erreur ou en double, sans aucun document</td></tr>
+  <tr><td>Listes Entreprises / Contacts</td><td>Masquée · case « Afficher les fiches en sommeil » · étiquette grise</td><td>Effacée</td></tr>
+  <tr><td>Nouveaux devis, commandes, factures, demandes de prix</td><td>Plus proposée</td><td>—</td></tr>
+  <tr><td>E-mailing & SMS</td><td>Exclue des envois</td><td>—</td></tr>
+  <tr><td>Compte boutique</td><td>Bloqué (réactivé avec la fiche)</td><td>Impossible tant qu'un compte existe</td></tr>
+  <tr><td>Historique</td><td>Tout est gardé</td><td>Refusée s'il y a un document (factures à garder 10 ans)</td></tr>
+  <tr><td>Retour en arrière</td><td>« Réactiver », un clic</td><td>Par une sauvegarde (Utilisateurs & droits)</td></tr>
+ </tbody></table></div>
 
  <h2 id="h-ticket">Un ticket photographié, de la photo à la compta</h2>
  <p>Posez le ticket sur une surface d'une autre couleur. Les cases grises se font toutes seules.</p>
@@ -709,6 +720,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 
  <h2 id="h-faq">FAQ</h2>
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
+ <details><summary>Comment supprimer un client ou une société ?</summary><p>Ouvrez sa fiche (Tiers → Entreprises ou Contacts), encart en bas « Supprimer », puis confirmez. C'est possible seulement si la fiche n'a aucun document (devis, commande, facture, achat, écriture comptable) ni compte boutique ; sinon l'appli propose de la mettre en sommeil : elle disparaît des listes et des saisies, son compte boutique est bloqué, et rien n'est perdu. Réservé au Président et au Directeur général.</p></details>
  <details><summary>Où voir combien de devis j'ai transformés ?</summary><p>Ventes (clients) → Devis clients → Statistiques : le taux d'acceptation compte les devis acceptés parmi ceux qui ont eu une réponse (acceptés, refusés, expirés). Changez l'année en haut de la page.</p></details>
  <details><summary>Le fournisseur m'a livré moins que commandé, je fais comment ?</summary><p>« Réceptionner » et saisissez la quantité reçue : seul ce qui est arrivé entre en stock, la commande passe « Reçue en partie ». Réceptionnez le reste quand il arrive.</p></details>
  <details><summary>Une facture fournisseur est-elle aussi en comptabilité ?</summary><p>Oui. Dès l'enregistrement, l'écriture est créée (une par taux de TVA), avec la catégorie choisie (Achats de marchandises par défaut). Le paiement la passe « payée ». Inutile de la ressaisir en Comptabilité.</p></details>
@@ -2504,6 +2516,46 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.s
 const sbWrap=(k,f)=>function(){return SV&&SV.k===k&&S.tab===k?(SV.m==='stat'?sbStat(k):sbLines(k)):f.apply(this,arguments)};
 vdev=sbWrap('vdev',vdev);orders=sbWrap('orders',orders);inv=sbWrap('inv',inv);adev=sbWrap('adev',adev);buy=sbWrap('buy',buy);afac=sbWrap('afac',afac);
 
+/* ---------- Tiers : mise en sommeil et suppression (comme « Clos » dans Dolibarr) — dirigeants seulement ---------- */
+const zz=o=>!!(o&&o.sleep);
+const tzBoss=()=>!!(me()&&['Gérant','Directeur général'].includes(me().role));
+function tzPair(ref){const o=ENT(ref);if(!o)return{};const isS=ref[0]==='s',c=isS?cliOf(o):o,su=isS?o:(isCo(o)?supOf(o):null);return{c:c&&(!isS||isCo(c))?c:(isS?null:c),su}}
+function tzAccounts(c){if(!c)return[];const em=new Set([c.email,...CT(c).map(p=>p.email)].filter(Boolean).map(x=>String(x).trim().toLowerCase()));return(S.users||[]).filter(u=>['Client','Client pro'].includes(u.role)&&em.has(String(u.email||'').toLowerCase()))}
+function tzDocs(c,su){const L=[];if(c){const n=(f,l)=>{const k=f();if(k)L.push(k+' '+l)};
+  n(()=>S.orders.filter(o=>o.client===c.id).length,'commande(s) boutique');n(()=>(S.vdocs||[]).filter(d=>d.client===c.id).length,'devis/commande(s)/facture(s) saisis');
+  n(()=>S.opps.filter(o=>o.client===c.id).length,'opportunité(s)');n(()=>S.tickets.filter(t=>t.client===c.id).length,'demande(s) SAV');n(()=>S.ecr.filter(e=>norm(e.tiers)===norm(c.name)).length,'écriture(s) comptable(s)')}
+ if(su){const n=(k,l)=>{if(k)L.push(k+' '+l)};n((S.adocs||[]).filter(d=>d.sup===su.id).length,'document(s) d\'achat');n((S.purchases||[]).filter(b=>norm(b.sup)===norm(su.name)).length,'bon(s) de réassort');if(!c)n(S.ecr.filter(e=>norm(e.tiers)===norm(su.name)).length,'écriture(s) comptable(s)')}
+ return L}
+function tzBox(ref){const{c,su}=tzPair(ref),o=c||su;if(!o)return'';const sl=zz(o),boss=tzBoss(),acc=tzAccounts(c);
+ return`<div class="box tzbox" style="margin-top:12px;${sl?'border:1.5px solid #9aa0a6;background:#f1f1ef':''}"><h3 style="font-size:16px;margin:0 0 6px">${sl?'Fiche en sommeil':'Mise en sommeil · suppression'}</h3>
+ <p class="est" style="margin:0 0 8px">${sl?`En sommeil depuis le ${new Date(o.sleepAt||Date.now()).toLocaleDateString('fr-FR')}${o.sleepBy?' (par '+esc(o.sleepBy)+')':''} : masquée des listes et des nouvelles saisies, historique conservé${acc.length?', compte boutique bloqué':''}.`:`En sommeil : la fiche est masquée des listes, des nouveaux devis, commandes, factures et de l'E-mailing ; tout l'historique est gardé${acc.length?' et son compte boutique est bloqué':''}. Supprimer : seulement une fiche sans aucun document.`}</p>
+ ${boss?`<div class="row">${sl?`<button class="pri" data-tz="wake" data-v="${ref}">Réactiver</button>`:`<button data-tz="sleep" data-v="${ref}">Mettre en sommeil</button>`}<button data-tz="del" data-v="${ref}" style="color:var(--bad)">Supprimer</button></div>`:'<p class="est" style="margin:0"><i>Réservé au Président et au Directeur général.</i></p>'}</div>`}
+async function tzAcc(c,on){const A=tzAccounts(c);A.forEach(u=>u.on=on);if(A.length&&window.AO_SYNCM){try{await window.AO_SYNCM()}catch(e){}}return A.length}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-tz]');if(!b)return;e.stopImmediatePropagation();if(!tzBoss())return toast('Réservé au Président et au Directeur général');
+ const ref=b.dataset.v,{c,su}=tzPair(ref),o=c||su,a=b.dataset.tz,reopen=()=>{renderAdm();c?clientView(c.id):supFiche(su.id)};if(!o)return;
+ if(a==='sleep'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la mise en sommeil';return}const by=(me()||{}).name||'',at=Date.now();[c,su].filter(Boolean).forEach(x=>{x.sleep=true;x.sleepAt=at;x.sleepBy=by});const n=await tzAcc(c,false);reopen();return toast(o.name+' mis en sommeil'+(n?' · compte boutique bloqué':''))}
+ if(a==='wake'){[c,su].filter(Boolean).forEach(x=>{delete x.sleep;delete x.sleepAt;delete x.sleepBy});const n=await tzAcc(c,true);reopen();return toast(o.name+' réactivé'+(n?' · compte boutique réactivé':''))}
+ if(a==='del'){const L=tzDocs(c,su),acc=tzAccounts(c);
+  if(L.length||acc.length){open(`<h2>Suppression impossible</h2><p><b>${esc(o.name)}</b> a un historique : ${esc([...L,...(acc.length?[acc.length+' compte(s) boutique']:[])].join(', '))}.</p><p class="sub">Les factures et pièces doivent être conservées 10 ans : on ne peut pas effacer un tiers qui en a. Mettez-le plutôt en sommeil : il disparaît des listes et des saisies, et rien n'est perdu.</p><div class="row">${zz(o)?'':`<button class="pri" data-tz="sleep" data-v="${ref}">Mettre en sommeil</button>`}<button data-act="close">Fermer</button></div>`);return}
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la suppression définitive';return}
+  if(c)S.clients=S.clients.filter(x=>x!==c);if(su)S.suppliers=S.suppliers.filter(x=>x!==su);close();renderAdm();return toast(o.name+' supprimé (récupérable par une sauvegarde)')}},true);
+/* Fiches : encart en bas */
+{const _cv=clientView;clientView=function(id){const r=_cv.apply(this,arguments);try{const c=C(id);$('#dlg').insertAdjacentHTML('beforeend',tzBox('c'+id))}catch(e){}return r}}
+{const _sf=supFiche;supFiche=function(id){const s=S.suppliers.find(x=>x.id===id),cl=cliOf(s);const r=_sf.apply(this,arguments);if(cl&&isCo(cl))return r;try{$('#dlg').insertAdjacentHTML('beforeend',tzBox('s'+id))}catch(e){}return r}}
+/* Listes Entreprises et Contacts : masquer les fiches en sommeil (case pour les afficher) */
+{const _er=entRows;entRows=function(){const R=_er.apply(this,arguments);return S.showZz?R:R.filter(r=>!zz(r.c||r.su))}}
+{const _cr=ctcRows;ctcRows=function(){const R=_cr.apply(this,arguments);return S.showZz?R:R.filter(r=>!zz(r.self?C(+r.ref.slice(1)):r.co))}}
+{const _et=entTags;entTags=function(c,su){return _et.apply(this,arguments)+(zz(c||su)?' <small class="tag" style="background:#e4e4e1;color:#55595e;font-size:12px;vertical-align:middle">En sommeil</small>':'')}}
+const tzCount=()=>S.clients.filter(zz).length+S.suppliers.filter(s=>zz(s)&&!(cliOf(s)&&isCo(cliOf(s))&&zz(cliOf(s)))).length;
+const tzToggle=()=>{const n=tzCount();return n?`<label style="display:inline-flex;gap:6px;align-items:center;font-size:14px;margin-left:6px"><input type="checkbox" data-tzshow ${S.showZz?'checked':''} style="width:auto"> Afficher les fiches en sommeil (${n})</label>`:''};
+{const _ev=entView;entView=function(){return _ev.apply(this,arguments).replace('<div class="tools" style="margin-top:-4px">','<div class="tools" style="margin-top:-4px">'+tzToggle())}}
+{const _cw=ctcView;ctcView=function(){const h=_cw.apply(this,arguments),i=h.indexOf('<div class="scroll">');return i<0?h:h.slice(0,i)+`<div class="tools" style="margin-top:-4px">${tzToggle()}</div>`+h.slice(i)}}
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.tzshow!=null){S.showZz=e.target.checked;renderAdm()}},true);
+/* Nouvelles saisies et E-mailing : les fiches en sommeil ne sont plus proposées */
+{const _mp=mPeople;mPeople=function(){return _mp.apply(this,arguments).filter(p=>!(p.client&&zz(C(p.client))))}}
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.list)return;if(t.id==='ve_c'||t.id==='ae_s'){const src=t.id==='ve_c'?S.clients:S.suppliers;[...t.list.options].forEach(op=>{const x=src.find(y=>y.name===op.value);if(x&&zz(x)&&op.value!==t.defaultValue)op.remove()})}},true);
+window.addEventListener('submit',e=>{const f=e.target;if(f.id!=='vef'&&f.id!=='aef')return;const inp=f.querySelector(f.id==='vef'?'#ve_c':'#ae_s');if(!inp)return;const src=f.id==='vef'?S.clients:S.suppliers,x=src.find(y=>norm(y.name)===norm(inp.value));if(x&&zz(x)&&inp.value!==inp.defaultValue){e.preventDefault();e.stopImmediatePropagation();const m=f.querySelector('#ve_msg');if(m)m.textContent=x.name+' est en sommeil : réactivez sa fiche (Tiers) pour lui faire un nouveau document.'}},true);
+
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Colonne</th><th>Contenu attendu</th><th>Exemple</th><th>Obligatoire</th></tr></thead><tbody>${x.cols.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td><code>${esc(c[2])}</code></td><td>${c[3]}</td></tr>`).join('')}</tbody></table></div>
@@ -3062,6 +3114,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)&&r.data.data.length){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
+window.AO_SYNCM=()=>syncMembers();
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
   if(!m){const r=await sb.from('ao_members').insert({email:u.email.toLowerCase(),name:u.name,role:u.role,active:u.on}).select().single();if(!r.error){u.id=r.data.id;cloud.members.push(r.data)}else toast('Utilisateur non enregistré : '+r.error.message);continue}
   if(m.name!==u.name||m.role!==u.role||m.active!==u.on||m.email!==u.email){const r=await sb.from('ao_members').update({name:u.name,role:u.role,active:u.on,email:u.email.toLowerCase()}).eq('id',m.id).select().single();if(!r.error)Object.assign(m,r.data)}}}
