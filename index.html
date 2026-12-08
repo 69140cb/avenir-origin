@@ -361,7 +361,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-banque">Banque</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -437,6 +437,19 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <div class="st auto"><b>Fournisseur</b><span>Restaurant, Carburant, ou l'enseigne créée dans Tiers si elle n'existe pas</span></div>
   <div class="st"><b>Vous validez</b><span>Brouillon → Valider : pièce « Reçue », à payer ou payée</span></div>
  </div>
+
+ <h2 id="h-banque">Régler, rapprocher, annoter l'extrait de compte</h2>
+ <p>Deux étapes distinctes pour chaque pièce : <b>Réglée</b> (vous avez payé) puis <b>Rapprochée</b> (la sortie d'argent est sur l'extrait de compte). Les cases grises se font toutes seules.</p>
+ <div class="flow">
+  <div class="st"><b>Pièce reçue</b><span>Ticket photographié, facture fournisseur saisie · 🟠 À payer</span></div>
+  <div class="st"><b>Régler</b><span>Bouton « Régler » : date et mode · n° RG-2027-… · 🔵 Réglée, à rapprocher</span></div>
+  <div class="st"><b>Import du relevé</b><span>Comptabilité → Banque → « Importer un relevé » (Excel ou CSV de la banque)</span></div>
+  <div class="st auto"><b>Rapprochements trouvés</b><span>Une seule pièce du même montant (± 20 jours) · doublons du relevé ignorés</span></div>
+  <div class="st"><b>Tout valider</b><span>Vous décochez en cas de doute · 🟢 Rapprochée (et réglée si elle ne l'était pas)</span></div>
+  <div class="st auto"><b>Annotation</b><span>Chaque ligne du relevé : ✓, n° de règlement, société, pièce, mode repris du libellé</span></div>
+  <div class="st"><b>Relevé annoté</b><span>« Exporter le relevé annoté » en Excel ou PDF, par mois, pour vous ou le comptable</span></div>
+ </div>
+ <p class="est">Une ligne sans correspondance : « Rapprocher » depuis la pièce (liste des lignes proches), ou « Créer l'écriture » depuis la ligne de banque. « Défaire » annule le rapprochement, la pièce reste réglée.</p>
 
  <h2 id="h-ventes">Devis, commandes et factures saisis par l'équipe</h2>
  <p>Pour les ventes hors boutique (téléphone, chantier, salon, client pro). Les cases grises se font toutes seules.</p>
@@ -663,6 +676,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Traiter une commande web (stock, client, facture)</td><td>0 min, automatique</td><td>3 à 5 min, si la synchro passe</td></tr>
   <tr><td>Changer le statut et retrouver la facture</td><td>15 s</td><td>1 à 2 min</td></tr>
   <tr><td>Commander à un fournisseur (bon de commande PDF envoyé)</td><td>1 à 2 min</td><td>5 à 10 min (Dolibarr) + ressaisie du stock</td></tr>
+  <tr><td>Rapprocher un extrait de compte de 50 lignes et l'annoter (✓, n° de règlement, société)</td><td>2 à 5 min (import + « Tout valider »)</td><td>45 min à 1 h 30, à la main</td></tr>
   <tr><td>Réceptionner une livraison et mettre le stock à jour</td><td>20 s</td><td>5 à 15 min</td></tr>
   <tr><td>Saisir une facture fournisseur et son écriture comptable</td><td>1 min</td><td>5 min (Dolibarr puis compta)</td></tr>
   <tr><td>Préparer le réassort de la semaine</td><td>1 clic, moins d'1 min</td><td>20 à 40 min</td></tr>
@@ -720,7 +734,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 
  <h2 id="h-faq">FAQ</h2>
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
- <details><summary>Quelle différence entre « Réglée » et « Rapprochée » ?</summary><p>Deux étapes distinctes. <b>Réglée</b> : vous avez payé, vous le cochez dans la fiche de la pièce (la lecture d'un ticket ne le coche jamais, elle note seulement « payé selon la pièce »). <b>Rapprochée</b> : la sortie d'argent est retrouvée sur l'extrait de compte, dans Finance & trésorerie → Banque → « Valider ». Une pièce rapprochée est forcément réglée, et le type de règlement (virement, prélèvement, carte bancaire) est repris du libellé de la banque. Pastilles : 🟠 À payer · 🔵 Réglée, à rapprocher · 🟢 Rapprochée. Côté Achats : À payer → Payée, à rapprocher → Payée et rapprochée.</p></details>
+ <details><summary>Comment rapprocher tout un extrait de compte d'un coup ?</summary><p>Comptabilité → Banque → « Importer un relevé (Excel ou CSV) » avec le fichier téléchargé depuis votre banque. Les lignes déjà importées sont ignorées. L'appli affiche ensuite « N rapprochement(s) trouvé(s) » : chaque ligne qui correspond à une seule pièce du même montant (± 20 jours). Décochez en cas de doute, puis « Tout valider ». Chaque pièce passe réglée et rapprochée, reçoit son n° de règlement (RG-2027-0001…) et le mode est repris du libellé. Les autres lignes restent en proposition, à valider une par une.</p></details>
+ <details><summary>Où retrouver le n° de règlement ?</summary><p>Sur la ligne de la Banque (« N° RG-… · société »), dans la fiche de la pièce ou de la facture fournisseur, et dans le relevé annoté : Comptabilité → Banque → « Exporter le relevé annoté » (Excel ou PDF, par mois), avec pour chaque ligne la croix, le n° de règlement, la société, la pièce et le mode.</p></details>
+ <details><summary>Quelle différence entre « Réglée » et « Rapprochée » ?</summary><p>Deux étapes distinctes. <b>Réglée</b> : vous avez payé, vous le cochez dans la fiche de la pièce (la lecture d'un ticket ne le coche jamais, elle note seulement « payé selon la pièce »). <b>Rapprochée</b> : la sortie d'argent est retrouvée sur l'extrait de compte, dans Comptabilité → Banque → « Valider ». Une pièce rapprochée est forcément réglée, et le type de règlement (virement, prélèvement, carte bancaire) est repris du libellé de la banque. Pastilles : 🟠 À payer · 🔵 Réglée, à rapprocher · 🟢 Rapprochée. Côté Achats : À payer → Payée, à rapprocher → Payée et rapprochée.</p></details>
  <details><summary>Comment supprimer un client ou une société ?</summary><p>Ouvrez sa fiche (Tiers → Entreprises ou Contacts), encart en bas « Supprimer », puis confirmez. C'est possible seulement si la fiche n'a aucun document (devis, commande, facture, achat, écriture comptable) ni compte boutique ; sinon l'appli propose de la mettre en sommeil : elle disparaît des listes et des saisies, son compte boutique est bloqué, et rien n'est perdu. Réservé au Président et au Directeur général.</p></details>
  <details><summary>Où voir combien de devis j'ai transformés ?</summary><p>Ventes (clients) → Devis clients → Statistiques : le taux d'acceptation compte les devis acceptés parmi ceux qui ont eu une réponse (acceptés, refusés, expirés). Changez l'année en haut de la page.</p></details>
  <details><summary>Le fournisseur m'a livré moins que commandé, je fais comment ?</summary><p>« Réceptionner » et saisissez la quantité reçue : seul ce qui est arrivé entre en stock, la commande passe « Reçue en partie ». Réceptionnez le reste quand il arrive.</p></details>
@@ -1690,7 +1706,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const w=window.open('','_blank');let u=d.url&&d.url.startsWith('blob:')?d.url:null;if(!u&&d.path&&window.AO_FILES){try{u=await window.AO_FILES.url(d.path,600)}catch(x){}}if(!u){w&&w.close();return toast('Pièce indisponible : rajoutez-la')}if(w)w.location=u;else location.href=u},true);
 
 
-function rgStatus(e){const m=e.mv&&S.mvts.find(x=>x.id===e.mv);if(e.mv)return'<span style="color:var(--ok)">✓ Rapprochée avec la banque</span>'+(m?' <small class="est">ligne du '+new Date(m.date).toLocaleDateString('fr-FR')+' · '+esc(m.lib)+' · '+eur(m.amt)+'</small>':'');if(typeof pendMv!=='undefined'&&pendMv)return'<span style="color:var(--ok)">Sera rapprochée avec la ligne de banque à l\'enregistrement</span>';return'<span class="low">Pas encore rapprochée</span>'+(e.paidTicket?' <small class="est">· payé'+(e.pay?' '+esc(e.pay):'')+' selon la pièce</small>':'')+'<br><small class="est">Se fait dans Finance & trésorerie → Banque, avec la ligne de l\'extrait de compte ; le type de règlement (virement, prélèvement, carte) est alors repris du relevé.</small>'}
+function rgStatus(e){const m=e.mv&&S.mvts.find(x=>x.id===e.mv);if(e.mv)return'<span style="color:var(--ok)">✓ Rapprochée avec la banque</span>'+(m?' <small class="est">ligne du '+new Date(m.date).toLocaleDateString('fr-FR')+' · '+esc(m.lib)+' · '+eur(m.amt)+'</small>':'');if(typeof pendMv!=='undefined'&&pendMv)return'<span style="color:var(--ok)">Sera rapprochée avec la ligne de banque à l\'enregistrement</span>';return'<span class="low">Pas encore rapprochée</span>'+(e.paidTicket?' <small class="est">· payé'+(e.pay?' '+esc(e.pay):'')+' selon la pièce</small>':'')+'<br><small class="est">Se fait dans Comptabilité → Banque, avec la ligne de l\'extrait de compte ; le type de règlement (virement, prélèvement, carte) est alors repris du relevé.</small>'}
 /* Deux étapes distinctes : « Réglée » (cochée à la main) puis « Rapprochée » (banque seulement, qui vaut aussi réglée) */
 const NOREAD=()=>window.AO_READERR?window.AO_READERR:'Lecture automatique indisponible ici'+(window.claude?' (maquette) : ouvrez le site dans Safari ou ':' : ')+'complétez à la main, ou « Lire le ticket » plus tard';
 async function rereadEcr(id){const d=S.ecr.find(x=>x.id===id);if(!d||!sampleFn)return;let blob=null;
@@ -2048,7 +2064,7 @@ function vView(id){const d=VD(id);if(!d)return;const c=C(d.client)||{name:'—'}
  open(`<h2>${esc(vLabel(d))} ${esc(vNum(d))}</h2><p class="sub">${vDot(s)} · <b>${esc(c.name)}</b>${d.contact?' · '+esc(d.contact):''} · ${new Date(d.date).toLocaleDateString('fr-FR')}${d.objet?' · '+esc(d.objet):''}${d.by?' · saisi par '+esc(d.by):''}</p>
  <div class="lines">${vLines(d).map(l=>`<div><span>${l.qty} × ${esc((l.ref?l.ref+' · ':'')+l.name)} <small class="est">${eur(l.pu)} HT · TVA ${String(l.taux).replace('.',',')} %</small></span><span class="num">${eur(r2(l.qty*l.pu))}</span></div>`).join('')}</div>
  <div class="lines" style="margin:8px 0 0 auto;max-width:360px">${vTotHtml(d)}${d.t==='F'&&d.num&&d.sub!=='avoir'?`<div><span>Déjà réglé</span><span class="num">${eur(vPaid(d))}</span></div>${vAvoirs(d).length?`<div><span>Avoirs</span><span class="num">− ${eur(vAvoirs(d).reduce((s2,a)=>s2+vTot(a).ttc,0))}</span></div>`:''}<div><b>Reste dû</b><b class="num" style="color:${vDue(d)>0.005?'var(--bad)':'var(--ok)'}">${eur(Math.max(0,vDue(d)))}</b></div>`:''}</div>
- ${d.t==='D'?`<p class="est">Valable jusqu'au ${plus(new Date(d.date),+d.valid||30).toLocaleDateString('fr-FR')}</p>`:''}${d.t==='F'&&d.num&&d.sub!=='avoir'?`<p class="est">Échéance : ${vDueDate(d).toLocaleDateString('fr-FR')}${(d.pays||[]).length?' · paiements : '+d.pays.map(p=>new Date(p.d).toLocaleDateString('fr-FR')+' '+eur(+p.m)+' ('+esc(p.mode)+')').join(', '):''}</p>`:''}
+ ${d.t==='D'?`<p class="est">Valable jusqu'au ${plus(new Date(d.date),+d.valid||30).toLocaleDateString('fr-FR')}</p>`:''}${d.t==='F'&&d.num&&d.sub!=='avoir'?`<p class="est">Échéance : ${vDueDate(d).toLocaleDateString('fr-FR')}${(d.pays||[]).length?' · paiements : '+d.pays.map(p=>(p.no?esc(p.no)+' · ':'')+new Date(p.d).toLocaleDateString('fr-FR')+' '+eur(+p.m)+' ('+esc(p.mode)+')').join(', '):''}</p>`:''}
  ${d.mention?`<p class="est">Mention : ${esc(d.mention)}</p>`:''}${d.notes?`<p class="est">Note interne : ${esc(d.notes)}</p>`:''}
  ${par||orig||kids.length?`<p class="est"><b>Documents liés :</b> ${[par,orig,...kids].filter(Boolean).map(x=>`<button class="sdlnk" data-va="view" data-v="${x.id}">${esc(vLabel(x)+' '+vNum(x))}</button>`).join(' · ')}</p>`:''}
  <div class="row">${acts.join('')}</div><div class="row">${docB.join('')}</div>`);$('#dlg').classList.add('wide')}
@@ -2367,7 +2383,7 @@ function aDocOut(d){const s=SUPP(d.sup)||{name:d.sname||'Fournisseur'};
  return{kind:d.t==='D'?'devis':'commande',title:d.t==='D'?'DEMANDE DE PRIX':'BON DE COMMANDE FOURNISSEUR',type:0,num:d.num,date:new Date(d.date),due:d.t==='C'&&d.livr?new Date(d.livr):d.t==='D'?plus(new Date(d.date),+d.valid||15):null,objet:d.objet||'',client:{name:s.name,adresse:s.adresse,cp:s.cp,city:s.city,siren:s.siren,tva:s.tva,email:s.email,type:'Pro'},contact:d.contact||'',lines:vLines(d),orderRef:d.fromNum||'',refLab:'Demande de prix',supplier:true,extra:[d.t==='D'?'Merci de nous indiquer vos meilleurs prix et délais pour les articles ci-dessus.':'Merci de confirmer la commande et la date de livraison. Livraison : '+(S.soc.adresse?[S.soc.adresse,S.soc.cp,S.soc.ville].filter(Boolean).join(' '):'à l\'adresse de la société')+'.',...(d.mention?[d.mention]:[])]}}
 /* --- Écriture comptable de la facture fournisseur (une par taux de TVA) --- */
 function aSyncEcr(d){const mvK=(S.ecr.find(e=>e.ffId===d.id&&e.mv)||{}).mv||null;S.ecr=S.ecr.filter(e=>!String(e.id).startsWith('ff'+d.id+'-'));if(d.t!=='F')return;const s=SUPP(d.sup)||{name:d.sname||'Fournisseur'},sign=d.sub==='avoir'?-1:1,paid=!!mvK||aDue(d)<=0.005;
- vTaxes(d).forEach(([k,b,t])=>S.ecr.unshift({id:'ff'+d.id+'-'+k,date:new Date(d.date),tiers:s.name,ref:d.supRef||d.num,lib:(d.sub==='avoir'?'Avoir · ':'')+(d.objet||('Facture '+(d.supRef||d.num))),cat:d.cat||'Achats de marchandises',ht:sign*b,taux:k,tva:sign*t,piece:d.path||d.url?'Reçue':'À récupérer',source:'Facture fournisseur '+d.num,paid,pay:(d.pays&&d.pays.length?d.pays[d.pays.length-1].mode:'Virement'),po:null,url:d.url||null,path:d.path||null,ffId:d.id,mv:mvK,paidTicket:aDue(d)<=0.005}))}
+ vTaxes(d).forEach(([k,b,t])=>S.ecr.unshift({id:'ff'+d.id+'-'+k,date:new Date(d.date),tiers:s.name,ref:d.supRef||d.num,lib:(d.sub==='avoir'?'Avoir · ':'')+(d.objet||('Facture '+(d.supRef||d.num))),cat:d.cat||'Achats de marchandises',ht:sign*b,taux:k,tva:sign*t,piece:d.path||d.url?'Reçue':'À récupérer',source:'Facture fournisseur '+d.num,paid,pay:(d.pays&&d.pays.length?d.pays[d.pays.length-1].mode:'Virement'),po:null,url:d.url||null,path:d.path||null,ffId:d.id,mv:mvK,paidTicket:aDue(d)<=0.005,rgNo:(d.pays||[]).map(p=>p.no).filter(Boolean).slice(-1)[0]||null,paidAt:(d.pays||[]).length?new Date(d.pays[d.pays.length-1].d):null}))}
 /* --- Listes --- */
 let AQ={D:{q:'',s:''},C:{q:'',s:''},F:{q:'',s:''}};
 function aRow(d){const s=aStat(d),T=vTot(d),sp=SUPP(d.sup),neg=d.sub==='avoir'?-1:1;
@@ -2421,7 +2437,7 @@ function aView(id){const d=AD(id);if(!d)return;const sp=SUPP(d.sup)||{name:d.sna
  open(`<h2>${esc(aLabel(d))} ${esc(d.num)} ${aTag}</h2><p class="sub">${vDot(s)} · <b>${esc(sp.name)}</b> · ${new Date(d.date).toLocaleDateString('fr-FR')}${d.supRef?' · n° fournisseur '+esc(d.supRef):''}${d.objet?' · '+esc(d.objet):''}</p>
  <div class="lines">${vLines(d).map((l,i)=>`<div><span>${l.qty} × ${esc((l.ref?l.ref+' · ':'')+l.name)} <small class="est">${eur(l.pu)} HT</small>${d.t==='C'?` <small class="est">· reçu ${+(d.lines[i]||{}).recv||0} / ${l.qty}</small>`:''}</span><span class="num">${eur(r2(l.qty*l.pu))}</span></div>`).join('')}</div>
  <div class="lines" style="margin:8px 0 0 auto;max-width:360px">${vTotHtml(d)}${d.t==='F'?`<div><span>Déjà payé</span><span class="num">${eur(aPaid(d))}</span></div><div><b>Reste à payer</b><b class="num" style="color:${aDue(d)>0.005?'var(--bad)':'var(--ok)'}">${eur(Math.max(0,aDue(d)))}</b></div>`:''}</div>
- ${d.t==='F'?`<p class="est">Échéance : ${aDueDate(d).toLocaleDateString('fr-FR')} · écriture comptable : ${esc(d.cat||'')} (créée automatiquement)${(d.pays||[]).length?' · paiements : '+d.pays.map(p=>new Date(p.d).toLocaleDateString('fr-FR')+' '+eur(+p.m)+' ('+esc(p.mode)+')').join(', '):''}</p>`:''}
+ ${d.t==='F'?`<p class="est">Échéance : ${aDueDate(d).toLocaleDateString('fr-FR')} · écriture comptable : ${esc(d.cat||'')} (créée automatiquement)${(d.pays||[]).length?' · paiements : '+d.pays.map(p=>(p.no?esc(p.no)+' · ':'')+new Date(p.d).toLocaleDateString('fr-FR')+' '+eur(+p.m)+' ('+esc(p.mode)+')').join(', '):''}</p>`:''}
  ${d.notes?`<p class="est">Note interne : ${esc(d.notes)}</p>`:''}${par||kids.length?`<p class="est"><b>Documents liés :</b> ${[par,...kids].filter(Boolean).map(x=>`<button class="sdlnk" data-aa="view" data-v="${x.id}">${esc(aLabel(x)+' '+x.num)}</button>`).join(' · ')}</p>`:''}
  <div class="row">${acts.join('')}</div><div class="row">${docB.join('')}</div>`);$('#dlg').classList.add('wide')}
 function aCopyLines(src){return src.lines.map(l=>({pid:l.pid,ref:l.ref,name:l.name,qty:l.qty,pu:l.pu,rem:Math.round((1-vRem(l,src))*100000)/1000,taux:l.taux}))}
@@ -2577,7 +2593,7 @@ function rgMatchDlg(kind,id){const t=rgTarget(kind,id);if(!t)return toast('Écri
  const C2=(S.mvts||[]).filter(m=>!m.match&&!m.ign&&m.amt<0).map(m=>({m,dA:Math.abs(t.amt+m.amt),dD:Math.abs(new Date(m.date)-t.date)/864e5})).sort((a,b)=>(a.dA<.05?0:1)-(b.dA<.05?0:1)||a.dD-b.dD||a.dA-b.dA).slice(0,15);
  open(`<h2>Rapprocher ${esc(t.label||'')}</h2><p class="sub">Montant à retrouver : <b>${eur(t.amt)}</b> · choisissez la ligne de l'extrait de compte correspondante.</p>
  ${C2.length?`<div class="lines">${C2.map(({m,dA})=>`<div><span>${new Date(m.date).toLocaleDateString('fr-FR')} · ${esc(m.lib)} ${dA<.05?'<small class="tag" style="color:var(--ok)">même montant</small>':'<small class="est">écart '+eur(dA)+'</small>'}</span><span><b class="num">${eur(m.amt)}</b> <button class="${dA<.05?'pri':''}" data-rgm="${m.id}" data-k="${kind}" data-v="${esc(String(id))}" style="min-height:34px">Rapprocher</button></span></div>`).join('')}</div>`:'<p>Aucune ligne de relevé à rapprocher.</p>'}
- <p class="est">La ligne n'apparaît pas ? Importez ou collez votre relevé dans <button class="sdlnk" data-rgbank="1">Finance & trésorerie → Banque</button>.</p>`);$('#dlg').classList.add('wide')}
+ <p class="est">La ligne n'apparaît pas ? Importez ou collez votre relevé dans <button class="sdlnk" data-rgbank="1">Comptabilité → Banque</button>.</p>`);$('#dlg').classList.add('wide')}
 function rgApply(kind,id,m){const t=rgTarget(kind,id);if(!t||!m)return;const pg=payGuess(m.lib);
  if(t.d&&aDue(t.d)>0.005){(t.d.pays=t.d.pays||[]).push({d:new Date(m.date),m:r2(aDue(t.d)),mode:pg||'Virement',bank:m.id});aSyncEcr(t.d)}
  const e=kind==='e'?t.e:S.ecr.find(x=>x.ffId===t.d.id);m.match={k:'e',id:e.id};
@@ -2585,18 +2601,77 @@ function rgApply(kind,id,m){const t=rgTarget(kind,id);if(!t||!m)return;const pg=
  if(e.po){const bc=S.purchases.find(x=>x.id===e.po);if(bc)bc.paid=true}
  close();renderAdm();toast('Rapprochée avec la ligne du '+new Date(m.date).toLocaleDateString('fr-FR')+(pg?' · '+pg:''));if(kind==='f')aView(t.d.id)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rg],[data-rgm],[data-rgbank]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
- if(b.dataset.rgbank){close();S.tab='fin';return renderAdm()}
+ if(b.dataset.rgbank){close();S.tab='cpt';cv='bk';return renderAdm()}
  if(!rgW())return toast('Droits insuffisants');
  if(b.dataset.rgm){const m=S.mvts.find(x=>String(x.id)===b.dataset.rgm);return rgApply(b.dataset.k,b.dataset.k==='e'?b.dataset.v:+b.dataset.v,m)}
  const [a,k]=b.dataset.rg.split(':'),id=k==='e'?b.dataset.v:+b.dataset.v;if(a==='pay')return rgPayDlg(k,id);if(a==='match')return rgMatchDlg(k,id)},true);
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='rgpf')return;e.preventDefault();e.stopImmediatePropagation();const k=f.dataset.k,dt=new Date($('#rg_d').value+'T12:00'),mode=$('#rg_o').value;
- if(k==='e'){const x=S.ecr.find(y=>y.id===f.dataset.v);if(!x)return;x.paid=true;x.paidAt=dt;x.pay=mode;close();renderAdm();return toast('Pièce réglée · reste à la rapprocher')}
- const d=AD(+f.dataset.v),m=r2(+$('#rg_m').value);if(!(m>0))return toast('Montant invalide');(d.pays=d.pays||[]).push({d:dt,m,mode});S.cash=(S.cash||0)-m;aSyncEcr(d);close();renderAdm();toast('Règlement de '+eur(m)+' enregistré');aView(d.id)},true);
+ if(k==='e'){const x=S.ecr.find(y=>y.id===f.dataset.v);if(!x)return;x.paid=true;x.paidAt=dt;x.pay=mode;x.rgNo=x.rgNo||rgNext(dt);close();renderAdm();return toast('Pièce réglée · '+x.rgNo+' · reste à la rapprocher')}
+ const d=AD(+f.dataset.v),m=r2(+$('#rg_m').value);if(!(m>0))return toast('Montant invalide');const no=rgNext(dt);(d.pays=d.pays||[]).push({d:dt,m,mode,no});S.cash=(S.cash||0)-m;aSyncEcr(d);close();renderAdm();toast('Règlement '+no+' de '+eur(m)+' enregistré');aView(d.id)},true);
 /* Factures fournisseurs : « Enregistrer un paiement » devient « Régler », + « Rapprocher » */
 {const _av=aView;aView=function(id){const r=_av.apply(this,arguments);try{const d=AD(id);if(d&&d.t==='F'&&d.sub!=='avoir'){const pb=$('#dlg [data-aa="pay"]');if(pb){pb.removeAttribute('data-aa');pb.dataset.rg='pay:f';pb.textContent='Régler'}
   const done=S.ecr.some(e=>e.ffId===d.id&&e.mv);if(!done&&rgW()){const row=$('#dlg .row');if(row)row.insertAdjacentHTML('beforeend',`<button data-rg="match:f" data-v="${d.id}">Rapprocher</button>`)}}}catch(e){}return r}}
 /* Fiche d'une pièce : bouton « Rapprocher » à côté du statut */
 {const _ef=ecrForm;ecrForm=function(e,isNew){const r=_ef.apply(this,arguments);try{if(!isNew&&e&&!e.mv&&S.ecr.includes(e)){const p=document.querySelector('#dlg #xg');const fld=p&&p.closest('.g2');if(fld)fld.insertAdjacentHTML('afterend',`<div class="row" style="margin:-4px 0 8px">${e.paid?'':`<button type="button" data-rg="pay:e" data-v="${esc(e.id)}">Régler</button>`}<button type="button" data-rg="match:e" data-v="${esc(e.id)}">Rapprocher avec la banque</button></div>`)}}catch(x){}return r}}
+
+/* ---------- Règlements numérotés (RG-2027-0001), rapprochement automatique à l'import, relevé annoté ---------- */
+function rgUsed(){const u=[];(S.ecr||[]).forEach(e=>e.rgNo&&u.push(e.rgNo));(S.adocs||[]).forEach(d=>(d.pays||[]).forEach(p=>p.no&&u.push(p.no)));(S.mvts||[]).forEach(m=>m.rg&&u.push(m.rg));return u}
+function rgNext(dt){const y=Math.max(+S.soc.numYear||2027,new Date(dt||Date.now()).getFullYear()),pre='RG-'+y+'-';const n=Math.max(0,...rgUsed().filter(x=>String(x).startsWith(pre)).map(x=>+String(x).slice(pre.length)||0))+1;return pre+String(n).padStart(4,'0')}
+const rgSoc=e=>e?(e.ffId?((SUPP((AD(e.ffId)||{}).sup)||{}).name||e.tiers):e.tiers)||'':'';
+const rgRef=e=>{if(!e)return'';if(e.ffId){const d=AD(e.ffId);return d?d.num+(d.supRef?' (n° '+d.supRef+')':''):''}return e.ref||e.lib||''};
+/* Rapprocher une ligne de banque avec une pièce (k:'e') : règle si besoin, numérote, annote la ligne */
+function rgDoMatch(m,eid){const e=S.ecr.find(x=>x.id===eid);if(!m||!e)return false;const pg=payGuess(m.lib),dt=new Date(m.date);
+ if(e.ffId){const d=AD(e.ffId);if(d&&aDue(d)>0.005){(d.pays=d.pays||[]).push({d:dt,m:r2(aDue(d)),mode:pg||'Virement',bank:m.id,no:rgNext(dt)});aSyncEcr(d)}}
+ const e2=S.ecr.find(x=>x.id===eid)||(e.ffId&&S.ecr.find(x=>x.ffId===e.ffId));if(!e2)return false;
+ const grp=e2.ffId?S.ecr.filter(x=>x.ffId===e2.ffId):[e2];let no=grp.map(x=>x.rgNo).find(Boolean);
+ if(!no&&e2.ffId){const d=AD(e2.ffId),p=d&&(d.pays||[]).slice().reverse().find(p=>p.no);no=p&&p.no}
+ if(!no)no=rgNext(dt);
+ grp.forEach(x=>{x.paid=true;x.mv=m.id;x.pay=pg||x.pay;x.rgNo=no;if(!x.paidAt)x.paidAt=dt});
+ if(e2.ffId){const d=AD(e2.ffId);(d&&d.pays||[]).forEach(p=>{if(!p.no)p.no=no})}
+ if(e2.po){const bc=S.purchases.find(x=>x.id===e2.po);if(bc)bc.paid=true}
+ m.match={k:'e',id:e2.id};m.rg=no;m.soc=rgSoc(e2);m.ok=new Date();return true}
+/* Les rapprochements passent tous par rgDoMatch (bouton « Valider » de la Banque et bouton « Rapprocher ») */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="match"]');if(!b)return;const m=S.mvts.find(x=>x.id===+b.dataset.v);if(!m)return;const p=propose(m);if(!p||p.k!=='e')return;e.stopImmediatePropagation();rgDoMatch(m,p.id);renderAdm();toast('Rapproché · '+m.rg)},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="unmatch"]');if(!b)return;const m=S.mvts.find(x=>x.id===+b.dataset.v);if(m){delete m.rg;delete m.soc;delete m.ok}},true);
+rgApply=function(kind,id,m){const t=rgTarget(kind,id);if(!t||!m)return;const eid=kind==='e'?t.e.id:(S.ecr.find(x=>x.ffId===t.d.id)||{}).id;if(!rgDoMatch(m,eid))return toast('Rapprochement impossible');close();renderAdm();toast('Rapprochée · '+m.rg+(payGuess(m.lib)?' · '+payGuess(m.lib):''));if(kind==='f')aView(t.d.id)};
+/* Fiche d'une pièce : « Réglée : Oui » à la main → numéro */
+window.addEventListener('submit',e=>{const f=e.target;if(f.id!=='ecf')return;const id=f.dataset.v;setTimeout(()=>{const x=S.ecr.find(y=>y.id===id);if(x&&x.paid&&!x.rgNo){x.rgNo=rgNext(x.paidAt||new Date());if(!x.paidAt)x.paidAt=new Date()}},0)},true);
+/* Import du relevé : doublons écartés, puis liste des rapprochements sûrs à valider en un clic */
+function rgSure(m){if(m.match||m.ign||m.amt>=0)return null;const near=d=>Math.abs(new Date(d)-m.date)/864e5<=20;
+ const C3=S.ecr.filter(e=>!e.mv&&!S.mvts.some(x=>x.match&&x.match.k==='e'&&x.match.id===e.id)&&e.piece!=='Brouillon'&&Math.abs(ttcE(e)+m.amt)<.05&&near(e.date));
+ const ids=[...new Set(C3.map(e=>e.ffId?'f'+e.ffId:e.id))];return ids.length===1?C3[0]:null}
+{const _pb=parseBank;parseBank=function(text){const before=new Set(S.mvts.map(m=>m.id)),key=m=>new Date(m.date).toISOString().slice(0,10)+'|'+m.amt+'|'+norm(m.lib);const old=new Set(S.mvts.map(key));
+ _pb.apply(this,arguments);const added=S.mvts.filter(m=>!before.has(m.id));let dup=0;added.forEach(m=>{if(old.has(key(m))){S.mvts.splice(S.mvts.indexOf(m),1);dup++}});
+ const fresh=S.mvts.filter(m=>!before.has(m.id));if(dup)toast(dup+' ligne(s) déjà importée(s) ignorée(s)');
+ const P=fresh.map(m=>({m,e:rgSure(m)})).filter(x=>x.e);if(!P.length){renderAdm();return}
+ open(`<h2>${P.length} rapprochement(s) trouvé(s)</h2><p class="sub">Une seule pièce du même montant (± 20 jours) pour chaque ligne. Décochez une ligne en cas de doute ; les autres lignes restent en proposition dans la Banque.</p>
+ <form id="rgauto"><div class="lines">${P.map(({m,e},i)=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer"><input type="checkbox" checked data-rga="${m.id}" data-e="${esc(e.id)}" style="width:auto;margin-top:4px"><span style="flex:1"><b>${new Date(m.date).toLocaleDateString('fr-FR')} · ${esc(m.lib)}</b> <b class="num">${eur(m.amt)}</b><br><small class="est">→ ${esc(rgSoc(e))} · ${esc(rgRef(e))} · ${eur(ttcE(e.ffId?{ht:S.ecr.filter(x=>x.ffId===e.ffId).reduce((s,x)=>s+(+x.ht||0),0),tva:S.ecr.filter(x=>x.ffId===e.ffId).reduce((s,x)=>s+(+x.tva||0),0)}:e))}${e.paid?' · déjà réglée':' · sera réglée'}</small></span></label>`).join('')}</div>
+ <div class="row"><button class="pri">Tout valider</button><button type="button" data-act="close">Plus tard</button></div></form>`);$('#dlg').classList.add('wide')}}
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='rgauto')return;e.preventDefault();e.stopImmediatePropagation();let n=0;
+ f.querySelectorAll('[data-rga]:checked').forEach(c=>{const m=S.mvts.find(x=>x.id===+c.dataset.rga);if(m&&!m.match&&rgDoMatch(m,c.dataset.e))n++});close();renderAdm();toast(n+' ligne(s) rapprochée(s) et réglée(s)')},true);
+/* Banque : chaque ligne rapprochée annotée (✓, n° de règlement, société) + export du relevé annoté */
+{const _bv=bankView;bankView=function(){let h=_bv.apply(this,arguments);
+ h=h.replace('<button data-act="bkpaste">Coller des lignes</button>','<button data-act="bkpaste">Coller des lignes</button><button data-rgx="1">Exporter le relevé annoté</button>');
+ S.mvts.forEach(m=>{if(!m.match||m.match.k!=='e')return;const e=S.ecr.find(x=>x.id===m.match.id);if(!m.rg&&e&&e.rgNo)m.rg=e.rgNo;if(!m.soc&&e)m.soc=rgSoc(e)});
+ return h}}
+{const _lv=bankView;bankView=function(){const h=_lv.apply(this,arguments);return h.replace(/<span class="tag" style="color:var\(--ok\)">Rapproché<\/span>/g,'<span class="tag" style="color:var(--ok)">✓ Réglé et rapproché</span>')}}
+/* annotation : placée après coup sur les lignes (ordre d'affichage = tri par date décroissante) */
+const _rgAnnot=()=>{const L=[...S.mvts].sort((a,b)=>b.date-a.date);document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||!m.match||el.querySelector('.rgno'))return;const sp=el.querySelector('.mvp');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="rgno" style="font-weight:600">${m.rg?'N° '+esc(m.rg):''}${m.soc?' · '+esc(m.soc):''}</small>`)})};
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(document.querySelector('#view .mv'))_rgAnnot()}catch(e){}return r}}
+function rgRows(mo){return[...S.mvts].filter(m=>!mo||new Date(m.date).toISOString().slice(0,7)===mo).sort((a,b)=>a.date-b.date).map(m=>{const e=m.match&&m.match.k==='e'?S.ecr.find(x=>x.id===m.match.id):null,o=m.match&&m.match.k==='o'?S.orders.find(x=>x.id===m.match.id):null;
+ return{date:new Date(m.date).toLocaleDateString('fr-FR'),lib:m.lib,amt:m.amt,ok:m.match?'✓':'',no:m.rg||(e&&e.rgNo)||'',soc:m.soc||(e?rgSoc(e):o?((C(o.client)||{}).name||''):''),ref:e?rgRef(e):o?invNum(o):'',mode:e?(e.pay||''):m.match?payGuess(m.lib):''}})}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-rgx]');if(!b)return;e.stopImmediatePropagation();const v=b.dataset.rgx;
+ if(v==='1'){const mos=[...new Set(S.mvts.map(m=>new Date(m.date).toISOString().slice(0,7)))].sort().reverse();
+  return open(`<h2>Exporter le relevé annoté</h2><p class="sub">Vos lignes de banque, avec en face : ✓ rapproché, n° de règlement, société, pièce et mode de paiement.</p><div class="fld"><label for="rgmo">Période</label><select id="rgmo"><option value="">Tout le relevé</option>${mos.map(x=>`<option value="${x}">${new Date(x+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'})}</option>`).join('')}</select></div><div class="row"><button class="pri" data-rgx="xlsx">Excel</button><button class="pri" data-rgx="pdf">PDF</button></div>`)}
+ const mo=($('#rgmo')||{}).value||'',R=rgRows(mo),nm='Releve annote '+(mo||'complet');if(!R.length)return toast('Aucune ligne sur cette période');
+ if(v==='xlsx'){return saveXlsx(nm+'.xlsx',[['Relevé annoté',[['Date','Libellé banque','Montant','Rapproché','N° de règlement','Société','Pièce','Mode'],...R.map(r=>[r.date,r.lib,r.amt,r.ok,r.no,r.soc,r.ref,r.mode])],[12,40,12,10,16,28,28,16]]])}
+ if(v==='pdf'){try{toast('Préparation du PDF…');const J=await getJsPDF(),pdf=new J({unit:'mm',format:'a4',orientation:'landscape'}),W=297,M=12;let y=16;
+  pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.text(pT(S.soc.nom+' - Relevé bancaire annoté'+(mo?' - '+new Date(mo+'-15').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'')),M,y);y+=5;pdf.setFont('helvetica','normal');pdf.setFontSize(8.5);pdf.text(pT('Édité le '+new Date().toLocaleDateString('fr-FR')+' · X = réglé et rapproché, avec son n° de règlement'),M,y);y+=7;
+  const X=[M,M+22,M+112,M+138,M+150,M+178,M+228,W-M-24];const head=()=>{pdf.setFillColor(22,24,29);pdf.rect(M,y-4.5,W-2*M,7,'F');pdf.setTextColor(255);pdf.setFont('helvetica','bold');['Date','Libellé banque','Montant','Rappr.','N° règlement','Société','Pièce','Mode'].forEach((t,i)=>pdf.text(t,X[i]+(i===2?22:0),y,i===2?{align:'right'}:undefined));pdf.setTextColor(0);pdf.setFont('helvetica','normal');y+=7};head();
+  R.forEach(r=>{if(y>195){pdf.addPage();y=16;head()}const lib=pdf.splitTextToSize(pT(r.lib),86)[0],soc=pdf.splitTextToSize(pT(r.soc),48)[0],ref=pdf.splitTextToSize(pT(r.ref),46)[0];
+   pdf.text(r.date,X[0],y);pdf.text(lib,X[1],y);pdf.text(pT(pM(r.amt)),X[2]+22,y,{align:'right'});if(r.ok){pdf.setFont('helvetica','bold');pdf.text('X',X[3]+3,y);pdf.setFont('helvetica','normal')}pdf.text(pT(r.no),X[4],y);pdf.text(soc,X[5],y);pdf.text(ref,X[6],y);pdf.text(pT(r.mode),X[7],y);y+=5.2;pdf.setDrawColor(225);pdf.line(M,y-3.4,W-M,y-3.4)});
+  const ok=R.filter(r=>r.ok).length;y+=4;pdf.setFont('helvetica','bold');pdf.text(pT(ok+' ligne(s) rapprochée(s) sur '+R.length),M,y);
+  await dlFn.save({filename:nm+'.pdf',data:new Blob([pdf.output('arraybuffer')],{type:'application/pdf'})});toast('Relevé annoté prêt')}catch(err){console.error(err);toast('PDF impossible pour le moment')}}},true);
 
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
