@@ -443,11 +443,11 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <div class="flow">
   <div class="st"><b>Pièce reçue</b><span>Ticket photographié, facture fournisseur saisie · 🟠 À payer</span></div>
   <div class="st"><b>Régler</b><span>Bouton « Régler » : date et mode · n° RG-2027-… · 🔵 Réglée, à rapprocher</span></div>
-  <div class="st"><b>Import du relevé</b><span>Comptabilité → Banque → « Importer un relevé » (Excel ou CSV de la banque)</span></div>
+  <div class="st"><b>Import du relevé</b><span>Comptabilité → Banque → « Importer un relevé » : l'extrait PDF de la banque (ou Excel / CSV)</span></div>
   <div class="st auto"><b>Rapprochements trouvés</b><span>Une seule pièce du même montant (± 20 jours) · doublons du relevé ignorés</span></div>
   <div class="st"><b>Tout valider</b><span>Vous décochez en cas de doute · 🟢 Rapprochée (et réglée si elle ne l'était pas)</span></div>
   <div class="st auto"><b>Annotation</b><span>Chaque ligne du relevé : ✓, n° de règlement, société, pièce, mode repris du libellé</span></div>
-  <div class="st"><b>Relevé annoté</b><span>« Exporter le relevé annoté » en Excel ou PDF, par mois, pour vous ou le comptable</span></div>
+  <div class="st"><b>Relevé annoté</b><span>« Télécharger le PDF annoté » : votre extrait d'origine avec ✓, n° de règlement et société en face de chaque ligne · ou « Exporter le relevé annoté » en Excel</span></div>
  </div>
  <p class="est">Une ligne sans correspondance : « Rapprocher » depuis la pièce (liste des lignes proches), ou « Créer l'écriture » depuis la ligne de banque. « Défaire » annule le rapprochement, la pièce reste réglée.</p>
 
@@ -734,7 +734,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 
  <h2 id="h-faq">FAQ</h2>
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
- <details><summary>Comment rapprocher tout un extrait de compte d'un coup ?</summary><p>Comptabilité → Banque → « Importer un relevé (Excel ou CSV) » avec le fichier téléchargé depuis votre banque. Les lignes déjà importées sont ignorées. L'appli affiche ensuite « N rapprochement(s) trouvé(s) » : chaque ligne qui correspond à une seule pièce du même montant (± 20 jours). Décochez en cas de doute, puis « Tout valider ». Chaque pièce passe réglée et rapprochée, reçoit son n° de règlement (RG-2027-0001…) et le mode est repris du libellé. Les autres lignes restent en proposition, à valider une par une.</p></details>
+ <details><summary>Comment rapprocher tout un extrait de compte d'un coup ?</summary><p>Comptabilité → Banque → « Importer un relevé (PDF, Excel ou CSV) » avec l'extrait téléchargé depuis votre banque (PDF du Crédit Agricole ou de Qonto, ou leur export Excel/CSV). Les lignes déjà importées sont ignorées. L'appli affiche ensuite « N rapprochement(s) trouvé(s) » : chaque ligne qui correspond à une seule pièce du même montant (± 20 jours). Décochez en cas de doute, puis « Tout valider ». Chaque pièce passe réglée et rapprochée, reçoit son n° de règlement (RG-2027-0001…) et le mode est repris du libellé. Les autres lignes restent en proposition, à valider une par une.</p></details>
+ <details><summary>Mon extrait PDF n'est pas lu, que faire ?</summary><p>Un PDF scanné (une image) ne contient pas de texte lisible, et chaque banque a sa mise en page. Si aucune ligne n'est lue, l'appli le dit : importez en attendant l'export CSV ou Excel de votre banque (Qonto : Transactions → Exporter ; Crédit Agricole : Mes comptes → Télécharger les opérations), et transmettez le PDF pour que la lecture soit adaptée.</p></details>
  <details><summary>Où retrouver le n° de règlement ?</summary><p>Sur la ligne de la Banque (« N° RG-… · société »), dans la fiche de la pièce ou de la facture fournisseur, et dans le relevé annoté : Comptabilité → Banque → « Exporter le relevé annoté » (Excel ou PDF, par mois), avec pour chaque ligne la croix, le n° de règlement, la société, la pièce et le mode.</p></details>
  <details><summary>Quelle différence entre « Réglée » et « Rapprochée » ?</summary><p>Deux étapes distinctes. <b>Réglée</b> : vous avez payé, vous le cochez dans la fiche de la pièce (la lecture d'un ticket ne le coche jamais, elle note seulement « payé selon la pièce »). <b>Rapprochée</b> : la sortie d'argent est retrouvée sur l'extrait de compte, dans Comptabilité → Banque → « Valider ». Une pièce rapprochée est forcément réglée, et le type de règlement (virement, prélèvement, carte bancaire) est repris du libellé de la banque. Pastilles : 🟠 À payer · 🔵 Réglée, à rapprocher · 🟢 Rapprochée. Côté Achats : À payer → Payée, à rapprocher → Payée et rapprochée.</p></details>
  <details><summary>Comment supprimer un client ou une société ?</summary><p>Ouvrez sa fiche (Tiers → Entreprises ou Contacts), encart en bas « Supprimer », puis confirmez. C'est possible seulement si la fiche n'a aucun document (devis, commande, facture, achat, écriture comptable) ni compte boutique ; sinon l'appli propose de la mettre en sommeil : elle disparaît des listes et des saisies, son compte boutique est bloqué, et rien n'est perdu. Réservé au Président et au Directeur général.</p></details>
@@ -2673,6 +2674,63 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   const ok=R.filter(r=>r.ok).length;y+=4;pdf.setFont('helvetica','bold');pdf.text(pT(ok+' ligne(s) rapprochée(s) sur '+R.length),M,y);
   await dlFn.save({filename:nm+'.pdf',data:new Blob([pdf.output('arraybuffer')],{type:'application/pdf'})});toast('Relevé annoté prêt')}catch(err){console.error(err);toast('PDF impossible pour le moment')}}},true);
 
+/* ---------- Extrait de compte PDF de la banque : lecture des lignes (Crédit Agricole, Qonto…) puis annotation du PDF d'origine ---------- */
+S.releves=S.releves||[];let RVBLOB={};
+const rvNum=s=>{s=String(s).replace(/ | /g,' ').replace(/€|EUR/gi,'').trim();const c=s.replace(/\s/g,''),neg=/^-|^\(|-$/.test(c);let t=c.replace(/[^\d,.]/g,'');if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/\.\d{2}$/.test(t))t=t.replace(/\.(?=\d{3}[.])/g,'');else t=t.replace(/\./g,'');const v=parseFloat(t);return isNaN(v)?null:{v,neg,plus:/^\+/.test(c)}};
+const RV_AMT=/^[+\-]?\s?\d{1,3}(?:[   .]\d{3})*[,.]\d{2}\s?(?:€|EUR)?$/i;
+const RV_DATE=/^(\d{2})[\/.](\d{2})(?:[\/.](\d{2,4}))?$/;
+const RV_SKIP=/^(solde|total|totaux|report|ancien solde|nouveau solde|sous-total|page \d)/i;
+async function rvParse(f){await ensurePdfJs();const buf=await f.arrayBuffer(),pdf=await window.pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,enableXfa:false}).promise;
+ const out=[],allTxt=[];let colD=null,colC=null;
+ for(let pn=1;pn<=pdf.numPages;pn++){const page=await pdf.getPage(pn),vp=page.getViewport({scale:1}),tc=await page.getTextContent();
+  const raw=tc.items.filter(i=>i.str!=null&&i.transform[4]>25).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}));const rr=[];raw.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{let r=rr.find(r=>Math.abs(r.y-it.y)<2.6);if(!r){r={y:it.y,its:[]};rr.push(r)}r.its.push(it)});
+  /* lettres isolées (PDF Qonto, Aperçu) : regroupées en mots et colonnes */
+  const items=[];rr.forEach(r=>{r.its.sort((a,b)=>a.x-b.x);let c=null;r.its.forEach(it=>{if(!it.s.trim()){if(c)c.sp=true;return}if(c&&it.x-(c.x+c.w)<6.5){const gap=it.x-(c.x+c.w);c.s+=((gap>1.5||c.sp)&&!/\s$/.test(c.s)?' ':'')+it.s;c.sp=false;c.w=Math.max(c.w,it.x+it.w-c.x)}else{if(c)items.push(c);c={s:it.s,x:it.x,y:r.y,w:it.w}}});if(c)items.push(c)});
+  items.forEach(i=>i.s=i.s.replace(/\s+/g,' ').trim());for(let k=items.length-1;k>=0;k--)if(!items[k].s)items.splice(k,1);allTxt.push(items.map(i=>i.s).join(' '));
+  const rows=[];items.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{let r=rows.find(r=>Math.abs(r.y-it.y)<2.6);if(!r){r={y:it.y,its:[]};rows.push(r)}r.its.push(it)});
+  rows.forEach(r=>{r.its.sort((a,b)=>a.x-b.x);const hd=r.its.find(i=>/^d[ée]bit/i.test(i.s)),hc=r.its.find(i=>/^cr[ée]dit/i.test(i.s));if(hd&&hc){colD=hd.x+hd.w/2;colC=hc.x+hc.w/2}
+   const d0=r.its[0]&&r.its[0].s.match(RV_DATE),amts=r.its.filter(i=>RV_AMT.test(i.s.replace(/\s+/g,' ')));
+   const txt=r.its.map(i=>i.s).join(' ');
+   const txt2=r.its.slice(1).map(i=>i.s).join(' ');if(d0&&amts.length&&!RV_SKIP.test(txt2)&&!/^(solde|total)/i.test(txt2.replace(/^\d{2}[\/.]\d{2}([\/.]\d{2,4})?\s*/,''))){const a=amts[amts.length-1],ai=r.its.indexOf(a),pv=r.its[ai-1],n=rvNum((pv&&/^[+\-]$/.test(pv.s)?pv.s:'')+a.s);if(!n)return;let neg=n.neg;
+    if(!n.neg&&!n.plus&&colD!=null&&colC!=null){const cx=a.x+a.w/2;neg=Math.abs(cx-colD)<Math.abs(cx-colC)}
+    else if(!n.neg&&!n.plus&&colD==null)neg=true;
+    const lib=r.its.filter(i=>i!==r.its[0]&&!amts.includes(i)&&!RV_DATE.test(i.s)&&!/^(X|x|✓|[+\-]|EUR|€)$/.test(i.s)).map(i=>i.s).join(' ');
+    out.push({dd:d0[1],mm:d0[2],yy:d0[3]||'',lib,amt:neg?-n.v:n.v,page:pn,y:r.y,x2:Math.max(...r.its.map(i=>i.x+i.w)),pw:vp.width,ph:vp.height,cd:colD,cc:colC,ax:a.x,aw:a.w})}
+   else if(out.length&&out[out.length-1].page===pn&&!amts.length&&!d0&&!RV_SKIP.test(txt)&&out[out.length-1].y-r.y<26&&out[out.length-1].y>r.y&&txt.length<80)out[out.length-1].lib+=' '+txt})}
+ const yearHint=(allTxt.join(' ').match(/\b(20\d{2})\b/g)||[]).map(Number).sort((a,b)=>b-a)[0]||new Date().getFullYear();
+ out.forEach(o=>{let y=o.yy?(o.yy.length===2?2000+(+o.yy):+o.yy):yearHint;o.date=new Date(y+'-'+o.mm+'-'+o.dd+'T12:00');if(!o.yy&&o.date>new Date(Date.now()+40*864e5))o.date.setFullYear(y-1);o.lib=o.lib.replace(/\s+/g,' ').trim()});
+ return{lines:out.filter(o=>!isNaN(o.date)),text:allTxt.join('\n'),bank:/qonto/i.test(allTxt.join(' '))?'Qonto':/\bCIC\b|lyonnaise de banque/i.test(allTxt.join(' '))?'CIC':/cr[ée]dit agricole/i.test(allTxt.join(' '))?'Crédit Agricole':'',buf}}
+async function rvImport(f){toast('Lecture de l\'extrait de compte…');let r;try{r=await rvParse(f)}catch(e){return toast('PDF illisible')}
+ if(!r.lines.length){return open(`<h2>Aucune ligne lue dans ce PDF</h2><p>Ce PDF ne contient pas de texte lisible (scan) ou sa mise en page n'est pas encore reconnue${r.bank?' ('+r.bank+')':''}.</p><p class="sub">Solution immédiate : téléchargez le relevé au format CSV ou Excel depuis votre banque (Qonto et le Crédit Agricole le proposent) et importez-le. Envoyez-moi aussi ce PDF pour que j'adapte la lecture.</p><div class="row"><button data-act="close">Fermer</button></div>`)}
+ const rid='rv'+Date.now(),before=new Set(S.mvts.map(m=>m.id)),key=m=>new Date(m.date).toISOString().slice(0,10)+'|'+m.amt+'|'+norm(m.lib),old=new Map(S.mvts.map(m=>[key(m),m]));let next=Math.max(0,...S.mvts.map(m=>m.id));const ids=[];let dup=0;
+ r.lines.forEach(l=>{const m={id:++next,date:l.date,lib:l.lib,amt:l.amt,match:null,rv:{id:rid,page:l.page,y:l.y,x2:l.x2,pw:l.pw,ph:l.ph,cd:l.cd,cc:l.cc,ax:l.ax,aw:l.aw}};const o=old.get(key(m));if(o){dup++;if(!o.rv)o.rv=m.rv;ids.push(o.id);next--;return}S.mvts.push(m);ids.push(m.id)});
+ const rec={id:rid,name:f.name,bank:r.bank,at:new Date(),n:r.lines.length,path:null};RVBLOB[rid]=new Blob([r.buf],{type:'application/pdf'});
+ if(window.AO_FILES){try{rec.path=await window.AO_FILES.put(f,'releves')}catch(e){}}S.releves.unshift(rec);
+ toast(r.lines.length+' ligne(s) lue(s)'+(r.bank?' · '+r.bank:'')+(dup?' · '+dup+' déjà importée(s)':''));
+ const fresh=S.mvts.filter(m=>!before.has(m.id)),P=fresh.map(m=>({m,e:rgSure(m)})).filter(x=>x.e);
+ if(!P.length){renderAdm();return}
+ const h=`${P.map(({m,e})=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer"><input type="checkbox" checked data-rga="${m.id}" data-e="${esc(e.id)}" style="width:auto;margin-top:4px"><span style="flex:1"><b>${new Date(m.date).toLocaleDateString('fr-FR')} · ${esc(m.lib)}</b> <b class="num">${eur(m.amt)}</b><br><small class="est">→ ${esc(rgSoc(e))} · ${esc(rgRef(e))}${e.paid?' · déjà réglée':' · sera réglée'}</small></span></label>`).join('')}`;
+ open(`<h2>${P.length} rapprochement(s) trouvé(s)</h2><p class="sub">Extrait « ${esc(f.name)} »${r.bank?' · '+r.bank:''} : ${r.lines.length} ligne(s) lue(s). Décochez en cas de doute ; les autres lignes restent en proposition dans la Banque.</p><form id="rgauto"><div class="lines">${h}</div><div class="row"><button class="pri">Tout valider</button><button type="button" data-act="close">Plus tard</button></div></form>`);$('#dlg').classList.add('wide')}
+/* PDF d'origine annoté : à droite de chaque ligne rapprochée, une coche + n° de règlement + société */
+async function rvAnnotate(rid){const rec=S.releves.find(x=>x.id===rid);if(!rec)return;let blob=RVBLOB[rid];
+ if(!blob&&rec.path&&window.AO_FILES){try{blob=await(await fetch(await window.AO_FILES.url(rec.path,300))).blob()}catch(e){}}
+ if(!blob)return toast('PDF d\'origine indisponible sur cet appareil : réimportez-le');
+ toast('Annotation du relevé…');try{const L=await getPdfLib(),doc=await L.PDFDocument.load(await blob.arrayBuffer()),font=await doc.embedFont(L.StandardFonts.HelveticaBold),pages=doc.getPages(),green=L.rgb(0.07,0.48,0.24);let n=0;
+  S.mvts.filter(m=>m.rv&&m.rv.id===rid&&m.match).forEach(m=>{const pg=pages[m.rv.page-1];if(!pg)return;const W=pg.getWidth(),txt=pT(((m.rg||'')+(m.soc?' · '+m.soc:'')).trim()).slice(0,48),fs=6.2,tw=font.widthOfTextAtSize(txt,fs);
+   let x=m.rv.x2+10,y=m.rv.y,t2=txt,fs2=fs;
+   if(m.rv.cd!=null&&m.rv.cc!=null){/* écrit dans la colonne vide de la ligne (crédit pour un débit, débit pour un crédit) */const half=Math.abs(m.rv.cc-m.rv.cd)/2-4,zc=m.amt<0?m.rv.cc:m.rv.cd,room=half*2-10;fs2=5.6;while(t2.length>4&&font.widthOfTextAtSize(t2,fs2)>room)t2=t2.slice(0,-2);if(t2!==txt){const rg=pT(m.rg||'');t2=(t2.length-rg.length<9&&rg)?rg:t2.replace(/\s?\S?$/,'.')}x=zc-half}
+   else if(x+12+tw>W-6){x=W-6-12-tw;y=m.rv.y-6.8}
+   pg.drawLine({start:{x:x,y:y+2.2},end:{x:x+2.6,y:y-0.4},thickness:1.3,color:green});pg.drawLine({start:{x:x+2.6,y:y-0.4},end:{x:x+7,y:y+5},thickness:1.3,color:green});
+   if(t2)pg.drawText(t2,{x:x+10,y:y,size:fs2,font,color:green});n++});
+  const out=await doc.save(),name=rec.name.replace(/\.pdf$/i,'')+' - annote.pdf';await dlFn.save({filename:name,data:new Blob([out],{type:'application/pdf'})});
+  if(window.AO_FILES){try{rec.annPath=await window.AO_FILES.put(new File([out],name,{type:'application/pdf'}),'releves')}catch(e){}}toast(n+' ligne(s) annotée(s) sur le PDF')}catch(e){console.error(e);toast('Annotation impossible pour le moment')}}
+/* Banque : import PDF accepté + liste des extraits PDF importés */
+window.addEventListener('change',e=>{const t=e.target;if(t.id!=='bkcsv'||!t.files[0])return;const f=t.files[0];if(!(f.type==='application/pdf'||/\.pdf$/i.test(f.name)))return;e.stopImmediatePropagation();t.value='';rvImport(f)},true);
+{const _bv2=bankView;bankView=function(){let h=_bv2.apply(this,arguments).replace('accept=".xlsx,.xls,.csv,text/csv,text/plain"','accept=".pdf,application/pdf,.xlsx,.xls,.csv,text/csv,text/plain"').replace('Importer un relevé (Excel ou CSV)','Importer un relevé (PDF, Excel ou CSV)');
+ if(S.releves.length)h=h.replace('<p class="est">Format CSV accepté','<div class="box" style="margin:12px 0"><h3 style="font-size:16px;margin:0 0 6px">Extraits de compte PDF importés</h3><div class="lines">'+S.releves.slice(0,12).map(r=>{const t=S.mvts.filter(m=>m.rv&&m.rv.id===r.id),ok=t.filter(m=>m.match).length;return`<div><span>${esc(r.name)} <small class="est">${r.bank?esc(r.bank)+' · ':''}importé le ${new Date(r.at).toLocaleDateString('fr-FR')} · ${ok}/${t.length} ligne(s) rapprochée(s)</small></span><button data-rva="${r.id}" style="min-height:34px">Télécharger le PDF annoté</button></div>`}).join('')+'</div></div><p class="est">Format CSV accepté');
+ return h}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rva]');if(!b)return;e.stopImmediatePropagation();rvAnnotate(b.dataset.rva)},true);
+
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Colonne</th><th>Contenu attendu</th><th>Exemple</th><th>Obligatoire</th></tr></thead><tbody>${x.cols.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td><code>${esc(c[2])}</code></td><td>${c[3]}</td></tr>`).join('')}</tbody></table></div>
@@ -3067,7 +3125,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','mcamps','mlists','mtpls','msets','mauto'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','mcamps','mlists','mtpls','msets','mauto'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -3081,7 +3139,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
+const KLAB={releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
