@@ -2355,6 +2355,11 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
  if(t.id==='mimp'&&t.files[0]){readImport(t.files[0],mImport);t.value='';return}},true);
 
 let LRO={};
+/* --- Rappel au lancement : relier Google Drive (disparaît tout seul quand la connexion est verte) --- */
+{const _dg=dash;dash=function(){const show=me()&&['Gérant','Directeur général'].includes(me().role)&&!(typeof DV!=='undefined'&&DV.st&&DV.st.ok);
+ return(show?`<details class="lrem" data-lr="gd" ${LRO.gd?'open':''}><summary>Relier Google Drive (documents déposés récupérés tout seuls)</summary><div class="lrb"><p class="sub" style="margin-bottom:8px">Dossier « Avenir Origin – À traiter » sur avenir.origin@gmail.com : factures fournisseurs, tickets, relevés bancaires et documents clients récupérés par l'appli. Mise en route une seule fois, ≈ 15 min, avec Claude : projet Google Cloud + API Drive, compte de service, clé JSON collée dans Supabase (GOOGLE_SA_JSON, par vous), dossier partagé en Éditeur, identifiant du dossier (DRIVE_FOLDER_ID).</p>
+ <div class="row"><button class="pri" data-dv="help">Voir la mise en route</button><button data-dvp="1">Vérifier la connexion</button></div><p class="est">${typeof DV!=='undefined'&&DV.st&&DV.st.error?'État : '+esc(DV.st.error):'Cet encart disparaît tout seul dès que Google Drive est relié.'}</p></div></details><!--lr-->`:'')+_dg.apply(this,arguments)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dvp]');if(!b)return;e.stopImmediatePropagation();if(typeof dvPing!=='function'||!window.AO_DRIVE)return toast('Vérification possible sur le site en ligne');toast('Vérification de Google Drive…');dvPing().then(()=>toast(DV.st&&DV.st.ok?'Google Drive relié':'Pas encore relié'))},true);
 /* --- Rappel au lancement : agents IA retenus (achats & stock, relances) --- */
 {const _d=dash;dash=function(){const show=!(S.soc&&S.soc.agentsDone)&&me()&&['Gérant','Directeur général'].includes(me().role);
  return(show?`<details class="lrem" data-lr="ag" ${LRO.ag?'open':''}><summary>Les deux agents IA</summary><div class="lrb">
