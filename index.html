@@ -544,7 +544,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <h3>Connexion et droits</h3>
  <ol class="steps">
-  <li>Les <b>Réglages</b> (ma société, facturation, numérotation, mots-clés des tickets…) sont dans le menu de gauche, groupe <span class="kbd">Pilotage</span>, juste sous <span class="kbd">Utilisateurs & droits</span> (et toujours via le bouton en haut à droite).</li>
+  <li>Les <b>Réglages</b> (ma société, facturation, numérotation, mots-clés des tickets…) s'ouvrent tout repliés : cliquez sur le titre d'une section pour la déplier, à nouveau pour la replier. Ils sont dans le menu de gauche, groupe <span class="kbd">Pilotage</span>, juste sous <span class="kbd">Utilisateurs & droits</span> (et toujours via le bouton en haut à droite).</li>
   <li>À plusieurs en même temps : travaillez normalement. Le badge en haut indique « Enregistré » (ou « fusionné avec un collègue ») ; les modifications des autres arrivent seules en 15 secondes. Pour l'historique : <span class="kbd">Utilisateurs & droits</span> → <span class="kbd">Ouvrir le journal</span>.</li>
   <li>Sauvegardes : automatiques chaque nuit vers 3 h. <span class="kbd">Utilisateurs & droits</span> → <span class="kbd">Ouvrir les sauvegardes</span> pour en faire une à la main, la télécharger en Excel ou restaurer une rubrique (Président).</li>
   <li><b>Une seule porte d'entrée</b> : tout le monde se connecte par le bouton <span class="kbd">Se connecter</span> de la boutique. Un client arrive dans <span class="kbd">Mon compte</span> ; un membre de l'équipe voit en plus les boutons <span class="kbd">Gestion</span> et <span class="kbd">Aide</span>. Accès direct à la gestion : l'adresse de la boutique suivie de <span class="kbd">#gestion</span>.</li>
@@ -925,7 +925,7 @@ const socFoot=()=>`<p style="font-size:12px;color:var(--mute);margin-top:12px;bo
 function socChecks(){const s=S.soc;return[['Dénomination et forme juridique',!!(s.nom&&s.forme)],['Capital social (sociétés)',!!s.capital||/individuelle|Micro/.test(s.forme)],['Adresse du siège',!!(s.adresse&&s.cp&&s.ville)],['SIREN valide',sirenOk(s.siren)],['Ville du RCS',!!s.rcs],['N° TVA intracommunautaire',/^FR\d{11}$/.test(dig(s.tva))||/293 B/.test(s.regime)],['Délai et date d\'échéance',!!s.delai],['Pénalités de retard et indemnité de 40 €',!!s.penalites],['Conditions d\'escompte',!!s.escompte]]}
 S.soc.tvaDebits='non';S.soc.echeance='30';
 const SDT=[['Kbis','Extrait Kbis',90],['Statuts','Statuts à jour',0],['ID','Pièce d\'identité du dirigeant',0],['RIB','RIB de la société',0],['URSSAF','Attestation de vigilance URSSAF',180],['RC','Attestation d\'assurance RC pro',365],['INSEE','Avis de situation INSEE',0],['FISC','Attestation de régularité fiscale',365]];
-S.sdocs=[];let sdSel=new Set(),socOpen={soc:true,docs:false,fact:false};
+S.sdocs=[];let sdSel=new Set(),socOpen={};
 const sdStat=d=>{if(!d)return['Manquant','var(--bad)'];if(!d.exp)return['À jour','var(--ok)'];const n=(new Date(d.exp+'T12:00')-today)/864e5;return n<0?['Expiré','var(--bad)']:n<=30?['Expire dans '+Math.ceil(n)+' j','#b7791f']:['Valable jusqu\'au '+new Date(d.exp+'T12:00').toLocaleDateString('fr-FR'),'var(--ok)']};
 function soc(){
  const s=S.soc,pct=socPct(),ck=socChecks(),okSiren=!s.siren||sirenOk(s.siren),okSiret=!s.siret||siretOk(s.siret),tvaC=tvaOf(s.siren),read=!!(sampleFn&&canImg),w=rightOf('soc')==='w';
@@ -2408,7 +2408,7 @@ document.addEventListener('click',e=>{
  if(a==='jrper'){jrPer=v;return renderAdm()}
  if(a==='rmg'){S.roles[v].mg=!S.roles[v].mg;return renderAdm()}
  if(a==='efv'){efv=v;return renderAdm()}
- if(a==='efgo'){if(v==='soc'){S.tab='soc';return renderAdm()}if(v==='crm'){S.tab='crm';return renderAdm()}if(v==='fec'){efv='fec';return renderAdm()}if(v==='pa'){document.getElementById('pabox')?.scrollIntoView({behavior:'smooth'});return}}
+ if(a==='efgo'){if(v==='soc'){S.tab='soc';socOpen={soc:true};return renderAdm()}if(v==='crm'){S.tab='crm';return renderAdm()}if(v==='fec'){efv='fec';return renderAdm()}if(v==='pa'){document.getElementById('pabox')?.scrollIntoView({behavior:'smooth'});return}}
  if(a==='pasave'){S.soc.pa=$('#pain').value.trim();S.soc.annuaire=$('#paann').checked;S.soc.carteSeule=$('#pacard').checked;renderAdm();return toast('Plateforme enregistrée')}
  if(a==='efpdf'||a==='efxml'){const o=S.orders.find(x=>invNum(x)===v),av=S.avoirs.find(x=>avNum(x)===v);const d=o?docOf(o):docOfAv(av);return fxSave(d,a==='efxml')}
  if(a==='efdepose'){let k=0;S.orders.forEach(o=>{const d=docOf(o);if(isB2B(d.client)&&(S.efStat[d.num]||'Prête')==='Prête'&&!fxCheck(d).length){S.efStat[d.num]='Déposée';k++}});const miss=S.orders.filter(o=>isB2B(C(o.client))&&fxCheck(docOf(o)).length).length;renderAdm();return toast(k+' facture(s) déposée(s)'+(miss?' · '+miss+' bloquée(s) : SIREN ou mentions manquants':''))}
@@ -2586,6 +2586,8 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')close()});
 function setDD(){const sd=$('#side');if(!sd)return;sd.classList.toggle('open',S.dd!=null);const b=sd.querySelector('.sbtog');if(b){b.setAttribute('aria-expanded',S.dd!=null);b.querySelector('.chev').textContent=S.dd!=null?'Fermer':'Menu'}}
 document.addEventListener('mouseover',e=>{const b=e.target.closest&&e.target.closest('.ddb');if(b&&S.dd!=null&&+b.dataset.v!==S.dd&&matchMedia('(hover:hover)').matches){S.dd=+b.dataset.v;S.ddT=Date.now();setDD()}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec)socOpen[d.dataset.sec]=d.open},true);
+/* Réglages : tout est replié à chaque ouverture depuis le menu ; on déplie ce dont on a besoin */
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="tab"][data-v="soc"],#rgLink');if(b)socOpen={}},true);
 document.addEventListener('dragover',e=>{if(e.target.closest&&e.target.closest('#capsoc')){e.preventDefault();return}const z=e.target.closest&&e.target.closest('#capz');if(z){e.preventDefault();z.classList.add('over')}});
 document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('#capz');if(z)z.classList.remove('over')});
 document.addEventListener('drop',e=>{const zs=e.target.closest&&e.target.closest('#capsoc');if(zs){e.preventDefault();if(e.dataTransfer.files[0])readSocDoc(e.dataTransfer.files[0]);return}const z=e.target.closest&&e.target.closest('#capz');if(z){e.preventDefault();z.classList.remove('over');if(e.dataTransfer.files.length)handleFiles(e.dataTransfer.files)}});
