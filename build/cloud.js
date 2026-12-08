@@ -337,12 +337,15 @@ async function acctPrefill(){const c=cloud.client;if(!c||!MYAC||!MYAC.clients.le
 
 /* ---------- Lecture automatique en ligne via l'API Claude (fonction serveur ao-read, clé côté serveur) ---------- */
 const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+async function readInvoke(body){let r=await sb.functions.invoke('ao-read',{body});
+ if(r.error&&r.error.context&&r.error.context.status===401){try{await sb.auth.refreshSession()}catch(x){}r=await sb.functions.invoke('ao-read',{body})}
+ if(r.error){let b=null;try{b=await r.error.context.json()}catch(x){}const st=r.error.context&&r.error.context.status;const er=new Error(st===401?'Votre connexion a expiré : déconnectez-vous puis reconnectez-vous, et relancez la lecture':((b&&b.error)||r.error.message||'Lecture impossible'));er.code=(b&&b.code)||'';throw er}
+ return r.data}
 async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of (opt.images||[]).slice(0,4)){images.push({data:await b64(im),mime:im.type||'image/jpeg'})}
- const {data,error}=await sb.functions.invoke('ao-read',{body:{prompt,images,model:/high|sonnet/.test(opt.modelTier||'')?'sonnet':'haiku'}});
- if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
- return{text:data.text||''}}
+ const data=await readInvoke({prompt,images,model:/high|sonnet/.test(opt.modelTier||'')?'sonnet':'haiku'});
+ return{text:(data&&data.text)||''}}
 window.AO_ENREAD=()=>enableApiRead();
-async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false}}
+async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const data=await readInvoke({ping:true});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false;window.AO_READERR=(e&&e.message)||''}}
 
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
 (function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
