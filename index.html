@@ -358,7 +358,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-ventes">Devis & factures</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-ventes">Devis & factures</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -442,6 +442,31 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>🔴</td><td>Refusé</td><td>—</td><td>En retard</td></tr>
  </tbody></table></div>
 
+ <h2 id="h-mail">E-mailing & SMS (façon Brevo)</h2>
+ <p>Campagnes vers vos clients et contacts, e-mails automatiques et SMS. L'envoi réel passe par Brevo (gratuit jusqu'à 300 e-mails par jour) ; vous ne travaillez jamais dans Brevo.</p>
+ <div class="flow">
+  <div class="st"><b>Destinataires</b><span>Type, étape, ville, achats, liste importée · seulement les personnes autorisées (RGPD)</span></div>
+  <div class="st"><b>Message</b><span>Modèle ou page blanche · blocs Titre, Texte, Produit (prix pro auto), Image, Bouton · aperçu ordinateur / mobile</span></div>
+  <div class="st"><b>Test</b><span>« M'envoyer un test » dans votre boîte</span></div>
+  <div class="st auto"><b>File d'envoi</b><span>Tout de suite ou programmé · 300 par jour max, la suite part le lendemain</span></div>
+  <div class="st auto"><b>Suivi</b><span>Ouvertures, clics, désinscriptions, erreurs, commandes et CA à 14 jours</span></div>
+ </div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Qui peut recevoir ?</th><th>Règle appliquée</th></tr></thead><tbody>
+  <tr><td>🟢 Professionnel</td><td>Oui, pour des offres liées à son métier, tant qu'il n'a pas refusé</td></tr>
+  <tr><td>🟢 Particulier déjà client</td><td>Oui, pour des produits similaires à ce qu'il a acheté</td></tr>
+  <tr><td>⚪ Particulier sans accord</td><td>Non : cochez « Oui » seulement s'il a donné son accord</td></tr>
+  <tr><td>🔴 Refus ou désinscrit</td><td>Jamais (le lien « Se désinscrire » est dans chaque e-mail)</td></tr>
+ </tbody></table></div>
+ <h3>Mise en service (une seule fois, ≈ 15 min)</h3>
+ <ol class="steps">
+  <li>Créez un compte gratuit sur <b>brevo.com</b> avec votre adresse professionnelle.</li>
+  <li>Dans Brevo : <span class="kbd">Paramètres</span> → <span class="kbd">Expéditeurs, domaines et IP dédiées</span> → <span class="kbd">Domaines</span> → <span class="kbd">Ajouter un domaine</span> : avenir-origin.com. Brevo affiche 3 ou 4 lignes (code Brevo, DKIM, DMARC).</li>
+  <li>Dans l'espace client OVH : <span class="kbd">Web Cloud</span> → <span class="kbd">Noms de domaine</span> → avenir-origin.com → <span class="kbd">Zone DNS</span> → <span class="kbd">Ajouter une entrée</span> pour chacune des lignes de Brevo. Revenez dans Brevo et cliquez sur <span class="kbd">Authentifier</span>.</li>
+  <li>Dans Brevo : <span class="kbd">SMTP et API</span> → <span class="kbd">Clés API</span> → <span class="kbd">Générer une nouvelle clé</span>, nommée « avenir-origin ». Copiez-la.</li>
+  <li>Dans Supabase : <span class="kbd">Edge Functions</span> → <span class="kbd">Secrets</span> → nom <b>BREVO_API_KEY</b>, collez la clé dans « Value » → <span class="kbd">Save</span>.</li>
+  <li>Dans la gestion : <span class="kbd">E-mailing & SMS</span> → <span class="kbd">Réglages</span> → <span class="kbd">Vérifier la connexion</span> : pastille verte « Connecté ». Pour les SMS, achetez des crédits dans Brevo (<span class="kbd">SMS</span> → <span class="kbd">Acheter des crédits</span>).</li>
+ </ol>
+
  <h2 id="h-notice">Notice pas à pas</h2>
  <h3>Côté boutique (vos clients)</h3>
  <ol class="steps">
@@ -466,6 +491,17 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li><span class="kbd">Inviter sur la boutique</span> : sur la ligne d'un contact (ou d'un particulier), vérifiez l'e-mail, choisissez Client ou Client pro, puis <span class="kbd">Créer l'accès et préparer le message</span>. La fenêtre « Accès créé » affiche le code provisoire <b>une seule fois</b> : envoyez-le par e-mail, WhatsApp ou SMS. S'il est perdu : <span class="kbd">Nouveau code</span>.</li>
   <li><span class="kbd">Achats fournisseurs</span> : <span class="kbd">Générer le réassort</span>, puis <span class="kbd">Réceptionner</span> quand la marchandise arrive.</li>
   <li><span class="kbd">Factures</span> : la liste complète avec HT et TTC ; cliquez sur une facture puis <span class="kbd">Copier le texte</span>.</li>
+ </ol>
+ <h3>E-mailing & SMS</h3>
+ <ol class="steps">
+  <li><span class="kbd">E-mailing & SMS</span> → <span class="kbd">Modèles</span> → <span class="kbd">Utiliser</span> sur un modèle, ou <span class="kbd">Campagnes</span> → <span class="kbd">Nouvelle campagne</span>.</li>
+  <li><b>1. Destinataires</b> : choisissez type, étape, ville, catégorie achetée ou liste. Le nombre de personnes se met à jour ; laissez cochée « Seulement les personnes autorisées ».</li>
+  <li><b>2. Message</b> : nom interne, objet (avec {prenom} si vous voulez), texte d'aperçu. Ajoutez des blocs (<span class="kbd">+ Titre</span>, <span class="kbd">+ Texte</span>, <span class="kbd">+ Produit</span>…), réordonnez-les avec ↑ ↓. L'aperçu à droite se met à jour ; <span class="kbd">Mobile</span> pour voir sur téléphone.</li>
+  <li><b>3. Envoi</b> : <span class="kbd">M'envoyer un test</span>, vérifiez dans votre boîte, puis <span class="kbd">Envoyer à … personne(s)</span> et confirmez. Pour plus tard : remplissez « Programmer » avant d'envoyer.</li>
+  <li>Résultats : liste des campagnes → envoyés, ouverts, clics, désinscrits, chiffre d'affaires des 14 jours suivants. <span class="kbd">Actualiser les statistiques</span>.</li>
+  <li><span class="kbd">Contacts & accord</span> : réglez l'accord marketing de chacun (Oui / Non), importez une liste avec le <span class="kbd">Modèle Excel</span>.</li>
+  <li><span class="kbd">Automatiques</span> : cochez « Activé » pour la relance de devis, le merci après commande (avec lien d'avis) et la bienvenue. Ils ne concernent que ce qui arrive après l'activation.</li>
+  <li><span class="kbd">SMS</span> : destinataires ou un seul numéro, message, coût estimé, cochez « Message commercial » pour une promo (ajoute STOP 36173), puis envoyez et confirmez.</li>
  </ol>
  <h3>Ventes saisies : devis, commandes, factures</h3>
  <ol class="steps">
@@ -570,7 +606,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <h3>Modèles Excel pour chaque import</h3>
  <ol class="steps"><li>À côté de chaque import, cliquez sur <span class="kbd">Modèle Excel</span> puis <span class="kbd">Télécharger le modèle Excel</span>.</li><li>Ouvrez le fichier dans Excel ou Numbers : onglet <b>À remplir</b> (lignes d'exemple à remplacer), onglet <b>Mode d'emploi</b> (rôle de chaque colonne) et, pour le catalogue, onglet <b>Catégories</b>.</li><li>Remplissez sans toucher à la première ligne, enregistrez en .xlsx.</li><li>Revenez sur <span class="kbd">Importer (Excel ou CSV)</span> et choisissez le fichier : les produits existants (même référence) sont mis à jour, les nouveaux ajoutés.</li></ol>
  <p>Astuce catalogue : <span class="kbd">Exporter en Excel</span> sort tout votre catalogue au même format ; modifiez les prix ou les stocks dans Excel et réimportez.</p>
- <div class="row"><button data-act="ex" data-v="produits">Modèle : catalogue fournisseur</button><button data-act="ex" data-v="banque">Modèle : relevé bancaire</button><button data-act="ex" data-v="lignes">Modèle : lignes de facture fournisseur</button><button data-act="ex" data-v="vlignes">Modèle : lignes de devis, commande ou facture</button></div>
+ <div class="row"><button data-act="ex" data-v="produits">Modèle : catalogue fournisseur</button><button data-act="ex" data-v="banque">Modèle : relevé bancaire</button><button data-act="ex" data-v="lignes">Modèle : lignes de facture fournisseur</button><button data-act="ex" data-v="vlignes">Modèle : lignes de devis, commande ou facture</button><button data-act="ex" data-v="mcontacts">Modèle : contacts pour l'e-mailing</button></div>
  <h3>Format du fichier CSV</h3>
  <p>Première ligne = titres, puis une ligne par produit, séparateur point-virgule :<br><code>reference;designation;categorie;prix_achat;prix_vente;stock;fournisseur</code><br>Une référence qui existe déjà est mise à jour, une nouvelle est ajoutée.</p>
 
@@ -586,6 +622,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Saisir un devis de 5 lignes (catalogue + prestation) et l'envoyer</td><td>2 à 3 min</td><td>8 à 12 min (Dolibarr, PDF, e-mail)</td></tr>
   <tr><td>Facture d'acompte puis facture de solde</td><td>30 s chacune</td><td>5 à 10 min (calcul du solde à la main)</td></tr>
   <tr><td>Enregistrer un paiement client</td><td>15 s</td><td>1 à 2 min</td></tr>
+  <tr><td>Préparer et envoyer une campagne e-mail ciblée</td><td>10 à 15 min</td><td>30 à 45 min (export Dolibarr, import Brevo, mise en page)</td></tr>
+  <tr><td>Relancer les devis sans réponse</td><td>Automatique</td><td>5 min par devis</td></tr>
   <tr><td>Sauvegarder toutes les données et les sortir en Excel</td><td>Automatique chaque nuit, 2 clics pour l'Excel</td><td>Export manuel module par module</td></tr>
   <tr><td>Préparer une campagne e-mail ciblée</td><td>5 à 10 min</td><td>30 à 60 min (export, outil d'e-mailing)</td></tr>
   <tr><td>Répondre à une demande SAV avec l'historique</td><td>1 à 2 min</td><td>5 à 10 min (e-mails à retrouver)</td></tr>
@@ -631,6 +669,10 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <p><b>Total : 12 à 18 semaines</b> (environ 3 à 4 mois) ; on peut ouvrir la boutique dès l'étape 4 et ajouter le reste ensuite. en avançant à un rythme régulier. <span class="est">Ordre de grandeur, à confirmer au cadrage.</span></p>
 
  <h2 id="h-faq">FAQ</h2>
+ <details><summary>Combien d'e-mails puis-je envoyer gratuitement ?</summary><p>300 par jour avec Brevo gratuit (campagnes, tests et automatiques confondus). Au-delà, l'appli étale l'envoi : la suite part automatiquement le lendemain, toutes les 10 minutes. Pour plus de volume, un forfait Brevo payant lève la limite sans rien changer dans l'appli.</p></details>
+ <details><summary>Pourquoi « Ouverts » paraît bas ?</summary><p>Une ouverture est comptée quand la messagerie affiche les images de l'e-mail. Certaines les bloquent (ou les chargent toutes d'avance, comme Apple Mail) : le chiffre est indicatif. Les clics et les commandes à 14 jours sont plus fiables.</p></details>
+ <details><summary>Ai-je le droit d'écrire à tous mes contacts ?</summary><p>Aux professionnels, oui, pour des offres liées à leur activité, tant qu'ils n'ont pas refusé. Aux particuliers, seulement avec leur accord, sauf s'ils sont déjà clients et que l'offre porte sur des produits similaires. L'appli applique ces règles quand « Seulement les personnes autorisées » est coché, et chaque e-mail contient un lien de désinscription.</p></details>
+ <details><summary>Combien coûtent les SMS ?</summary><p>Environ 4,5 centimes le SMS en France chez Brevo, crédits achetés à l'avance sans abonnement. Un SMS fait 160 caractères ; au-delà, il compte double. Un SMS commercial doit contenir « STOP 36173 » (ajouté automatiquement) et partir en journée.</p></details>
  <details><summary>Pourquoi une commande de la boutique est « À vérifier » ?</summary><p>Par sécurité, une commande arrivée d'internet n'est jamais acceptée telle quelle : les prix sont recalculés depuis votre catalogue (impossible d'imposer un faux prix), les quantités sont limitées, et la commande arrive en « À vérifier ». Ouvrez-la (Commandes), vérifiez le client et le paiement, puis passez-la en « Payée » : le stock est retiré à ce moment-là et la facture apparaît. Si c'est une fausse commande : « Annulée ». Le client voit « Reçue, en cours de traitement ».</p></details>
  <details><summary>Mes données sont-elles sauvegardées ?</summary><p>Oui, dans la version en ligne : une copie complète de toutes les rubriques (tiers, ventes, comptabilité, produits, réglages…) est faite chaque nuit vers 3 h, et les 35 dernières sont gardées (environ un mois). Utilisateurs & droits → « Ouvrir les sauvegardes » : « Sauvegarder maintenant » avant une grosse modification, « Excel » pour télécharger une sauvegarde (un onglet par rubrique, plus un sommaire), « Fichier complet » pour l'archiver. Conseil : téléchargez une sauvegarde Excel une fois par mois et rangez-la avec vos documents comptables.</p></details>
  <details><summary>Comment revenir en arrière après une erreur ?</summary><p>Utilisateurs & droits → « Ouvrir les sauvegardes » → « Restaurer… » sur la sauvegarde voulue (réservé au Président). Cochez seulement les rubriques à remettre (par exemple « Ventes »), puis confirmez. L'état actuel est sauvegardé juste avant : on peut annuler la restauration de la même façon. La restauration est notée dans le journal des modifications.</p></details>
@@ -862,7 +904,7 @@ function checkout(e){
 }
 
 /* ---------- GESTION ---------- */
-const TABS=[['Pilotage'],['dash','Tableau de bord'],['soc','Réglages société'],['users','Utilisateurs & droits'],['Tiers'],['ent','Entreprises'],['ctc','Contacts'],['Ventes & CRM'],['vdev','Devis'],['orders','Commandes'],['inv','Factures'],['sales','Opportunités'],['crm','Suivi commercial'],['mkt','Marketing'],['seo','SEO & référencement'],['sav','Service client'],['Opérations'],['stock','Produits & stock'],['buy','Achats fournisseurs'],['prod','Production'],['ship','Logistique'],['Finance & RH'],['fin','Finance & trésorerie'],['cpt','Comptabilité'],['efac','Conformité & e-facturation'],['rh','Ressources humaines']];
+const TABS=[['Pilotage'],['dash','Tableau de bord'],['soc','Réglages société'],['users','Utilisateurs & droits'],['Tiers'],['ent','Entreprises'],['ctc','Contacts'],['Ventes & CRM'],['vdev','Devis'],['orders','Commandes'],['inv','Factures'],['sales','Opportunités'],['crm','Suivi commercial'],['mkt','E-mailing & SMS'],['seo','SEO & référencement'],['sav','Service client'],['Opérations'],['stock','Produits & stock'],['buy','Achats fournisseurs'],['prod','Production'],['ship','Logistique'],['Finance & RH'],['fin','Finance & trésorerie'],['cpt','Comptabilité'],['efac','Conformité & e-facturation'],['rh','Ressources humaines']];
 /* ---------- INFORMATIONS SOCIÉTÉ (façon Dolibarr : Configuration › Société) ---------- */
 S.soc={nom:'Avenir Origin',forme:'SAS',capital:'',siren:'',siret:'',tva:'',rcs:'',ape:'',activite:'Distribution de matériel d\'éclairage',dirigeant:'Cyril Badagee',qualite:'Président',adresse:'',cp:'',ville:'',pays:'France',tel:'',email:'contact@avenir-origin.com',web:'https://www.avenir-origin.com',banque:'',iban:'',bic:'',regime:'',exercice:'',delai:'30 jours fin de mois',penalites:'Pénalités de retard : trois fois le taux d\'intérêt légal',escompte:'Pas d\'escompte pour paiement anticipé',logo:null};
 const luhn=s=>{let t=0;for(let i=0;i<s.length;i++){let d=+s[s.length-1-i];if(i%2){d*=2;if(d>9)d-=9}t+=d}return t%10===0};
@@ -2035,6 +2077,191 @@ document.addEventListener('submit',e=>{const f=e.target;
  if(f.id==='vpf'){e.preventDefault();e.stopImmediatePropagation();const d=VD(+f.dataset.v),m=r2(+$('#vp_m').value);if(!(m>0))return toast('Montant invalide');(d.pays=d.pays||[]).push({d:new Date($('#vp_d').value+'T12:00'),m,mode:$('#vp_o').value});S.cash=(S.cash||0)+m;close();renderAdm();toast('Paiement de '+eur(m)+' enregistré');return vView(d.id)}
  if(f.id==='vavf'){e.preventDefault();e.stopImmediatePropagation();const qs=[...f.querySelectorAll('[data-val]')].map(x=>+x.value||0);return vMakeAvoir(+f.dataset.v,qs,$('#vav_m').value.trim())}},true);
 
+/* ---------- E-MAILING façon Brevo : campagnes, contacts & accord RGPD, modèles, automatiques, SMS ---------- */
+S.mcamps=[];S.mlists=[];
+S.msets={fromName:'Avenir Origin',fromEmail:'newsletter@avenir-origin.com',replyTo:'contact@avenir-origin.com',color:'#8a6d3b',footer:'',smsSender:'AvenirOrig'};
+const MB=(t,o)=>Object.assign({t},o||{});
+S.mtpls=[
+ {id:'t1',name:'Nouveautés du mois',subject:'Nos nouveautés éclairage de {mois}',pre:'Les nouveaux produits sont arrivés',blocks:[MB('titre',{v:'Les nouveautés de {mois}'}),MB('texte',{v:'Bonjour {prenom},\n\nVoici les produits qui viennent d\'arriver dans notre catalogue.'}),MB('produit',{pid:1}),MB('produit',{pid:3}),MB('bouton',{v:'Voir toute la boutique',href:''})]},
+ {id:'t2',name:'Promotion pro',subject:'{prenom}, prix pro jusqu\'à la fin du mois',pre:'Conditions réservées aux professionnels',blocks:[MB('titre',{v:'Offre réservée aux professionnels'}),MB('texte',{v:'Bonjour {prenom},\n\nJusqu\'à la fin du mois, profitez de conditions spéciales sur une sélection de luminaires.'}),MB('produit',{pid:10}),MB('bouton',{v:'J\'en profite',href:''})]},
+ {id:'t3',name:'Relance de devis',subject:'Votre devis Avenir Origin',pre:'Avez-vous pu étudier notre proposition ?',blocks:[MB('texte',{v:'Bonjour {prenom},\n\nAvez-vous pu étudier notre proposition ? Je reste à votre disposition pour l\'ajuster si besoin.\n\nBien cordialement,'}),MB('texte',{v:'{signature}'})]},
+ {id:'t4',name:'Invitation à la boutique',subject:'Votre accès à la boutique Avenir Origin',pre:'Commandez en ligne à vos conditions',blocks:[MB('titre',{v:'Commandez en ligne, 24 h / 24'}),MB('texte',{v:'Bonjour {prenom},\n\nVotre espace client vous permet de commander, retrouver vos devis et télécharger vos factures.'}),MB('bouton',{v:'Accéder à la boutique',href:''})]}];
+S.mauto={since:null,relance:{on:false,days:10,subject:'Votre devis {numero}',text:'Bonjour {prenom},\n\nAvez-vous pu étudier notre devis {numero} ? Je reste à votre disposition pour toute question ou pour l\'ajuster.\n\nBien cordialement,\n{signature}'},
+ merci:{on:false,days:3,subject:'Merci pour votre commande',text:'Bonjour {prenom},\n\nMerci pour votre commande {numero}. Votre avis nous aide beaucoup : en un clic, dites-nous ce que vous en avez pensé.\n\nÀ bientôt,\n{signature}',avis:''},
+ bienvenue:{on:false,days:0,subject:'Bienvenue chez Avenir Origin',text:'Bonjour {prenom},\n\nBienvenue ! Votre espace client est prêt : commandes, devis et factures au même endroit.\n\n{signature}'}};
+let MT='camp',MED=null,MST={},MUNSUB=new Set(),MPING=null,MVIEW='desk';
+const mShop=()=>location.origin+location.pathname;
+const mAbs=src=>!src?'':/^https?:/.test(src)?src:mShop().replace(/[^/]*$/,'')+src;
+const mMonth=()=>new Date().toLocaleDateString('fr-FR',{month:'long'});
+/* --- Audience : tiers, contacts et listes importées, avec l'accord marketing --- */
+function mPeople(){const m=new Map(),add=(o)=>{const e=String(o.email||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))return;const x=m.get(e);if(x){if(!x.phone&&o.phone)x.phone=o.phone;return}m.set(e,{...o,email:e})};
+ S.clients.forEach(c=>{const pro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c)),buyer=S.orders.some(o=>o.client===c.id)||(S.vdocs||[]).some(d=>d.client===c.id&&d.t==='F'&&d.num);
+  CT(c).forEach(p=>add({email:p.email,name:[p.prenom,p.nom].filter(Boolean).join(' '),prenom:p.prenom||'',nom:p.nom||'',societe:c.name,phone:p.mobile||p.tel||'',client:c.id,pro,buyer,type:c.type,stage:c.stage,city:c.city||'',optin:p.optin||'',src:'contact',ref:{c:c.id,p:p.id}}));
+  add({email:c.email,name:c.name,prenom:pro?'':String(c.name||'').split(' ')[0],nom:'',societe:pro?c.name:'',phone:c.tel||'',client:c.id,pro,buyer,type:c.type,stage:c.stage,city:c.city||'',optin:c.optin||'',src:'tiers',ref:{c:c.id}})});
+ S.mlists.forEach(L=>(L.members||[]).forEach((x,i)=>add({email:x.email,name:[x.prenom,x.nom].filter(Boolean).join(' ')||x.societe||x.email,prenom:x.prenom||'',nom:x.nom||'',societe:x.societe||'',phone:x.tel||'',client:null,pro:!!x.societe,buyer:false,type:x.societe?'Pro':'Particulier',stage:'Liste',city:'',optin:x.optin||'',src:'liste',list:L.id,ref:{l:L.id,i}})));
+ return[...m.values()]}
+/* RGPD : un particulier doit avoir dit oui (sauf client existant) ; un pro peut être contacté pour son métier tant qu'il n'a pas dit non */
+const mCan=p=>MUNSUB.has(p.email)?[false,'Désinscrit']:p.optin==='non'?[false,'A refusé']:p.optin==='oui'?[true,'Accord donné']:p.pro?[true,'Professionnel (B2B)']:p.buyer?[true,'Client existant']:[false,'Accord manquant'];
+const mSegDef=()=>({type:'Tous',stage:'Toutes',city:'',cat:'Toutes',list:'',only:true});
+function mSeg(g){g=g||mSegDef();const ct=norm(g.city||'');return mPeople().filter(p=>(g.type==='Tous'||(g.type==='Pro'?p.pro:!p.pro))&&(g.stage==='Toutes'||p.stage===g.stage)&&(!ct||norm(p.city).includes(ct))&&(!g.list||(g.list==='tiers'?p.src!=='liste':p.list===g.list))&&(g.cat==='Toutes'||(p.client&&S.orders.some(o=>o.client===p.client&&o.lines.some(l=>(P(l.pid)||{}).cat===g.cat))))&&(!g.only||mCan(p)[0]))}
+/* --- Rendu de l'e-mail (tableaux + styles en ligne : lisible dans toutes les messageries) --- */
+const mFill=(s,p,extra)=>String(s||'').replace(/\{(prenom|nom|societe|mois|signature|numero|lien)\}/g,(m,k)=>k==='mois'?mMonth():k==='signature'?((me()||{}).name||S.soc.dirigeant||'')+'\n'+S.soc.nom:k==='prenom'?(p&&p.prenom)||'':k==='nom'?(p&&p.nom)||'':k==='societe'?(p&&p.societe)||'':(extra&&extra[k])||'');
+function mBlock(b,p,col){const T=x=>esc(mFill(x,p)).replace(/\n/g,'<br>');
+ if(b.t==='titre')return`<tr><td style="padding:8px 32px 4px;font:700 24px/1.25 Georgia,serif;color:#2b2a27">${T(b.v)}</td></tr>`;
+ if(b.t==='texte')return`<tr><td style="padding:8px 32px;font:16px/1.6 Arial,sans-serif;color:#3b3a36">${T(b.v)}</td></tr>`;
+ if(b.t==='image')return b.src?`<tr><td style="padding:8px 32px">${b.href?`<a href="${esc(b.href)}">`:''}<img src="${esc(mAbs(b.src))}" alt="${esc(b.alt||'')}" width="536" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:8px">${b.href?'</a>':''}</td></tr>`:'';
+ if(b.t==='produit'){const x=P(+b.pid);if(!x)return'';const pro=p&&p.pro&&+S.soc.remisePro>0,pu=x.price*(pro?1-S.soc.remisePro/100:1),link=mShop()+'#produit-'+x.id;
+  return`<tr><td style="padding:10px 32px"><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px"><tr>${x.img?`<td width="140" style="padding:12px"><a href="${esc(link)}"><img src="${esc(mAbs(x.img))}" alt="${esc(x.name)}" width="116" style="display:block;width:116px;height:auto;border:0;border-radius:6px"></a></td>`:''}<td style="padding:12px;font:15px/1.45 Arial,sans-serif;color:#3b3a36"><div style="font-weight:700;color:#2b2a27">${esc(x.name)}</div><div style="color:#8a8579;font-size:13px">${esc(x.ref||'')}</div><div style="margin:8px 0;font-size:18px;font-weight:700;color:${col}">${eur(pu)} HT${pro?' <span style="font-size:12px;color:#8a8579;font-weight:400">prix pro</span>':''}</div><a href="${esc(link)}" style="color:${col};font-weight:700;text-decoration:none">Voir le produit →</a></td></tr></table></td></tr>`}
+ if(b.t==='bouton')return`<tr><td style="padding:14px 32px" align="center"><a href="${esc(b.href||mShop())}" style="display:inline-block;background:${col};color:#ffffff;font:700 16px Arial,sans-serif;text-decoration:none;padding:14px 26px;border-radius:10px">${esc(mFill(b.v||'En savoir plus',p))}</a></td></tr>`;
+ if(b.t==='sep')return`<tr><td style="padding:12px 32px"><div style="border-top:1px solid #e8e1d3"></div></td></tr>`;
+ return''}
+function mHtml(c,p){const s=S.msets,col=/^#[0-9a-f]{3,8}$/i.test(s.color||'')?s.color:'#8a6d3b',soc=S.soc,addr=[soc.adresse,[soc.cp,soc.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+ return`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(mFill(c.subject,p))}</title></head><body style="margin:0;padding:0;background:#f6f1e7">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">${esc(mFill(c.pre||'',p))}</div>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f6f1e7"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:14px">
+<tr><td style="padding:24px 32px 8px;border-bottom:3px solid ${col}">${soc.logo?`<img src="${esc(soc.logo)}" alt="${esc(soc.nom)}" height="40" style="display:block;height:40px;width:auto;border:0">`:`<span style="font:700 22px Georgia,serif;color:#2b2a27">${esc(soc.nom)}</span>`}</td></tr>
+${(c.blocks||[]).map(b=>mBlock(b,p,col)).join('')}
+<tr><td style="padding:24px 32px;font:12px/1.5 Arial,sans-serif;color:#8a8579;border-top:1px solid #efe9dc">${esc(soc.nom)}${soc.forme?' · '+esc(soc.forme):''}${addr?' · '+esc(addr):''}${soc.siren?' · SIREN '+esc(soc.siren):''}<br>${s.footer?esc(s.footer)+'<br>':''}Vous recevez cet e-mail en tant que client ou contact professionnel d'${esc(soc.nom)}. <a href="{{DESINSCRIPTION}}" style="color:#8a8579">Se désinscrire</a></td></tr>
+</table></td></tr></table></body></html>`}
+const mPreview=c=>mHtml(c,{prenom:'Claire',nom:'Duval',societe:'Hôtel Les Pins',pro:true}).replace(/\{\{DESINSCRIPTION\}\}/g,'#');
+/* --- Écrans --- */
+const MTABS=[['camp','Campagnes'],['ctc','Contacts & accord'],['tpl','Modèles'],['auto','Automatiques'],['sms','SMS'],['set','Réglages']];
+mkt=function(){const w=rightOf('mkt')==='w';if(MED)return mEditor();
+ const head=`<h2>E-mailing</h2><p class="sub">Campagnes e-mail et SMS à vos clients et contacts, avec désinscription en un clic et statistiques. ${window.AO_MAIL?'Envoi réel par Brevo (300 e-mails par jour en gratuit).':'Maquette : les envois sont simulés.'}</p>
+ <div class="tools" role="tablist">${MTABS.map(([k,l])=>`<button data-mt="${k}" class="${MT===k?'pri':''}" role="tab" aria-selected="${MT===k}">${l}</button>`).join('')}</div>`;
+ return head+({camp:mCampView,ctc:mCtcView,tpl:mTplView,auto:mAutoView,sms:mSmsView,set:mSetView}[MT]||mCampView)(w)};
+function mCampView(w){const L=[...S.mcamps].sort((a,b)=>new Date(b.created)-new Date(a.created));
+ const st=c=>MST[c.id]||{},pc=(n,d)=>d?Math.round(n/d*100)+' %':'—';
+ return`${w?'<div class="row"><button class="pri" data-mx="new">Nouvelle campagne</button><button data-mx="stats">Actualiser les statistiques</button></div>':''}
+ <div class="scroll"><table class="stack"><thead><tr><th>Campagne</th><th>Statut</th><th class="num">Destinataires</th><th class="num">Envoyés</th><th class="num">Ouverts</th><th class="num">Clics</th><th class="num">Désinscrits</th><th class="num">CA 14 j</th><th></th></tr></thead><tbody>${L.map(c=>{const s=st(c),env=s.envoyes??(c.status==='Envoyée'?c.count:0),im=mImpact(c);
+  return`<tr><td><b>${esc(c.name)}</b><br><small class="est">${esc(c.subject)}</small></td><td>${vDot(c.status==='Envoyée'?(s.attente?'En cours':'Envoyée'):c.status)}${c.when&&c.status==='Programmée'?'<br><small class="est">'+new Date(c.when).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})+'</small>':''}</td><td class="num">${c.count||'—'}</td><td class="num">${env||'—'}${s.attente?` <small class="est">(+${s.attente} en file)</small>`:''}</td><td class="num">${s.ouverts!=null?s.ouverts+' · '+pc(s.ouverts,env):'—'}</td><td class="num">${s.clics!=null?s.clics+' · '+pc(s.clics,env):'—'}</td><td class="num">${s.desinscrits||0}</td><td class="num">${im.length?eur(im.reduce((a,o)=>a+ht(o),0))+' <small class="est">('+im.length+' cde)</small>':'—'}</td><td style="white-space:nowrap">${c.status==='Brouillon'||c.status==='Programmée'?`<button data-mx="edit" data-v="${c.id}" style="min-height:36px">Modifier</button>`:''} <button data-mx="dup" data-v="${c.id}" style="min-height:36px">Dupliquer</button></td></tr>`}).join('')||'<tr><td colspan="9" class="est">Aucune campagne. Cliquez sur « Nouvelle campagne » ou partez d\'un modèle.</td></tr>'}</tbody></table></div>
+ <p class="est">Ouverts = personnes ayant affiché les images de l'e-mail (certaines messageries les bloquent : le vrai chiffre est souvent plus haut). CA 14 j = commandes des destinataires dans les 14 jours suivant l'envoi.</p>`}
+function mImpact(c){if(!c.sentAt||!c.to)return[];const t0=new Date(c.sentAt);return S.orders.filter(o=>c.to.includes(o.client)&&o.date>=t0&&(o.date-t0)/864e5<=14)}
+function mEditor(){const c=MED,cats=['Toutes',...new Set(S.products.map(p=>p.cat))],g=c.seg||(c.seg=mSegDef()),n=mSeg(g).length;
+ const sel=(k,opts,lab)=>`<label class="fld" style="margin:0"><span style="font-size:13px">${lab}</span><select data-ms="${k}">${opts.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${esc(v)}" ${String(g[k])===String(v)?'selected':''}>${esc(l)}</option>`}).join('')}</select></label>`;
+ const bl=(b,i)=>{const mv=`<span style="white-space:nowrap"><button type="button" data-mb="up" data-v="${i}" aria-label="Monter">↑</button><button type="button" data-mb="down" data-v="${i}" aria-label="Descendre">↓</button><button type="button" data-mb="del" data-v="${i}" aria-label="Supprimer">✕</button></span>`,lab={titre:'Titre',texte:'Texte',image:'Image',produit:'Produit',bouton:'Bouton',sep:'Séparateur'}[b.t];
+  const f=b.t==='titre'?`<input data-mf="v" data-i="${i}" value="${esc(b.v||'')}">`:b.t==='texte'?`<textarea data-mf="v" data-i="${i}" rows="4">${esc(b.v||'')}</textarea>`:b.t==='image'?`<input data-mf="src" data-i="${i}" placeholder="Adresse de l'image (https://…)" value="${esc(b.src||'')}"><input data-mf="href" data-i="${i}" placeholder="Lien au clic (facultatif)" value="${esc(b.href||'')}">`:b.t==='produit'?`<select data-mf="pid" data-i="${i}">${S.products.map(p=>`<option value="${p.id}" ${+b.pid===p.id?'selected':''}>${esc((p.ref?p.ref+' · ':'')+p.name)}</option>`).join('')}</select>`:b.t==='bouton'?`<input data-mf="v" data-i="${i}" placeholder="Texte du bouton" value="${esc(b.v||'')}"><input data-mf="href" data-i="${i}" placeholder="Lien (vide = la boutique)" value="${esc(b.href||'')}">`:'';
+  return`<div class="box" style="padding:10px 12px;margin:0 0 8px"><div class="row" style="justify-content:space-between;margin:0 0 6px"><b>${lab}</b>${mv}</div>${f}</div>`};
+ return`<h2>${c.status==='Brouillon'&&!S.mcamps.some(x=>x.id===c.id)?'Nouvelle campagne':'Campagne : '+esc(c.name)}</h2>
+ <div class="g2" style="align-items:start"><div>
+  <div class="box"><h3>1. Destinataires : <span id="mcount">${n}</span> personne(s)</h3><div class="g3">${sel('type',['Tous','Pro','Particulier'],'Type')}${sel('stage',['Toutes','Prospect','Client','Fidèle','Liste'],'Étape')}${sel('cat',cats,'A acheté dans')}</div>
+   <div class="g2">${sel('list',[['','Tiers, contacts et listes'],['tiers','Tiers et contacts seulement'],...S.mlists.map(L=>[L.id,'Liste : '+L.name])],'Origine')}<label class="fld" style="margin:0"><span style="font-size:13px">Ville contient</span><input data-ms="city" value="${esc(g.city||'')}"></label></div>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-ms="only" ${g.only!==false?'checked':''}> Seulement les personnes autorisées (RGPD) — recommandé</label></div>
+  <div class="box" style="margin-top:12px"><h3>2. Message</h3><div class="fld"><label for="mc_n">Nom interne</label><input id="mc_n" data-mc="name" value="${esc(c.name||'')}" placeholder="ex. Nouveautés décembre"></div><div class="fld"><label for="mc_s">Objet</label><input id="mc_s" data-mc="subject" value="${esc(c.subject||'')}" placeholder="ex. {prenom}, nos nouveautés de {mois}"></div><div class="fld"><label for="mc_p">Texte d'aperçu (affiché après l'objet)</label><input id="mc_p" data-mc="pre" value="${esc(c.pre||'')}"></div>
+   <p class="est">Champs automatiques : {prenom} {nom} {societe} {mois} {signature}</p>
+   <div id="mblocks">${(c.blocks||[]).map(bl).join('')}</div>
+   <div class="row">${[['titre','+ Titre'],['texte','+ Texte'],['produit','+ Produit'],['image','+ Image'],['bouton','+ Bouton'],['sep','+ Séparateur']].map(([t,l])=>`<button type="button" data-mb="add" data-v="${t}">${l}</button>`).join('')}</div></div>
+  <div class="box" style="margin-top:12px"><h3>3. Envoi</h3><div class="row"><button class="pri" data-mx="save">Enregistrer</button><button data-mx="test">M'envoyer un test</button><button data-mx="tpl">Garder comme modèle</button><button data-mx="back">Fermer</button></div>
+   <div class="row" style="align-items:end"><label class="fld" style="margin:0"><span style="font-size:13px">Programmer (facultatif)</span><input type="datetime-local" id="mc_w" value="${c.when?new Date(new Date(c.when)-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):''}"></label><button class="acc" data-mx="send">Envoyer à ${n} personne(s)</button></div>
+   <p class="est" id="mc_msg">${n>290?`Au-delà de 300 e-mails par jour (forfait gratuit), l'envoi s'étale : environ ${Math.ceil(n/290)} jours.`:''}</p></div>
+ </div><div style="position:sticky;top:10px"><div class="row"><button data-mv="desk" class="${MVIEW==='desk'?'pri':''}">Ordinateur</button><button data-mv="mob" class="${MVIEW==='mob'?'pri':''}">Mobile</button></div><iframe id="mprev" title="Aperçu de l'e-mail" sandbox="" style="width:${MVIEW==='mob'?'380px':'100%'};height:720px;border:1px solid var(--line);border-radius:12px;background:#fff" srcdoc="${esc(mPreview(c))}"></iframe></div></div>`}
+let mPrevT=null;const mRefresh=()=>{clearTimeout(mPrevT);mPrevT=setTimeout(()=>{const f=$('#mprev');if(f&&MED)f.srcdoc=mPreview(MED);const n=$('#mcount');if(n&&MED)n.textContent=mSeg(MED.seg).length},250)};
+function mCtcView(w){const L=mPeople(),q=norm(MQ||'');const F=L.filter(p=>!q||norm([p.name,p.email,p.societe,p.city].join(' ')).includes(q));const ok=L.filter(p=>mCan(p)[0]).length;
+ return`<p class="sub">${L.length} adresse(s) e-mail · <b>${ok}</b> peuvent recevoir vos campagnes · ${MUNSUB.size} désinscrite(s)</p>
+ <div class="tools"><input type="search" data-mq placeholder="Nom, e-mail, société…" value="${esc(MQ||'')}" style="max-width:260px">${w?`<label class="btn">Importer une liste (Excel)<input type="file" class="vh" id="mimp" accept=".xlsx,.xls,.csv,text/csv"></label><button data-act="exx" data-v="mcontacts">Modèle Excel</button>`:''}</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Nom</th><th>E-mail</th><th>Société</th><th>Accord marketing</th><th>Peut recevoir</th><th>Origine</th></tr></thead><tbody>${F.slice(0,400).map(p=>{const[c,why]=mCan(p);return`<tr><td>${esc(p.name)}</td><td>${esc(p.email)}</td><td>${esc(p.societe||'')}</td><td>${w&&!MUNSUB.has(p.email)?`<select data-mo='${esc(JSON.stringify(p.ref))}' style="width:auto"><option value="" ${!p.optin?'selected':''}>Non renseigné</option><option value="oui" ${p.optin==='oui'?'selected':''}>Oui</option><option value="non" ${p.optin==='non'?'selected':''}>Non</option></select>`:esc(p.optin||'—')}</td><td>${vDot(c?'Accepté':why==='Accord manquant'?'Brouillon':'Refusé').replace(/Accepté|Brouillon|Refusé/,why)}</td><td>${p.src==='liste'?'Liste : '+esc((S.mlists.find(x=>x.id===p.list)||{}).name||''):p.src==='contact'?'Contact':'Tiers'}</td></tr>`}).join('')||'<tr><td colspan="6" class="est">Aucune adresse.</td></tr>'}</tbody></table></div>
+ ${S.mlists.length?`<h3 style="margin-top:16px">Listes importées</h3><div class="lines">${S.mlists.map(L=>`<div><span>${esc(L.name)} · ${L.members.length} adresse(s)</span>${w?`<button data-mx="dellist" data-v="${esc(L.id)}" style="min-height:36px">Supprimer la liste</button>`:''}</div>`).join('')}</div>`:''}
+ <p class="est">Règle appliquée (RGPD / CNIL) : un professionnel peut recevoir des offres liées à son métier tant qu'il n'a pas refusé ; un particulier doit avoir donné son accord, sauf s'il est déjà client (produits similaires). Chaque e-mail contient un lien de désinscription ; une personne désinscrite n'est plus jamais ciblée.</p>`}
+let MQ='';
+function mTplView(w){return`<p class="sub">Partez d'un modèle : il devient une nouvelle campagne que vous modifiez librement.</p><div class="g2">${S.mtpls.map(t=>`<div class="box"><h3>${esc(t.name)}</h3><p class="est">${esc(t.subject)}</p><div class="row">${w?`<button class="pri" data-mx="fromtpl" data-v="${esc(t.id)}">Utiliser</button>`:''}<button data-mx="prevtpl" data-v="${esc(t.id)}">Aperçu</button>${w&&!/^t[1-4]$/.test(t.id)?`<button data-mx="deltpl" data-v="${esc(t.id)}">Supprimer</button>`:''}</div></div>`).join('')}</div>`}
+function mAutoView(w){const A=S.mauto,card=(k,t,desc,extra)=>{const x=A[k];return`<div class="box"><h3>${t}</h3><p class="est">${desc}</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-ma="${k}.on" ${x.on?'checked':''} ${w?'':'disabled'}> Activé</label>
+ ${k!=='bienvenue'?`<div class="fld"><label>Délai (jours)</label><input type="number" min="0" max="60" data-ma="${k}.days" value="${x.days}" ${w?'':'disabled'}></div>`:''}<div class="fld"><label>Objet</label><input data-ma="${k}.subject" value="${esc(x.subject)}" ${w?'':'disabled'}></div><div class="fld"><label>Texte</label><textarea rows="6" data-ma="${k}.text" ${w?'':'disabled'}>${esc(x.text)}</textarea></div>${extra||''}<div class="row"><button data-mx="autotest" data-v="${k}">M'envoyer un test</button></div></div>`};
+ return`<p class="sub">Envoyés tout seuls, une seule fois par personne, uniquement pour ce qui arrive après leur activation${A.since?' (depuis le '+new Date(A.since).toLocaleDateString('fr-FR')+')':''}. Champs : {prenom} {numero} {signature}.</p><div class="g3" style="align-items:start">
+ ${card('relance','Relance de devis','Un devis « Envoyé » sans réponse après le délai : relance polie au contact du devis.')}
+ ${card('merci','Merci après commande + avis','Quelques jours après une commande (boutique « Payée » ou commande saisie), un merci avec un lien pour donner son avis.',`<div class="fld"><label>Lien pour l'avis (Google, Trustpilot…)</label><input data-ma="merci.avis" value="${esc(A.merci.avis||'')}" placeholder="https://g.page/r/…" ${w?'':'disabled'}></div>`)}
+ ${card('bienvenue','Bienvenue nouveau client','À la création d\'un compte client sur la boutique (ou d\'une invitation).')}</div>
+ <p class="est">Les automatismes tournent dès qu'un membre de l'équipe a la gestion ouverte (vérification toutes les heures).</p>`}
+function mSmsView(w){const g=MSMS.seg||(MSMS.seg=mSegDef()),L=mSeg(g).filter(p=>p.phone),len=(MSMS.text||'').length+(MSMS.mk?11:0),parts=Math.max(1,Math.ceil(len/160));const cr=MPING&&MPING.plans?(MPING.plans.find(p=>/sms/i.test(p.type+p.creditsType))||{}).credits:null;
+ return`<p class="sub">SMS payants au message, par Brevo (crédits achetés à l'avance, sans abonnement). ${cr!=null?'Crédits SMS restants : <b>'+cr+'</b>.':''}</p>
+ <div class="g2" style="align-items:start"><div class="box"><h3>Destinataires : ${L.length} (avec un mobile)</h3><div class="g3"><label class="fld" style="margin:0"><span style="font-size:13px">Type</span><select data-mss="type">${['Tous','Pro','Particulier'].map(o=>`<option ${g.type===o?'selected':''}>${o}</option>`).join('')}</select></label><label class="fld" style="margin:0"><span style="font-size:13px">Ville</span><input data-mss="city" value="${esc(g.city||'')}"></label><label class="fld" style="margin:0"><span style="font-size:13px">Ou un seul numéro</span><input data-msx="one" value="${esc(MSMS.one||'')}" placeholder="06…"></label></div>
+  <p class="est">${L.slice(0,30).map(p=>esc(p.name)).join(' · ')}${L.length>30?' …':''}</p></div>
+ <div class="box"><h3>Message</h3><textarea data-msx="text" rows="5" maxlength="600" placeholder="ex. Avenir Origin : -15 % sur les dalles LED jusqu'à samedi.">${esc(MSMS.text||'')}</textarea><p class="est">${len} caractère(s) · ${parts} SMS par destinataire · environ ${((MSMS.one?1:L.length)*parts*0.045).toFixed(2).replace('.',',')} € (≈ 4,5 cts le SMS)</p>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-msx="mk" ${MSMS.mk?'checked':''}> Message commercial (ajoute « STOP 36173 », obligatoire ; envoi de 8 h à 20 h en semaine)</label>
+  <div class="row">${w?`<button class="acc" data-mx="sms">Envoyer ${MSMS.one?'au numéro':'à '+L.length+' personne(s)'}</button>`:''}</div><p class="est" id="msms_msg"></p></div></div>`}
+let MSMS={};
+function mSetView(w){const s=S.msets,d=w?'':'disabled',st=MPING;
+ return`<div class="g2" style="align-items:start"><div class="box"><h3>Expéditeur</h3><div class="fld"><label>Nom affiché</label><input data-mz="fromName" value="${esc(s.fromName)}" ${d}></div><div class="fld"><label>Adresse d'envoi</label><input data-mz="fromEmail" value="${esc(s.fromEmail)}" ${d}></div><div class="fld"><label>Réponses envoyées à</label><input data-mz="replyTo" value="${esc(s.replyTo)}" ${d}></div><div class="fld"><label>Couleur des e-mails</label><input type="color" data-mz="color" value="${esc(s.color)}" ${d}></div><div class="fld"><label>Ligne de pied de page (facultatif)</label><input data-mz="footer" value="${esc(s.footer||'')}" placeholder="ex. Showroom ouvert du lundi au vendredi, 8 h – 18 h" ${d}></div><div class="fld"><label>Nom d'expéditeur des SMS (11 lettres ou chiffres)</label><input data-mz="smsSender" maxlength="11" value="${esc(s.smsSender)}" ${d}></div></div>
+ <div class="box"><h3>Connexion Brevo</h3>${!window.AO_MAIL?'<p class="est">Disponible dans la version en ligne.</p>':st?(st.ok?`<p>${vDot('Accepté').replace('Accepté','Connecté')} ${esc(st.company||st.email||'')}</p><p class="est">E-mails envoyés aujourd'hui : <b>${st.sentToday}</b> / ${st.daily} · ${(st.plans||[]).map(p=>esc(p.type)+' : '+esc(p.credits)+' '+esc(p.creditsType||'')).join(' · ')}</p>`:`<p>${vDot('Refusé').replace('Refusé','Non connecté')}</p><p class="est">${esc(st.error||'')}</p>`):'<p class="est">Vérification…</p>'}
+ <button data-mx="ping">Vérifier la connexion</button><button data-mx="runq">Envoyer la file maintenant</button>
+ <p class="est">L'adresse d'envoi doit appartenir au domaine déclaré dans Brevo (avenir-origin.com). Voir l'Aide → E-mailing pour la mise en service pas à pas.</p></div></div>`}
+/* --- Actions --- */
+const mNew=o=>Object.assign({id:'c'+Date.now().toString(36),name:'',subject:'',pre:'',blocks:[MB('titre',{v:''}),MB('texte',{v:'Bonjour {prenom},\n\n'})],seg:mSegDef(),status:'Brouillon',created:new Date(),count:0},o||{});
+function mOpen(c){MED=JSON.parse(JSON.stringify(c));$('#view').innerHTML=mEditor();window.scrollTo(0,0)}
+function mSaveEd(){const c=MED;c.name=c.name||c.subject||'Campagne sans nom';const w=$('#mc_w');c.when=w&&w.value?new Date(w.value):null;const i=S.mcamps.findIndex(x=>x.id===c.id);if(i>=0)S.mcamps[i]=JSON.parse(JSON.stringify(c));else S.mcamps.push(JSON.parse(JSON.stringify(c)));(typeof saveSoon==='function'&&saveSoon())}
+function mRows(c,people,kind){const s=S.msets;return people.map(p=>({kind,campaign:c.id,to_email:p.email,to_name:p.name||null,client_id:p.client||null,from_name:s.fromName,from_email:s.fromEmail,reply_to:s.replyTo||null,subject:mFill(c.subject,p),html:mHtml(c,p),send_after:(c.when&&new Date(c.when)>new Date()?new Date(c.when):new Date()).toISOString(),by_who:(me()||{}).name||''}))}
+async function mSend(test){const c=MED;if(!c.subject.trim())return toast('Ajoutez un objet');if(!(c.blocks||[]).length)return toast('Le message est vide');mSaveEd();
+ if(test){const em=(me()||{}).email;if(!em)return toast('Adresse inconnue');if(!window.AO_MAIL)return toast('Maquette : test simulé vers '+em);try{await window.AO_MAIL.enqueue(mRows(c,[{email:em,name:(me()||{}).name,prenom:String((me()||{}).name||'').split(' ')[0],pro:true}],'test').map(r=>({...r,subject:'[TEST] '+r.subject,send_after:new Date().toISOString()})));await window.AO_MAIL.run();toast('Test envoyé à '+em)}catch(e){toast('Test impossible : '+(e.message||e))}return}
+ const people=mSeg(c.seg);if(!people.length)return toast('Aucun destinataire');const b=document.querySelector('[data-mx="send"]');
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : envoyer à '+people.length+' personne(s)'+(c.when?' le '+new Date(c.when).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'');return}
+ b.disabled=true;
+ if(window.AO_MAIL){try{const rows=mRows(c,people,'campagne');for(let i=0;i<rows.length;i+=50){await window.AO_MAIL.enqueue(rows.slice(i,i+50));$('#mc_msg').textContent='Mise en file… '+Math.min(i+50,rows.length)+' / '+rows.length}if(!c.when||new Date(c.when)<=new Date())window.AO_MAIL.run().catch(()=>{})}catch(e){b.disabled=false;return toast('Envoi impossible : '+(e.message||e))}}
+ const x=S.mcamps.find(y=>y.id===c.id);x.status=c.when&&new Date(c.when)>new Date()?'Programmée':'Envoyée';x.count=people.length;x.to=[...new Set(people.map(p=>p.client).filter(Boolean))];x.sentAt=c.when&&new Date(c.when)>new Date()?new Date(c.when):new Date();
+ MED=null;MT='camp';renderAdm();toast(window.AO_MAIL?(x.status==='Programmée'?'Campagne programmée':'Campagne en cours d\'envoi : '+people.length+' e-mail(s)'):'Maquette : envoi simulé à '+people.length+' personne(s)')}
+async function mLoadStats(){if(!window.AO_MAIL)return;try{const r=await window.AO_MAIL.stats();MST={};(r||[]).forEach(x=>MST[x.campaign]=x);MUNSUB=new Set(await window.AO_MAIL.unsubs());if(S.mode==='adm'&&S.tab==='mkt'&&!MED)renderAdm()}catch(e){}}
+async function mPing(){if(!window.AO_MAIL)return;MPING=null;if(S.tab==='mkt'&&!MED)renderAdm();try{MPING=await window.AO_MAIL.ping()}catch(e){MPING={ok:false,error:e.message||String(e)}}if(S.tab==='mkt'&&!MED)renderAdm()}
+/* --- Automatiques (une seule fois par document / personne, seulement après activation) --- */
+function mAutoMail(k,p,extra,campaign){const A=S.mauto[k],s=S.msets,txt=mFill(A.text,p,extra),c={subject:A.subject,pre:'',blocks:[MB('texte',{v:txt}),...(k==='merci'&&A.avis?[MB('bouton',{v:'Donner mon avis',href:A.avis})]:[])]};
+ return{kind:'auto',campaign,to_email:p.email,to_name:p.name||null,client_id:p.client||null,from_name:s.fromName,from_email:s.fromEmail,reply_to:s.replyTo||null,subject:mFill(A.subject,p,extra),html:mHtml(c,p),send_after:new Date().toISOString(),by_who:'Automatique'}}
+async function mAutoRun(){if(!window.AO_MAIL||!S.me||S.mode!=='adm')return;const A=S.mauto;if(!A.since||!(A.relance.on||A.merci.on||A.bienvenue.on))return;const since=new Date(A.since),now=Date.now(),rows=[],ppl=mPeople(),byClient=id=>ppl.find(p=>p.client===id&&p.src==='contact')||ppl.find(p=>p.client===id);let ch=false;
+ if(A.relance.on)(S.vdocs||[]).forEach(d=>{if(d.t!=='D'||d.relanceAt||vStat(d)!=='Envoyé')return;const sent=new Date(d.sent||d.date);if(sent<since||now-sent<A.relance.days*864e5)return;const p=(d.contact&&ppl.find(x=>x.client===d.client&&x.name===d.contact))||byClient(d.client);if(!p||MUNSUB.has(p.email))return;rows.push(mAutoMail('relance',p,{numero:d.num},'auto-relance'));d.relanceAt=new Date();ch=true});
+ if(A.merci.on){S.orders.forEach(o=>{if(o.thx||!['Payée','En préparation','Expédiée','Livrée'].includes(o.status))return;const t=new Date(o.date);if(t<since||now-t<A.merci.days*864e5)return;const p=byClient(o.client);if(!p||MUNSUB.has(p.email))return;rows.push(mAutoMail('merci',p,{numero:String(o.id)},'auto-merci'));o.thx=true;ch=true});
+  (S.vdocs||[]).forEach(d=>{if(d.t!=='C'||d.thx||vStat(d)==='Annulée')return;const t=new Date(d.date);if(t<since||now-t<A.merci.days*864e5)return;const p=byClient(d.client);if(!p||MUNSUB.has(p.email))return;rows.push(mAutoMail('merci',p,{numero:d.num},'auto-merci'));d.thx=true;ch=true})}
+ if(A.bienvenue.on&&window.cloud&&cloud.members){A.welcomed=A.welcomed||[];cloud.members.filter(m=>['Client','Client pro'].includes(m.role)&&m.email&&new Date(m.created_at||0)>=since&&!A.welcomed.includes(m.email.toLowerCase())).forEach(m=>{const e=m.email.toLowerCase();if(MUNSUB.has(e))return;const p=ppl.find(x=>x.email===e)||{email:e,name:m.name||'',prenom:String(m.name||'').split(' ')[0],pro:m.role==='Client pro'};rows.push(mAutoMail('bienvenue',p,{},'auto-bienvenue'));A.welcomed.push(e);ch=true})}
+ if(!rows.length)return;try{await window.AO_MAIL.enqueue(rows);window.AO_MAIL.run().catch(()=>{});if(ch)(typeof saveSoon==='function'&&saveSoon())}catch(e){}}
+setInterval(()=>mAutoRun(),3600e3);
+/* --- Import d'une liste (Modèle Excel) --- */
+EX.mcontacts={title:'Liste de contacts pour l\'e-mailing',file:'exemple-contacts-emailing.csv',xfile:'modele-contacts-emailing.xlsx',widths:[30,16,18,26,16,14],
+ cols:[['email','Adresse e-mail (obligatoire, une par ligne)','jean.dupont@exemple.fr','Oui'],['prenom','Prénom','Jean','Non'],['nom','Nom','DUPONT','Non'],['societe','Société (rempli = professionnel)','Électricité Dupont','Non'],['telephone','Mobile, pour les SMS','06 12 34 56 78','Non'],['consentement','oui = accord donné, non = refus, vide = non renseigné','oui','Non']],
+ rules:'Séparateur point-virgule. Une adresse par ligne. Pour un particulier, n\'importez que des personnes qui ont donné leur accord (consentement = oui). Le fichier crée une liste « Import du … » dans Contacts & accord.',
+ csv:()=>'email;prenom;nom;societe;telephone;consentement\njean.dupont@exemple.fr;Jean;DUPONT;Électricité Dupont;06 12 34 56 78;oui\nmarie.martin@exemple.fr;Marie;MARTIN;;06 98 76 54 32;oui',
+ run:t=>mImport(t)};
+function mImport(text){const rows=text.split(/\r?\n/).map(r=>r.split(';').map(x=>x.trim())).filter(r=>r.join(''));if(rows[0]&&/^e-?mail$/i.test(rows[0][0]))rows.shift();
+ const mem=[],seen=new Set();rows.forEach(f=>{const e=String(f[0]||'').toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||seen.has(e))return;seen.add(e);mem.push({email:e,prenom:f[1]||'',nom:f[2]||'',societe:f[3]||'',tel:f[4]||'',optin:/^(oui|yes|1|x)$/i.test(f[5]||'')?'oui':/^(non|no|0)$/i.test(f[5]||'')?'non':''})});
+ if(!mem.length)return toast('Aucune adresse valide dans le fichier');S.mlists.push({id:'l'+Date.now().toString(36),name:'Import du '+new Date().toLocaleDateString('fr-FR'),members:mem});MT='ctc';renderAdm();toast(mem.length+' adresse(s) importée(s)')}
+/* --- Événements --- */
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-mt],[data-mx],[data-mb],[data-mv]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.mt){MT=b.dataset.mt;MED=null;renderAdm();if(MT==='camp')mLoadStats();if(MT==='set'||MT==='sms')mPing();if(MT==='ctc')mLoadStats();return}
+ if(b.dataset.mv){MVIEW=b.dataset.mv;const f=$('#mprev');if(f)f.style.width=MVIEW==='mob'?'380px':'100%';document.querySelectorAll('[data-mv]').forEach(x=>x.classList.toggle('pri',x.dataset.mv===MVIEW));return}
+ if(b.dataset.mb&&MED){const a=b.dataset.mb,i=+b.dataset.v,B=MED.blocks;if(a==='add')B.push(MB(b.dataset.v,b.dataset.v==='produit'?{pid:(S.products[0]||{}).id}:b.dataset.v==='bouton'?{v:'Voir la boutique',href:''}:{v:''}));if(a==='del')B.splice(i,1);if(a==='up'&&i>0)[B[i-1],B[i]]=[B[i],B[i-1]];if(a==='down'&&i<B.length-1)[B[i+1],B[i]]=[B[i],B[i+1]];
+  const y=window.scrollY;$('#view').innerHTML=mEditor();window.scrollTo(0,y);return}
+ const a=b.dataset.mx,v=b.dataset.v;
+ if(a==='new')return mOpen(mNew());if(a==='edit')return mOpen(S.mcamps.find(c=>c.id===v));
+ if(a==='dup'){const s=S.mcamps.find(c=>c.id===v);return mOpen(mNew({name:s.name+' (copie)',subject:s.subject,pre:s.pre,blocks:JSON.parse(JSON.stringify(s.blocks)),seg:{...s.seg}}))}
+ if(a==='fromtpl'){const t=S.mtpls.find(x=>x.id===v);MT='camp';return mOpen(mNew({name:t.name,subject:t.subject,pre:t.pre,blocks:JSON.parse(JSON.stringify(t.blocks))}))}
+ if(a==='prevtpl'){const t=S.mtpls.find(x=>x.id===v);open(`<h2>${esc(t.name)}</h2><iframe title="Aperçu" sandbox="" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px" srcdoc="${esc(mPreview(t))}"></iframe>`);$('#dlg').classList.add('wide');return}
+ if(a==='deltpl'){S.mtpls=S.mtpls.filter(x=>x.id!==v);renderAdm();return}
+ if(a==='dellist'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}S.mlists=S.mlists.filter(x=>x.id!==v);renderAdm();return}
+ if(a==='back'){MED=null;renderAdm();return}
+ if(a==='save'){mSaveEd();toast('Campagne enregistrée');return}
+ if(a==='tpl'){mSaveEd();S.mtpls.push({id:'u'+Date.now().toString(36),name:MED.name||MED.subject,subject:MED.subject,pre:MED.pre,blocks:JSON.parse(JSON.stringify(MED.blocks))});toast('Modèle enregistré');return}
+ if(a==='test')return mSend(true);if(a==='send')return mSend(false);
+ if(a==='stats'){await mLoadStats();toast('Statistiques à jour');return}
+ if(a==='ping')return mPing();
+ if(a==='runq'){if(!window.AO_MAIL)return toast('Disponible en ligne');try{const r=await window.AO_MAIL.run();toast(r.error?r.error:(r.sent+' e-mail(s) envoyé(s), '+(r.left??'?')+' restant(s) aujourd\'hui'))}catch(err){toast('Impossible : '+err.message)}return}
+ if(a==='autotest'){const k=v,em=(me()||{}).email;if(!window.AO_MAIL)return toast('Maquette : test simulé');try{await window.AO_MAIL.enqueue([{...mAutoMail(k,{email:em,name:(me()||{}).name,prenom:String((me()||{}).name||'').split(' ')[0]},{numero:'D-2027-0001'},'auto-test'),kind:'test',subject:'[TEST] '+mFill(S.mauto[k].subject,{prenom:''},{numero:'D-2027-0001'})}]);await window.AO_MAIL.run();toast('Test envoyé à '+em)}catch(err){toast('Test impossible : '+err.message)}return}
+ if(a==='sms'){const g=MSMS.seg||mSegDef(),txt=(MSMS.text||'').trim();if(!txt)return toast('Écrivez le message');const items=MSMS.one?[{phone:MSMS.one,name:MSMS.one,text:txt}]:mSeg(g).filter(p=>p.phone).map(p=>({phone:p.phone,name:p.name,client_id:p.client,text:txt}));if(!items.length)return toast('Aucun destinataire avec un mobile');
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer l\'envoi de '+items.length+' SMS (payant)';return}b.disabled=true;
+  if(!window.AO_MAIL){toast('Maquette : '+items.length+' SMS simulé(s)');MSMS={};renderAdm();return}
+  try{const r=await window.AO_MAIL.sms(items,{marketing:!!MSMS.mk,sender:S.msets.smsSender,campaign:'sms-'+Date.now().toString(36)});$('#msms_msg').textContent=r.sent+' SMS envoyé(s)'+(r.errors&&r.errors.length?' · erreurs : '+r.errors.slice(0,5).join(' ; '):'');if(r.sent)MSMS.text=''}catch(err){$('#msms_msg').textContent='Impossible : '+(err.message||err)}b.disabled=false;return}
+},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset)return;
+ if(t.dataset.mc!=null&&MED){MED[t.dataset.mc]=t.value;mRefresh();return}
+ if(t.dataset.mf!=null&&MED){const bl=MED.blocks[+t.dataset.i];if(bl){bl[t.dataset.mf]=t.dataset.mf==='pid'?+t.value:t.value;mRefresh()}return}
+ if(t.dataset.ms!=null&&MED&&t.type!=='checkbox'&&t.tagName!=='SELECT'){MED.seg[t.dataset.ms]=t.value;mRefresh();return}
+ if(t.dataset.mq!=null){MQ=t.value;const pos=t.selectionStart;renderAdm();const n=document.querySelector('[data-mq]');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}return}
+ if(t.dataset.msx!=null&&t.type!=='checkbox'){MSMS[t.dataset.msx]=t.value;const m=document.querySelector('#view .sub');return}
+ if(t.dataset.mz!=null&&t.type!=='color'){S.msets[t.dataset.mz]=t.value;return}
+ if(t.dataset.ma!=null&&t.type!=='checkbox'){const[k,f]=t.dataset.ma.split('.');S.mauto[k][f]=f==='days'?Math.max(0,+t.value||0):t.value;return}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+ if(t.dataset.ms!=null&&MED){MED.seg[t.dataset.ms]=t.type==='checkbox'?t.checked:t.value;const y=window.scrollY;$('#view').innerHTML=mEditor();window.scrollTo(0,y);return}
+ if(t.dataset.mss!=null){(MSMS.seg=MSMS.seg||mSegDef())[t.dataset.mss]=t.value;renderAdm();return}
+ if(t.dataset.msx!=null){MSMS[t.dataset.msx]=t.type==='checkbox'?t.checked:t.value;renderAdm();return}
+ if(t.dataset.mz!=null){S.msets[t.dataset.mz]=t.value;renderAdm();return}
+ if(t.dataset.ma!=null&&t.type==='checkbox'){const[k]=t.dataset.ma.split('.');S.mauto[k].on=t.checked;if(t.checked&&!S.mauto.since)S.mauto.since=new Date();renderAdm();toast(t.checked?'Automatisme activé':'Automatisme désactivé');return}
+ if(t.dataset.mo!=null){const r=JSON.parse(t.dataset.mo),v=t.value;if(r.l){const L=S.mlists.find(x=>x.id===r.l);if(L&&L.members[r.i])L.members[r.i].optin=v}else{const c=C(r.c);if(!c)return;if(r.p){const p=CT(c).find(x=>x.id===r.p);if(p)p.optin=v}else c.optin=v}renderAdm();toast('Accord mis à jour');return}
+ if(t.id==='mimp'&&t.files[0]){readImport(t.files[0],mImport);t.value='';return}},true);
+
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Colonne</th><th>Contenu attendu</th><th>Exemple</th><th>Obligatoire</th></tr></thead><tbody>${x.cols.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td><code>${esc(c[2])}</code></td><td>${c[3]}</td></tr>`).join('')}</tbody></table></div>
@@ -2427,7 +2654,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','mcamps','mlists','mtpls','msets','mauto'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -2441,7 +2668,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Achats',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)'};
+const KLAB={products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Achats',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
@@ -2554,10 +2781,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  }catch(err){toast('Impossible : '+(err.message||err))}},true);
 {const _uv2=usersView;usersView=function(){return _uv2.apply(this,arguments)+`<div class="box" style="margin-top:18px"><h3>Sauvegardes</h3><p class="sub" style="margin-bottom:8px">Copie complète chaque nuit vers 3 h, téléchargeable en Excel ; sauvegarde à la demande ; restauration rubrique par rubrique.</p><button data-act="bkview">Ouvrir les sauvegardes</button></div>`}}
 
+
+/* ---- E-mailing (v13) : file d'envoi Supabase + fonction ao-mail (Brevo) ---- */
+window.AO_MAIL={
+ enqueue:async rows=>{const r=await sb.from('ao_mail_queue').insert(rows);if(r.error)throw r.error;return true},
+ run:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'run'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
+ ping:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'ping'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}return{ok:false,error:(b&&b.error)||'Fonction e-mailing indisponible'}}return data},
+ sms:async(items,opt)=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'sms',items,...(opt||{})}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
+ stats:async()=>{const r=await sb.rpc('ao_mail_stats');if(r.error)throw r.error;return r.data},
+ unsubs:async()=>{const r=await sb.from('ao_unsub').select('email').limit(10000);if(r.error)return[];return(r.data||[]).map(x=>x.email)}};
+
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon()}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -2757,6 +2994,14 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
  return{text:data.text||''}}
 async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;if(S.mode==='adm')renderAdm()}else cloud.apiRead=false}catch(e){cloud.apiRead=false}}
+
+/* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
+(function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
+ const F='https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-mail?a=u&t='+t;
+ const show=async()=>{let em='';try{const r=await fetch(F);const j=await r.json();if(!r.ok)throw new Error(j.error||'Lien invalide');em=j.email}catch(e){open('<h2>Lien de désinscription</h2><p>'+esc(e.message||'Lien invalide ou expiré')+'</p><p class="est">Écrivez-nous à '+esc(S.soc.email||'contact@avenir-origin.com')+' : nous vous retirons de la liste.</p>');return}
+  open(`<h2>Se désinscrire</h2><p>Ne plus recevoir les e-mails d'information de ${esc(S.soc.nom)} à l'adresse <b>${esc(em)}</b> ?</p><div class="row"><button class="pri" id="unsubgo">Confirmer la désinscription</button><button data-act="close">Annuler</button></div><p class="est" id="unsubmsg"></p>`);
+  $('#unsubgo').onclick=async()=>{const b=$('#unsubgo');b.disabled=true;try{const r=await fetch(F,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Erreur');$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button><h2>C\'est fait</h2><p>L\'adresse <b>'+esc(j.email)+'</b> ne recevra plus nos e-mails d\'information. Vous recevrez toujours vos factures et confirmations de commande.</p>';history.replaceState(null,'',location.pathname)}catch(e){$('#unsubmsg').textContent='Impossible : '+(e.message||e);b.disabled=false}}};
+ if(document.readyState==='complete')setTimeout(show,300);else window.addEventListener('load',()=>setTimeout(show,300))})();
 
 cloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

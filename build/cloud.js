@@ -1,7 +1,7 @@
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','mcamps','mlists','mtpls','msets','mauto'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -15,7 +15,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Achats',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)'};
+const KLAB={products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Achats',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
@@ -128,10 +128,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  }catch(err){toast('Impossible : '+(err.message||err))}},true);
 {const _uv2=usersView;usersView=function(){return _uv2.apply(this,arguments)+`<div class="box" style="margin-top:18px"><h3>Sauvegardes</h3><p class="sub" style="margin-bottom:8px">Copie complète chaque nuit vers 3 h, téléchargeable en Excel ; sauvegarde à la demande ; restauration rubrique par rubrique.</p><button data-act="bkview">Ouvrir les sauvegardes</button></div>`}}
 
+
+/* ---- E-mailing (v13) : file d'envoi Supabase + fonction ao-mail (Brevo) ---- */
+window.AO_MAIL={
+ enqueue:async rows=>{const r=await sb.from('ao_mail_queue').insert(rows);if(r.error)throw r.error;return true},
+ run:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'run'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
+ ping:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'ping'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}return{ok:false,error:(b&&b.error)||'Fonction e-mailing indisponible'}}return data},
+ sms:async(items,opt)=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'sms',items,...(opt||{})}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
+ stats:async()=>{const r=await sb.rpc('ao_mail_stats');if(r.error)throw r.error;return r.data},
+ unsubs:async()=>{const r=await sb.from('ao_unsub').select('email').limit(10000);if(r.error)return[];return(r.data||[]).map(x=>x.email)}};
+
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon()}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -331,3 +341,11 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
  return{text:data.text||''}}
 async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;if(S.mode==='adm')renderAdm()}else cloud.apiRead=false}catch(e){cloud.apiRead=false}}
+
+/* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
+(function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
+ const F='https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-mail?a=u&t='+t;
+ const show=async()=>{let em='';try{const r=await fetch(F);const j=await r.json();if(!r.ok)throw new Error(j.error||'Lien invalide');em=j.email}catch(e){open('<h2>Lien de désinscription</h2><p>'+esc(e.message||'Lien invalide ou expiré')+'</p><p class="est">Écrivez-nous à '+esc(S.soc.email||'contact@avenir-origin.com')+' : nous vous retirons de la liste.</p>');return}
+  open(`<h2>Se désinscrire</h2><p>Ne plus recevoir les e-mails d'information de ${esc(S.soc.nom)} à l'adresse <b>${esc(em)}</b> ?</p><div class="row"><button class="pri" id="unsubgo">Confirmer la désinscription</button><button data-act="close">Annuler</button></div><p class="est" id="unsubmsg"></p>`);
+  $('#unsubgo').onclick=async()=>{const b=$('#unsubgo');b.disabled=true;try{const r=await fetch(F,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Erreur');$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button><h2>C\'est fait</h2><p>L\'adresse <b>'+esc(j.email)+'</b> ne recevra plus nos e-mails d\'information. Vous recevrez toujours vos factures et confirmations de commande.</p>';history.replaceState(null,'',location.pathname)}catch(e){$('#unsubmsg').textContent='Impossible : '+(e.message||e);b.disabled=false}}};
+ if(document.readyState==='complete')setTimeout(show,300);else window.addEventListener('load',()=>setTimeout(show,300))})();
