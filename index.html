@@ -2304,6 +2304,14 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
  if(t.dataset.mo!=null){const r=JSON.parse(t.dataset.mo),v=t.value;if(r.l){const L=S.mlists.find(x=>x.id===r.l);if(L&&L.members[r.i])L.members[r.i].optin=v}else{const c=C(r.c);if(!c)return;if(r.p){const p=CT(c).find(x=>x.id===r.p);if(p)p.optin=v}else c.optin=v}renderAdm();toast('Accord mis à jour');return}
  if(t.id==='mimp'&&t.files[0]){readImport(t.files[0],mImport);t.value='';return}},true);
 
+/* --- Rappel au lancement : agents IA retenus (achats & stock, relances) --- */
+{const _d=dash;dash=function(){const show=!(S.soc&&S.soc.agentsDone)&&me()&&['Gérant','Directeur général'].includes(me().role);
+ return(show?`<div class="box" style="border:2px solid #d9822b;background:#fdf3e6;margin-bottom:14px"><h3 style="margin-top:0">À faire au lancement : les deux agents IA</h3>
+ <p class="sub" style="margin-bottom:8px">Retenus le 8/12, à mettre en place une fois le site en service, sur du réel : <b>agent achats & stock</b> (prépare demandes de prix et commandes fournisseurs au bon moment) et <b>agent relances</b> (devis sans réponse, factures en retard, livraisons en retard).</p>
+ <div class="row"><button class="pri" data-agr="q">Voir les choix à faire</button><button data-agr="done">C'est en place, masquer</button></div></div>`:'')+_d.apply(this,arguments)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-agr]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.agr==='done'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : masquer ce rappel';return}S.soc.agentsDone=true;typeof saveSoon==='function'&&saveSoon();renderAdm();return}
+ open(`<h2>Agents IA : les choix à faire au lancement</h2><p class="sub">À voir avec Claude, qui pose les questions, donne le temps et attend votre go.</p><ol class="steps"><li><b>Quand</b> : chaque matin vers 7 h sur le serveur (même appli fermée), à l'ouverture de la gestion, ou seulement sur demande.</li><li><b>Autonomie</b> : ils préparent et vous validez tout, ou le 1er rappel poli part seul.</li><li><b>Quoi relancer</b> : devis clients, factures clients en retard, commandes fournisseurs en retard, demandes de prix sans réponse (proposé : tout).</li><li><b>Rythme</b> : J+7, J+15, J+30 proposé (ou J+10/20/45, ou J+3/10/20).</li><li><b>Achats</b> : sur quelle période de ventes calculer les quantités, quel stock de sécurité, quel délai par fournisseur.</li></ol><p class="est">Coût : via votre compte Claude Console, de l'ordre de quelques euros par mois.</p>`)},true);
 /* --- Rappel au lancement : mise en service e-mail et SMS (disparaît dès que Brevo est connecté) --- */
 {const _dash=dash;dash=function(){const ok=MPING&&MPING.ok,show=!ok&&rightOf('mkt');
  return(show?`<div class="box" style="border:2px solid #d9822b;background:#fdf3e6;margin-bottom:14px"><h3 style="margin-top:0">À faire au lancement : mise en service des e-mails et SMS</h3>
