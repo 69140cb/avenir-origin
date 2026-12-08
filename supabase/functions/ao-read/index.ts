@@ -32,11 +32,15 @@ Deno.serve(async (req) => {
   const { data: mb } = await admin.from("ao_members").select("role").eq("user_id", me.user.id).eq("active", true).maybeSingle();
   if (!mb || ["Client", "Client pro"].includes(mb.role)) return out({ error: "Réservé à l'équipe" }, 403);
 
-  const api = Deno.env.get("ANTHROPIC_API_KEY") || "";
+  const raw = Deno.env.get("ANTHROPIC_API_KEY") || "";
+  // espaces, retours à la ligne et caractères invisibles attrapés au copier-coller : retirés
+  const api = raw.replace(/[\s\u200B-\u200D\u2060\uFEFF\u00A0]/g, "");
+  const keyOk = /^sk-ant-[\x21-\x7E]{20,}$/.test(api);
   let b: { ping?: boolean; prompt?: string; model?: string; images?: { data: string; mime: string }[]; max?: number } = {};
   try { b = await req.json(); } catch { return out({ error: "Requête illisible" }, 400); }
-  if (b.ping) return out({ ok: !!api });
+  if (b.ping) return out({ ok: keyOk, error: api && !keyOk ? "Clé API Claude mal enregistrée (caractère invalide) : recollez-la dans le secret ANTHROPIC_API_KEY" : undefined });
   if (!api) return out({ error: "Lecture automatique non configurée : ajoutez la clé API Claude (secret ANTHROPIC_API_KEY)" }, 503);
+  if (!keyOk) return out({ error: "Clé API Claude mal enregistrée (caractère invalide) : recollez-la dans Supabase, secret ANTHROPIC_API_KEY" }, 503);
 
   const prompt = String(b.prompt || "").slice(0, 20000);
   if (!prompt) return out({ error: "Consigne vide" }, 400);
@@ -51,11 +55,12 @@ Deno.serve(async (req) => {
   }
   content.push({ type: "text", text: prompt });
   const model = MODELS[b.model || "haiku"] || MODELS.haiku;
-  const r = await fetch("https://api.anthropic.com/v1/messages", {
+  let r: Response;
+  try { r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": api, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model, max_tokens: Math.min(4000, Math.max(200, Number(b.max) || 2000)), messages: [{ role: "user", content }] }),
-  });
+  }); } catch (e) { return out({ error: "Service de lecture injoignable : " + String((e as Error)?.message || e).slice(0, 120) }, 502); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = j?.error?.message || ("Erreur " + r.status);

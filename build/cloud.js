@@ -342,7 +342,7 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
  return{text:data.text||''}}
 window.AO_ENREAD=()=>enableApiRead();
-async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;if(S.mode==='adm')renderAdm()}else cloud.apiRead=false}catch(e){cloud.apiRead=false}}
+async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false}}
 
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
 (function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;

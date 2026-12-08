@@ -1689,7 +1689,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  const w=window.open('','_blank');let u=d.url&&d.url.startsWith('blob:')?d.url:null;if(!u&&d.path&&window.AO_FILES){try{u=await window.AO_FILES.url(d.path,600)}catch(x){}}if(!u){w&&w.close();return toast('Pièce indisponible : rajoutez-la')}if(w)w.location=u;else location.href=u},true);
 
 
-const NOREAD=()=>'Lecture automatique indisponible ici'+(window.claude?' (maquette) : ouvrez le site dans Safari ou ':' : ')+'complétez à la main, ou « Lire le ticket » plus tard';
+const NOREAD=()=>window.AO_READERR?window.AO_READERR:'Lecture automatique indisponible ici'+(window.claude?' (maquette) : ouvrez le site dans Safari ou ':' : ')+'complétez à la main, ou « Lire le ticket » plus tard';
 async function rereadEcr(id){const d=S.ecr.find(x=>x.id===id);if(!d||!sampleFn)return;let blob=null;
  try{let u=d.url&&d.url.startsWith('blob:')?d.url:null;if(!u&&d.path&&window.AO_FILES)u=await window.AO_FILES.url(d.path,300);if(u)blob=await(await fetch(u)).blob()}catch(e){}
  if(!blob)return toast('Pièce indisponible pour la relecture');
@@ -3294,7 +3294,7 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  if(error){let b=null;try{b=await error.context.json()}catch(x){}const er=new Error((b&&b.error)||error.message||'Lecture impossible');er.code=(b&&b.code)||'';throw er}
  return{text:data.text||''}}
 window.AO_ENREAD=()=>enableApiRead();
-async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;if(S.mode==='adm')renderAdm()}else cloud.apiRead=false}catch(e){cloud.apiRead=false}}
+async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const {data}=await sb.functions.invoke('ao-read',{body:{ping:true}});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false}}
 
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
 (function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
