@@ -1,7 +1,7 @@
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','mcamps','mlists','mtpls','msets','mauto'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','mcamps','mlists','mtpls','msets','mauto'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -15,7 +15,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
+const KLAB={dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
@@ -141,7 +141,7 @@ window.AO_MAIL={
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}try{dvPing().then(()=>{if(DV.st&&DV.st.ok)dvSync(false)})}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -345,6 +345,9 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  const data=await readInvoke({prompt,images,model:/high|sonnet/.test(opt.modelTier||'')?'sonnet':'haiku'});
  return{text:(data&&data.text)||''}}
 window.AO_ENREAD=()=>enableApiRead();
+async function driveInvoke(body){let r=await sb.functions.invoke('ao-drive',{body});if(r.error&&r.error.context&&r.error.context.status===401){try{await sb.auth.refreshSession()}catch(x){}r=await sb.functions.invoke('ao-drive',{body})}
+ if(r.error){let b=null;try{b=await r.error.context.json()}catch(x){}throw new Error((b&&b.error)||r.error.message||'Google Drive indisponible')}return r.data}
+if(sb)window.AO_DRIVE={ping:()=>driveInvoke({a:'ping'}),list:()=>driveInvoke({a:'list'}),get:id=>driveInvoke({a:'get',id}),done:(id,month)=>driveInvoke({a:'done',id,month})};
 async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const data=await readInvoke({ping:true});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false;window.AO_READERR=(e&&e.message)||''}}
 
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */

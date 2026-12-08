@@ -361,7 +361,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-banque">Banque</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -450,6 +450,19 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <div class="st"><b>Relevé annoté</b><span>« Télécharger le PDF annoté » : votre extrait d'origine avec ✓, n° de règlement et société en face de chaque ligne · ou « Exporter le relevé annoté » en Excel</span></div>
  </div>
  <p class="est">Une ligne sans correspondance : « Rapprocher » depuis la pièce (liste des lignes proches), ou « Créer l'écriture » depuis la ligne de banque. « Défaire » annule le rapprochement, la pièce reste réglée.</p>
+
+ <h2 id="h-drive">Google Drive : déposer, l'appli récupère</h2>
+ <p>Déposez vos documents dans le dossier Google Drive « Avenir Origin – À traiter » (compte avenir.origin@gmail.com), depuis l'iPhone (appli Google Drive → + → Scanner ou Importer), le Mac ou un scanner. L'appli les récupère à l'ouverture de la gestion, puis toutes les 15 minutes, ou tout de suite avec « Récupérer depuis Google Drive » (Comptabilité).</p>
+ <div class="flow">
+  <div class="st"><b>Factures fournisseurs</b><span>Sous-dossier du même nom → lue par Claude → brouillon en Comptabilité</span></div>
+  <div class="st"><b>Tickets</b><span>Sous-dossier « Tickets » → lu par Claude → brouillon</span></div>
+  <div class="st"><b>Relevés bancaires</b><span>Sous-dossier du même nom → importé dans la Banque → « N rapprochements trouvés »</span></div>
+  <div class="st"><b>Documents clients</b><span>Devis signés, bons de commande → encart « Documents clients reçus » (Devis / Commandes clients) → « Rattacher… »</span></div>
+  <div class="st auto"><b>Rangement</b><span>Le fichier traité part dans « Traité / AAAA-MM » : jamais importé deux fois</span></div>
+ </div>
+ <h3>Mise en route (une seule fois, ≈ 15 min, guidée par Claude)</h3>
+ <ol class="steps"><li>Console Google Cloud (connecté avec avenir.origin@gmail.com) : créer un projet « Avenir Origin », activer l'API Google Drive.</li><li>Créer un compte de service « avenir-origin-drive » et télécharger sa clé JSON.</li><li>Supabase → Edge Functions → Secrets : coller le contenu du fichier JSON dans GOOGLE_SA_JSON (vous-même, jamais par message).</li><li>Google Drive : créer le dossier « Avenir Origin – À traiter », le partager en « Éditeur » avec l'adresse du compte de service, puis copier l'identifiant du dossier (fin du lien) dans le secret DRIVE_FOLDER_ID.</li><li>Comptabilité → « Récupérer depuis Google Drive » : l'encart doit afficher « relié ». Les 4 sous-dossiers se créent tout seuls.</li></ol>
+ <p class="est">Le compte de service ne voit que ce dossier, rien d'autre de votre Drive. Supprimer le partage coupe l'accès.</p>
 
  <h2 id="h-ventes">Devis, commandes et factures saisis par l'équipe</h2>
  <p>Pour les ventes hors boutique (téléphone, chantier, salon, client pro). Les cases grises se font toutes seules.</p>
@@ -735,6 +748,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <h2 id="h-faq">FAQ</h2>
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
  <details><summary>Comment rapprocher tout un extrait de compte d'un coup ?</summary><p>Comptabilité → Banque → « Importer un relevé (PDF, Excel ou CSV) » avec l'extrait téléchargé depuis votre banque (PDF du Crédit Agricole ou de Qonto, ou leur export Excel/CSV). Les lignes déjà importées sont ignorées. L'appli affiche ensuite « N rapprochement(s) trouvé(s) » : chaque ligne qui correspond à une seule pièce du même montant (± 20 jours). Décochez en cas de doute, puis « Tout valider ». Chaque pièce passe réglée et rapprochée, reçoit son n° de règlement (RG-2027-0001…) et le mode est repris du libellé. Les autres lignes restent en proposition, à valider une par une.</p></details>
+ <details><summary>Je dépose un document dans Google Drive : quand arrive-t-il dans l'appli ?</summary><p>À la prochaine ouverture de la gestion, puis toutes les 15 minutes tant qu'elle est ouverte, ou tout de suite avec « Récupérer depuis Google Drive » dans Comptabilité. Le classement dépend du sous-dossier : Factures fournisseurs, Tickets, Relevés bancaires, Documents clients. Une fois traité, le fichier est rangé dans « Traité / mois » sur le Drive.</p></details>
  <details><summary>Mon extrait PDF n'est pas lu, que faire ?</summary><p>Un PDF scanné (une image) ne contient pas de texte lisible, et chaque banque a sa mise en page. Si aucune ligne n'est lue, l'appli le dit : importez en attendant l'export CSV ou Excel de votre banque (Qonto : Transactions → Exporter ; Crédit Agricole : Mes comptes → Télécharger les opérations), et transmettez le PDF pour que la lecture soit adaptée.</p></details>
  <details><summary>Où retrouver le n° de règlement ?</summary><p>Sur la ligne de la Banque (« N° RG-… · société »), dans la fiche de la pièce ou de la facture fournisseur, et dans le relevé annoté : Comptabilité → Banque → « Exporter le relevé annoté » (Excel ou PDF, par mois), avec pour chaque ligne la croix, le n° de règlement, la société, la pièce et le mode.</p></details>
  <details><summary>Quelle différence entre « Réglée » et « Rapprochée » ?</summary><p>Deux étapes distinctes. <b>Réglée</b> : vous avez payé, vous le cochez dans la fiche de la pièce (la lecture d'un ticket ne le coche jamais, elle note seulement « payé selon la pièce »). <b>Rapprochée</b> : la sortie d'argent est retrouvée sur l'extrait de compte, dans Comptabilité → Banque → « Valider ». Une pièce rapprochée est forcément réglée, et le type de règlement (virement, prélèvement, carte bancaire) est repris du libellé de la banque. Pastilles : 🟠 À payer · 🔵 Réglée, à rapprocher · 🟢 Rapprochée. Côté Achats : À payer → Payée, à rapprocher → Payée et rapprochée.</p></details>
@@ -1725,7 +1739,7 @@ async function handleFiles0(files){
  for(const f0 of files.slice(0,6)){let f=f0,scanJpg=null;
   if(/\.xml$/i.test(f.name)||/xml/.test(f.type||'')){const x=fxParse(await f.text());if(x){addEF(x,f);cv='ec';renderAdm();toast('Facture électronique lue directement ('+x.format+')')}else toast('XML non reconnu');continue}
   if((f.type==='application/pdf'||/\.pdf$/i.test(f.name))){const x=await fxFromPdf(f);if(x){addEF(x,f);cv='ec';renderAdm();toast('Factur-X détecté : données lues directement, sans lecture d\'image');continue}}
-  if(/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name)){const r=await scanTicket(f);if(r&&r.pdf){f=new File([r.pdf],(f.name.replace(/\.[^.]+$/,'')||'ticket')+'.pdf',{type:'application/pdf'});scanJpg=r.jpg}}
+  if(!DV.noscan&&(/^image\//.test(f.type||'')||/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name))){const r=await scanTicket(f);if(r&&r.pdf){f=new File([r.pdf],(f.name.replace(/\.[^.]+$/,'')||'ticket')+'.pdf',{type:'application/pdf'});scanJpg=r.jpg}}
   const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),read=!!(sampleFn&&canImg);
   const d={id:'c'+Date.now()+Math.random().toString(36).slice(2,6),date:new Date(),tiers:'',ref:'',lib:f.name,cat:'Achats de marchandises',ht:0,taux:20,tva:0,piece:'Brouillon',source:scanJpg?'Photo détourée':isPdf?'PDF':'Photo',kind:isPdf?'PDF':'Photo',paid:false,pay:'',po:null,url:URL.createObjectURL(f),reading:read};if(!read){d.unread=true;d.err=NOREAD()}
   S.ecr.unshift(d);cv='ec';renderAdm();if(window.AO_FILES)window.AO_FILES.put(f,'pieces').then(pth=>{d.path=pth;if(S.tab==='cpt')renderAdm()}).catch(()=>toast('Pièce non enregistrée en ligne : réessayez'));if(!read){autoSup(d);continue}
@@ -2734,6 +2748,46 @@ window.addEventListener('change',e=>{const t=e.target;if(t.id!=='bkcsv'||!t.file
  return h}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rva]');if(!b)return;e.stopImmediatePropagation();rvAnnotate(b.dataset.rva)},true);
 
+/* ---------- Google Drive : récupération automatique des documents déposés (factures fournisseurs, tickets, relevés, documents clients) ---------- */
+S.dimp=S.dimp||{};S.cdocs=S.cdocs||[];let DV={st:null,busy:false,last:null,n:0};
+const dvKindLab={achat:'Facture fournisseur',ticket:'Ticket',releve:'Relevé bancaire',client:'Document client'};
+async function dvPing(){if(!window.AO_DRIVE)return;try{DV.st=await window.AO_DRIVE.ping()}catch(e){DV.st={ok:false,error:e.message}}if(['cpt','vdev','dash'].includes(S.tab))renderAdm()}
+async function dvSync(manual){if(!window.AO_DRIVE){if(manual)toast('Disponible sur le site en ligne seulement');return}if(DV.busy)return;DV.busy=true;if(manual)toast('Recherche dans Google Drive…');
+ try{const L=await window.AO_DRIVE.list();if(!L.ok){DV.st=L;if(manual)toast(L.error||'Google Drive indisponible');return}DV.st={ok:true,folder:DV.st&&DV.st.folder};
+  const fresh=L.files.filter(f=>!S.dimp[f.id]);let n=0,rel=null;
+  for(const f of fresh){if(f.kind==='releve'){if(!rel)rel=f;continue}
+   S.dimp[f.id]={name:f.name,kind:f.kind,at:new Date(),st:'en cours'};
+   try{const g=await window.AO_DRIVE.get(f.id);const bin=atob(g.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const file=new File([u],f.name,{type:f.mime});
+    if(f.kind==='client'){let path=null;if(window.AO_FILES){try{path=await window.AO_FILES.put(file,'clients')}catch(e){}}S.cdocs.unshift({id:'cd'+Date.now()+n,name:f.name,path,mime:f.mime,at:new Date(),st:'À rattacher'})}
+    else{DV.noscan=true;try{await handleFiles([file])}finally{DV.noscan=false}const d=S.ecr.find(e=>e.lib===f.name&&e.piece==='Brouillon');if(d){d.source='Google Drive · '+dvKindLab[f.kind];if(f.kind==='ticket'&&!d.cat)d.cat='Frais de déplacement'}}
+    await window.AO_DRIVE.done(f.id,new Date().toISOString().slice(0,7));S.dimp[f.id].st='importé';n++}
+   catch(e){S.dimp[f.id].st='erreur : '+(e.message||e)}}
+  if(rel){S.dimp[rel.id]={name:rel.name,kind:'releve',at:new Date(),st:'en cours'};try{const g=await window.AO_DRIVE.get(rel.id);const bin=atob(g.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+   await window.AO_DRIVE.done(rel.id,new Date().toISOString().slice(0,7));S.dimp[rel.id].st='importé';n++;S.tab='cpt';cv='bk';renderAdm();await rvImport(new File([u],rel.name,{type:rel.mime}))}catch(e){S.dimp[rel.id].st='erreur : '+(e.message||e)}}
+  DV.last=new Date();DV.n=n;if(n||manual)toast(n?n+' document(s) récupéré(s) depuis Google Drive':'Rien de nouveau dans Google Drive');renderAdm()}
+ catch(e){if(manual)toast('Google Drive : '+(e.message||e))}finally{DV.busy=false}}
+setInterval(()=>{if(S.me&&window.AO_DRIVE&&document.visibilityState==='visible')dvSync(false)},15*60e3);
+function dvBox(){if(!window.AO_DRIVE&&!S.me)return'';const st=DV.st,last=Object.entries(S.dimp).sort((a,b)=>new Date(b[1].at)-new Date(a[1].at)).slice(0,5);
+ return`<div class="box" style="margin:0 0 14px"><div class="row" style="justify-content:space-between;align-items:center;margin:0"><span><b>Google Drive</b> · ${st?st.ok?'<span style="color:var(--ok)">relié</span>'+(st.folder?' au dossier « '+esc(st.folder)+' »':''):'<span class="low">'+esc(st.error||'pas encore relié')+'</span>':window.AO_DRIVE?'vérification…':'sur le site en ligne'}${DV.last?' · dernière recherche '+DV.last.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):''}</span><span class="row" style="margin:0"><button data-dv="sync" style="min-height:36px">Récupérer depuis Google Drive</button><button data-dv="help" style="min-height:36px">Comment ça marche</button></span></div>
+ ${last.length?`<p class="est" style="margin:6px 0 0">Derniers fichiers : ${last.map(([k,v])=>esc(v.name)+' ('+esc(dvKindLab[v.kind]||'')+', '+esc(v.st)+')').join(' · ')}</p>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dv]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset.dv;
+ if(a==='sync')return dvSync(true);
+ if(a==='help'){S.mode='help';render();setTimeout(()=>{const h=document.getElementById('h-drive');if(h)h.scrollIntoView({behavior:'smooth'})},120);return}},true);
+/* Encart dans Comptabilité */
+{const _cp=cpt;cpt=function(){const h=_cp.apply(this,arguments),i=h.indexOf('<div class="tools"');return i<0?dvBox()+h:h.slice(0,i)+dvBox()+h.slice(i)}}
+/* Documents clients reçus (devis signés, bons de commande) : à rattacher à un devis ou une commande */
+function cdBox(){const L=S.cdocs.filter(c=>c.st==='À rattacher');if(!L.length)return'';
+ return`<div class="box" style="margin:0 0 14px;border:1.5px solid var(--acc)"><h3 style="font-size:16px;margin:0 0 6px">Documents clients reçus par Google Drive (${L.length})</h3><div class="lines">${L.map(c=>`<div><span>${esc(c.name)} <small class="est">reçu le ${new Date(c.at).toLocaleDateString('fr-FR')}</small></span><span class="row" style="margin:0"><button data-cd="view" data-v="${c.id}" style="min-height:34px">Voir</button><button class="pri" data-cd="link" data-v="${c.id}" style="min-height:34px">Rattacher…</button><button data-cd="drop" data-v="${c.id}" style="min-height:34px">Ignorer</button></span></div>`).join('')}</div></div>`}
+{const _vd=vdev;vdev=function(){const h=_vd.apply(this,arguments);return SV&&SV.k==='vdev'?h:cdBox()+h}}
+{const _od=orders;orders=function(){const h=_od.apply(this,arguments);return SV&&SV.k==='orders'?h:cdBox()+h}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-cd]');if(!b)return;e.stopImmediatePropagation();const c=S.cdocs.find(x=>x.id===b.dataset.v);if(!c)return;const a=b.dataset.cd;
+ if(a==='view'){if(c.path&&window.AO_FILES){try{window.open(await window.AO_FILES.url(c.path,600),'_blank')}catch(x){toast('Fichier indisponible')}}else toast('Fichier disponible sur le site en ligne');return}
+ if(a==='drop'){c.st='Ignoré';return renderAdm()}
+ if(a==='link'){const V=(S.vdocs||[]).filter(d=>(d.t==='D'||d.t==='C')&&!['Refusé','Annulée'].includes(vStat(d))).sort((x,y)=>new Date(y.date)-new Date(x.date)).slice(0,60);
+  return open(`<h2>Rattacher « ${esc(c.name)} »</h2><p class="sub">Choisissez le devis ou la commande concerné. Un devis signé peut passer directement en « Accepté ».</p><form id="cdf" data-v="${c.id}"><div class="fld"><label for="cd_d">Devis ou commande</label><select id="cd_d">${V.map(d=>`<option value="${d.id}">${esc(vLabel(d)+' '+vNum(d)+' · '+((C(d.client)||{}).name||'')+' · '+eur(vTot(d).ttc))}</option>`).join('')}</select></div><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cd_ok" checked style="width:auto"> Si c'est un devis : le passer en « Accepté » (devis signé)</label><div class="row"><button class="pri">Rattacher</button><button type="button" data-act="close">Annuler</button></div></form>`)}},true);
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='cdf')return;e.preventDefault();e.stopImmediatePropagation();const c=S.cdocs.find(x=>x.id===f.dataset.v),d=(S.vdocs||[]).find(x=>x.id===+$('#cd_d').value);if(!c||!d)return;
+ (d.files=d.files||[]).push({name:c.name,path:c.path,at:c.at});c.st='Rattaché à '+vNum(d);c.doc=d.id;if(d.t==='D'&&$('#cd_ok').checked&&!['Accepté'].includes(vStat(d))){d.st='Accepté';d.acc=true;d.accAt=new Date()}close();renderAdm();toast('Document rattaché à '+vLabel(d)+' '+vNum(d))},true);
+
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Colonne</th><th>Contenu attendu</th><th>Exemple</th><th>Obligatoire</th></tr></thead><tbody>${x.cols.map(c=>`<tr><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td><code>${esc(c[2])}</code></td><td>${c[3]}</td></tr>`).join('')}</tbody></table></div>
@@ -3128,7 +3182,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','mcamps','mlists','mtpls','msets','mauto'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','mcamps','mlists','mtpls','msets','mauto'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -3142,7 +3196,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
+const KLAB={dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
@@ -3268,7 +3322,7 @@ window.AO_MAIL={
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}try{dvPing().then(()=>{if(DV.st&&DV.st.ok)dvSync(false)})}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -3472,6 +3526,9 @@ async function apiSample(prompt,opt){opt=opt||{};const images=[];for(const im of
  const data=await readInvoke({prompt,images,model:/high|sonnet/.test(opt.modelTier||'')?'sonnet':'haiku'});
  return{text:(data&&data.text)||''}}
 window.AO_ENREAD=()=>enableApiRead();
+async function driveInvoke(body){let r=await sb.functions.invoke('ao-drive',{body});if(r.error&&r.error.context&&r.error.context.status===401){try{await sb.auth.refreshSession()}catch(x){}r=await sb.functions.invoke('ao-drive',{body})}
+ if(r.error){let b=null;try{b=await r.error.context.json()}catch(x){}throw new Error((b&&b.error)||r.error.message||'Google Drive indisponible')}return r.data}
+if(sb)window.AO_DRIVE={ping:()=>driveInvoke({a:'ping'}),list:()=>driveInvoke({a:'list'}),get:id=>driveInvoke({a:'get',id}),done:(id,month)=>driveInvoke({a:'done',id,month})};
 async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{const data=await readInvoke({ping:true});if(data&&data.ok){sampleFn=apiSample;canImg=true;cloud.apiRead=true;window.AO_READERR='';if(S.mode==='adm')renderAdm()}else{cloud.apiRead=false;window.AO_READERR=(data&&data.error)||''}}catch(e){cloud.apiRead=false;window.AO_READERR=(e&&e.message)||''}}
 
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
