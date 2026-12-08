@@ -2200,7 +2200,7 @@ async function mSend(test){const c=MED;if(!c.subject.trim())return toast('Ajoute
  const x=S.mcamps.find(y=>y.id===c.id);x.status=c.when&&new Date(c.when)>new Date()?'Programmée':'Envoyée';x.count=people.length;x.to=[...new Set(people.map(p=>p.client).filter(Boolean))];x.sentAt=c.when&&new Date(c.when)>new Date()?new Date(c.when):new Date();
  MED=null;MT='camp';renderAdm();toast(window.AO_MAIL?(x.status==='Programmée'?'Campagne programmée':'Campagne en cours d\'envoi : '+people.length+' e-mail(s)'):'Maquette : envoi simulé à '+people.length+' personne(s)')}
 async function mLoadStats(){if(!window.AO_MAIL)return;try{const r=await window.AO_MAIL.stats();MST={};(r||[]).forEach(x=>MST[x.campaign]=x);MUNSUB=new Set(await window.AO_MAIL.unsubs());if(S.mode==='adm'&&S.tab==='mkt'&&!MED)renderAdm()}catch(e){}}
-async function mPing(){if(!window.AO_MAIL)return;MPING=null;if(S.tab==='mkt'&&!MED)renderAdm();try{MPING=await window.AO_MAIL.ping()}catch(e){MPING={ok:false,error:e.message||String(e)}}if(S.tab==='mkt'&&!MED)renderAdm()}
+async function mPing(){if(!window.AO_MAIL)return;const was=MPING;if(S.tab==='mkt'&&!MED){MPING=null;renderAdm()}try{MPING=await window.AO_MAIL.ping()}catch(e){MPING={ok:false,error:e.message||String(e)}}if(S.mode==='adm'&&(S.tab==='mkt'&&!MED||S.tab==='dash')&&(!was||was.ok!==MPING.ok))renderAdm()}
 /* --- Automatiques (une seule fois par document / personne, seulement après activation) --- */
 function mAutoMail(k,p,extra,campaign){const A=S.mauto[k],s=S.msets,txt=mFill(A.text,p,extra),c={subject:A.subject,pre:'',blocks:[MB('texte',{v:txt}),...(k==='merci'&&A.avis?[MB('bouton',{v:'Donner mon avis',href:A.avis})]:[])]};
  return{kind:'auto',campaign,to_email:p.email,to_name:p.name||null,client_id:p.client||null,from_name:s.fromName,from_email:s.fromEmail,reply_to:s.replyTo||null,subject:mFill(A.subject,p,extra),html:mHtml(c,p),send_after:new Date().toISOString(),by_who:'Automatique'}}
@@ -2262,6 +2262,17 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
  if(t.dataset.ma!=null&&t.type==='checkbox'){const[k]=t.dataset.ma.split('.');S.mauto[k].on=t.checked;if(t.checked&&!S.mauto.since)S.mauto.since=new Date();renderAdm();toast(t.checked?'Automatisme activé':'Automatisme désactivé');return}
  if(t.dataset.mo!=null){const r=JSON.parse(t.dataset.mo),v=t.value;if(r.l){const L=S.mlists.find(x=>x.id===r.l);if(L&&L.members[r.i])L.members[r.i].optin=v}else{const c=C(r.c);if(!c)return;if(r.p){const p=CT(c).find(x=>x.id===r.p);if(p)p.optin=v}else c.optin=v}renderAdm();toast('Accord mis à jour');return}
  if(t.id==='mimp'&&t.files[0]){readImport(t.files[0],mImport);t.value='';return}},true);
+
+/* --- Rappel au lancement : mise en service e-mail et SMS (disparaît dès que Brevo est connecté) --- */
+{const _dash=dash;dash=function(){const ok=MPING&&MPING.ok,show=!ok&&rightOf('mkt');
+ return(show?`<div class="box" style="border:2px solid #d9822b;background:#fdf3e6;margin-bottom:14px"><h3 style="margin-top:0">À faire au lancement : mise en service des e-mails et SMS</h3>
+ <p class="sub" style="margin-bottom:8px">Le module E-mailing & SMS est prêt mais n'envoie rien tant que Brevo n'est pas connecté (≈ 15 min, une seule fois).${MPING&&MPING.error?' État : '+esc(MPING.error)+'.':''}</p>
+ <ol class="steps" style="margin:0 0 10px"><li>Créer le compte gratuit sur brevo.com</li><li>Déclarer le domaine avenir-origin.com dans Brevo (lignes à ajouter dans la zone DNS OVH)</li><li>Coller la clé API Brevo dans Supabase sous le nom BREVO_API_KEY</li></ol>
+ <div class="row"><button class="pri" data-mrem="help">Voir la mise en service pas à pas</button>${window.AO_MAIL?'<button data-mrem="check">Vérifier la connexion</button>':''}</div>
+ <p class="est">Cet encart disparaît tout seul dès que la connexion Brevo est verte.</p></div>`:'')+_dash.apply(this,arguments)}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mrem]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.mrem==='help'){S.mode='help';render();setTimeout(()=>{const h=document.getElementById('h-mail');if(h)h.scrollIntoView({behavior:'smooth'})},120);return}
+ if(b.dataset.mrem==='check'){b.disabled=true;b.textContent='Vérification…';mPing().then(()=>{S.tab='dash';renderAdm();toast(MPING&&MPING.ok?'Brevo connecté : l\'encart disparaît':'Pas encore connecté'+(MPING&&MPING.error?' : '+MPING.error:''))})}},true);
 
 function exView(k){const x=EX[k];
  open(`<h2>Modèle Excel : ${esc(x.title)}</h2><p>Téléchargez <b>${esc(x.xfile)}</b>, remplissez l'onglet « À remplir » dans Excel ou Numbers, puis importez le fichier .xlsx tel quel. ${esc(x.rules)}</p>
@@ -2795,7 +2806,7 @@ window.AO_MAIL={
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
+ await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
