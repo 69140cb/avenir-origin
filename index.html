@@ -2630,7 +2630,7 @@ function rgDoMatch(m,eid){const e=S.ecr.find(x=>x.id===eid);if(!m||!e)return fal
  grp.forEach(x=>{x.paid=true;x.mv=m.id;x.pay=pg||x.pay;x.rgNo=no;if(!x.paidAt)x.paidAt=dt});
  if(e2.ffId){const d=AD(e2.ffId);(d&&d.pays||[]).forEach(p=>{if(!p.no)p.no=no})}
  if(e2.po){const bc=S.purchases.find(x=>x.id===e2.po);if(bc)bc.paid=true}
- m.match={k:'e',id:e2.id};m.rg=no;m.soc=rgSoc(e2);m.ok=new Date();return true}
+ m.match={k:'e',id:e2.id};m.rg=no;m.soc=rgSoc(e2);m.ref=e2.ffId?((AD(e2.ffId)||{}).num||''):(e2.ref||'');m.ok=new Date();return true}
 /* Les rapprochements passent tous par rgDoMatch (bouton « Valider » de la Banque et bouton « Rapprocher ») */
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="match"]');if(!b)return;const m=S.mvts.find(x=>x.id===+b.dataset.v);if(!m)return;const p=propose(m);if(!p||p.k!=='e')return;e.stopImmediatePropagation();rgDoMatch(m,p.id);renderAdm();toast('Rapproché · '+m.rg)},true);
 window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="unmatch"]');if(!b)return;const m=S.mvts.find(x=>x.id===+b.dataset.v);if(m){delete m.rg;delete m.soc;delete m.ok}},true);
@@ -2681,21 +2681,21 @@ const RV_AMT=/^[+\-]?\s?\d{1,3}(?:[   .]\d{3})*[,.]\d{2}\s?(?:€|EUR)?$/i;
 const RV_DATE=/^(\d{2})[\/.](\d{2})(?:[\/.](\d{2,4}))?$/;
 const RV_SKIP=/^(solde|total|totaux|report|ancien solde|nouveau solde|sous-total|page \d)/i;
 async function rvParse(f){await ensurePdfJs();const buf=await f.arrayBuffer(),pdf=await window.pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false,enableXfa:false}).promise;
- const out=[],allTxt=[];let colD=null,colC=null;
+ const out=[],allTxt=[];let colD=null,colC=null,colB=null;
  for(let pn=1;pn<=pdf.numPages;pn++){const page=await pdf.getPage(pn),vp=page.getViewport({scale:1}),tc=await page.getTextContent();
   const raw=tc.items.filter(i=>i.str!=null&&i.transform[4]>25).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}));const rr=[];raw.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{let r=rr.find(r=>Math.abs(r.y-it.y)<2.6);if(!r){r={y:it.y,its:[]};rr.push(r)}r.its.push(it)});
   /* lettres isolées (PDF Qonto, Aperçu) : regroupées en mots et colonnes */
   const items=[];rr.forEach(r=>{r.its.sort((a,b)=>a.x-b.x);let c=null;r.its.forEach(it=>{if(!it.s.trim()){if(c)c.sp=true;return}if(c&&it.x-(c.x+c.w)<6.5){const gap=it.x-(c.x+c.w);c.s+=((gap>1.5||c.sp)&&!/\s$/.test(c.s)?' ':'')+it.s;c.sp=false;c.w=Math.max(c.w,it.x+it.w-c.x)}else{if(c)items.push(c);c={s:it.s,x:it.x,y:r.y,w:it.w}}});if(c)items.push(c)});
   items.forEach(i=>i.s=i.s.replace(/\s+/g,' ').trim());for(let k=items.length-1;k>=0;k--)if(!items[k].s)items.splice(k,1);allTxt.push(items.map(i=>i.s).join(' '));
   const rows=[];items.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(it=>{let r=rows.find(r=>Math.abs(r.y-it.y)<2.6);if(!r){r={y:it.y,its:[]};rows.push(r)}r.its.push(it)});
-  rows.forEach(r=>{r.its.sort((a,b)=>a.x-b.x);const hd=r.its.find(i=>/^d[ée]bit/i.test(i.s)),hc=r.its.find(i=>/^cr[ée]dit/i.test(i.s));if(hd&&hc){colD=hd.x+hd.w/2;colC=hc.x+hc.w/2}
+  rows.forEach(r=>{r.its.sort((a,b)=>a.x-b.x);const hd=r.its.find(i=>/^d[ée]bit/i.test(i.s)),hc=r.its.find(i=>/^cr[ée]dit/i.test(i.s));if(hd&&hc){colD=hd.x+hd.w/2;colC=hc.x+hc.w/2;const bx=r.its.find(i=>/^[þ☑☐]$/.test(i.s.trim())&&i.x>hc.x);colB=bx?bx.x+bx.w/2:null}
    const d0=r.its[0]&&r.its[0].s.match(RV_DATE),amts=r.its.filter(i=>RV_AMT.test(i.s.replace(/\s+/g,' ')));
    const txt=r.its.map(i=>i.s).join(' ');
    const txt2=r.its.slice(1).map(i=>i.s).join(' ');if(d0&&amts.length&&!RV_SKIP.test(txt2)&&!/^(solde|total)/i.test(txt2.replace(/^\d{2}[\/.]\d{2}([\/.]\d{2,4})?\s*/,''))){const a=amts[amts.length-1],ai=r.its.indexOf(a),pv=r.its[ai-1],n=rvNum((pv&&/^[+\-]$/.test(pv.s)?pv.s:'')+a.s);if(!n)return;let neg=n.neg;
     if(!n.neg&&!n.plus&&colD!=null&&colC!=null){const cx=a.x+a.w/2;neg=Math.abs(cx-colD)<Math.abs(cx-colC)}
     else if(!n.neg&&!n.plus&&colD==null)neg=true;
-    const lib=r.its.filter(i=>i!==r.its[0]&&!amts.includes(i)&&!RV_DATE.test(i.s)&&!/^(X|x|✓|[+\-]|EUR|€)$/.test(i.s)).map(i=>i.s).join(' ');
-    out.push({dd:d0[1],mm:d0[2],yy:d0[3]||'',lib,amt:neg?-n.v:n.v,page:pn,y:r.y,x2:Math.max(...r.its.map(i=>i.x+i.w)),pw:vp.width,ph:vp.height,cd:colD,cc:colC,ax:a.x,aw:a.w})}
+    const libIts=r.its.filter((i,k)=>i!==r.its[0]&&!amts.includes(i)&&!(k<=2&&RV_DATE.test(i.s))&&!/^(X|x|✓|þ|¨|☑|☐|[+\-]|EUR|€)$/.test(i.s)),lib=libIts.map(i=>i.s.replace(/[¨þ☐☑]/g,'').trim()).filter(Boolean).join(' '),libEnd=libIts.length?Math.max(...libIts.map(i=>i.x+i.w)):0;
+    out.push({dd:d0[1],mm:d0[2],yy:d0[3]||'',lib,amt:neg?-n.v:n.v,page:pn,y:r.y,x2:Math.max(...r.its.map(i=>i.x+i.w)),pw:vp.width,ph:vp.height,cd:colD,cc:colC,cb:colB,ax:a.x,aw:a.w,le:libEnd})}
    else if(out.length&&out[out.length-1].page===pn&&!amts.length&&!d0&&!RV_SKIP.test(txt)&&out[out.length-1].y-r.y<26&&out[out.length-1].y>r.y&&txt.length<80)out[out.length-1].lib+=' '+txt})}
  const yearHint=(allTxt.join(' ').match(/\b(20\d{2})\b/g)||[]).map(Number).sort((a,b)=>b-a)[0]||new Date().getFullYear();
  out.forEach(o=>{let y=o.yy?(o.yy.length===2?2000+(+o.yy):+o.yy):yearHint;o.date=new Date(y+'-'+o.mm+'-'+o.dd+'T12:00');if(!o.yy&&o.date>new Date(Date.now()+40*864e5))o.date.setFullYear(y-1);o.lib=o.lib.replace(/\s+/g,' ').trim()});
@@ -2703,7 +2703,7 @@ async function rvParse(f){await ensurePdfJs();const buf=await f.arrayBuffer(),pd
 async function rvImport(f){toast('Lecture de l\'extrait de compte…');let r;try{r=await rvParse(f)}catch(e){return toast('PDF illisible')}
  if(!r.lines.length){return open(`<h2>Aucune ligne lue dans ce PDF</h2><p>Ce PDF ne contient pas de texte lisible (scan) ou sa mise en page n'est pas encore reconnue${r.bank?' ('+r.bank+')':''}.</p><p class="sub">Solution immédiate : téléchargez le relevé au format CSV ou Excel depuis votre banque (Qonto et le Crédit Agricole le proposent) et importez-le. Envoyez-moi aussi ce PDF pour que j'adapte la lecture.</p><div class="row"><button data-act="close">Fermer</button></div>`)}
  const rid='rv'+Date.now(),before=new Set(S.mvts.map(m=>m.id)),key=m=>new Date(m.date).toISOString().slice(0,10)+'|'+m.amt+'|'+norm(m.lib),old=new Map(S.mvts.map(m=>[key(m),m]));let next=Math.max(0,...S.mvts.map(m=>m.id));const ids=[];let dup=0;
- r.lines.forEach(l=>{const m={id:++next,date:l.date,lib:l.lib,amt:l.amt,match:null,rv:{id:rid,page:l.page,y:l.y,x2:l.x2,pw:l.pw,ph:l.ph,cd:l.cd,cc:l.cc,ax:l.ax,aw:l.aw}};const o=old.get(key(m));if(o){dup++;if(!o.rv)o.rv=m.rv;ids.push(o.id);next--;return}S.mvts.push(m);ids.push(m.id)});
+ r.lines.forEach(l=>{const m={id:++next,date:l.date,lib:l.lib,amt:l.amt,match:null,rv:{id:rid,page:l.page,y:l.y,x2:l.x2,pw:l.pw,ph:l.ph,cd:l.cd,cc:l.cc,cb:l.cb,ax:l.ax,aw:l.aw,le:l.le}};const o=old.get(key(m));if(o){dup++;if(!o.rv)o.rv=m.rv;ids.push(o.id);next--;return}S.mvts.push(m);ids.push(m.id)});
  const rec={id:rid,name:f.name,bank:r.bank,at:new Date(),n:r.lines.length,path:null};RVBLOB[rid]=new Blob([r.buf],{type:'application/pdf'});
  if(window.AO_FILES){try{rec.path=await window.AO_FILES.put(f,'releves')}catch(e){}}S.releves.unshift(rec);
  toast(r.lines.length+' ligne(s) lue(s)'+(r.bank?' · '+r.bank:'')+(dup?' · '+dup+' déjà importée(s)':''));
@@ -2716,7 +2716,10 @@ async function rvAnnotate(rid){const rec=S.releves.find(x=>x.id===rid);if(!rec)r
  if(!blob&&rec.path&&window.AO_FILES){try{blob=await(await fetch(await window.AO_FILES.url(rec.path,300))).blob()}catch(e){}}
  if(!blob)return toast('PDF d\'origine indisponible sur cet appareil : réimportez-le');
  toast('Annotation du relevé…');try{const L=await getPdfLib(),doc=await L.PDFDocument.load(await blob.arrayBuffer()),font=await doc.embedFont(L.StandardFonts.HelveticaBold),pages=doc.getPages(),green=L.rgb(0.07,0.48,0.24);let n=0;
-  S.mvts.filter(m=>m.rv&&m.rv.id===rid&&m.match).forEach(m=>{const pg=pages[m.rv.page-1];if(!pg)return;const W=pg.getWidth(),txt=pT(((m.rg||'')+(m.soc?' · '+m.soc:'')).trim()).slice(0,48),fs=6.2,tw=font.widthOfTextAtSize(txt,fs);
+  const minA={};S.mvts.filter(m=>m.rv&&m.rv.id===rid).forEach(m=>{const k=m.rv.page;if(m.rv.ax!=null)minA[k]=Math.min(minA[k]??1e9,m.rv.ax)});
+  S.mvts.filter(m=>m.rv&&m.rv.id===rid&&m.match).forEach(m=>{const pg=pages[m.rv.page-1];if(!pg)return;const tick=(tx,ty)=>{pg.drawLine({start:{x:tx,y:ty+2.2},end:{x:tx+2.6,y:ty-0.4},thickness:1.3,color:green});pg.drawLine({start:{x:tx+2.6,y:ty-0.4},end:{x:tx+7,y:ty+5},thickness:1.3,color:green})};
+   const lt=pT(((m.rg||'')+((m.ref||m.soc)?' · '+(m.ref||m.soc):'')).trim()).slice(0,40),lfs=7,lw=font.widthOfTextAtSize(lt,lfs),xe=(minA[m.rv.page]??1e9)-12;
+   if(m.rv.le&&xe<1e8&&xe-lw>m.rv.le+10){pg.drawText(lt,{x:xe-lw,y:m.rv.y,size:lfs,font,color:green});if(m.rv.cb!=null)tick(m.rv.cb-3.5,m.rv.y);else tick(xe-lw-11,m.rv.y);n++;return}const W=pg.getWidth(),txt=pT(((m.rg||'')+(m.soc?' · '+m.soc:'')).trim()).slice(0,48),fs=6.2,tw=font.widthOfTextAtSize(txt,fs);
    let x=m.rv.x2+10,y=m.rv.y,t2=txt,fs2=fs;
    if(m.rv.cd!=null&&m.rv.cc!=null){/* écrit dans la colonne vide de la ligne (crédit pour un débit, débit pour un crédit) */const half=Math.abs(m.rv.cc-m.rv.cd)/2-4,zc=m.amt<0?m.rv.cc:m.rv.cd,room=half*2-10;fs2=5.6;while(t2.length>4&&font.widthOfTextAtSize(t2,fs2)>room)t2=t2.slice(0,-2);if(t2!==txt){const rg=pT(m.rg||'');t2=(t2.length-rg.length<9&&rg)?rg:t2.replace(/\s?\S?$/,'.')}x=zc-half}
    else if(x+12+tw>W-6){x=W-6-12-tw;y=m.rv.y-6.8}
