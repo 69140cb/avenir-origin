@@ -7,7 +7,11 @@ const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o inst
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
 const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:S[k];
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
-function publicCatalog(){return S.products.map(p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,price:p.price,stock:p.stock>0?Math.min(p.stock,99):0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc}))}
+/* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
+const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,price:p.price,stock:p.stock>0?Math.min(p.stock,99):0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||''});
+function publicCatalog(){return S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem)}
+function proCatalog(){return S.products.filter(p=>p.web===true&&p.aud==='pro').map(pubItem)}
+window.AO_PRO=()=>!!(cloud.client&&cloud.client.role==='Client pro');
 function saveSoon(){if(!cloud.member)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(saveNow,1200)}
 function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=document.createElement('span');b.id='saveBadge';b.className='savebadge';const top=document.querySelector('.top');top&&top.insertBefore(b,document.getElementById('uTile'))}b.textContent=t;b.classList.toggle('bad',!!bad);b.title=bad?'Vérifiez la connexion internet ; l\'appli réessaie à la prochaine modification':'Toutes les modifications sont enregistrées dans la base Avenir Origin'}
 /* ---- Fiabilité à plusieurs : fusion par fiche + version par rubrique (v10) ----
@@ -58,7 +62,7 @@ async function saveKey(k){const loc=enc(getKey(k));if(lastJ(k)===J(loc))return f
  throw new Error('trop de modifications simultanées, réessai automatique')}
 async function saveNow(){if(!cloud.member||!sb)return;if(cloud.saving||cloud.pulling){cloud.dirty=true;return}cloud.saving=true;let any=false,mg=false;
  try{for(const k of KEYS){if(k==='roles'&&!(me()&&me().role==='Gérant'))continue;if(lastJ(k)===J(enc(getKey(k))))continue;any=true;if(await saveKey(k))mg=true}
-  const pc=enc(publicCatalog()),ps=J(pc);if(cloud.last.public_catalog!==ps){const r=await sb.from('ao_docs').upsert([{key:'public_catalog',data:pc,updated_at:new Date().toISOString()}],{onConflict:'key'});if(r.error)throw r.error;cloud.last.public_catalog=ps;any=true}
+  const pc=enc(publicCatalog()),ps=J(pc);if(cloud.last.public_catalog!==ps){const r=await sb.from('ao_docs').upsert([{key:'public_catalog',data:pc,updated_at:new Date().toISOString()}],{onConflict:'key'});if(r.error)throw r.error;cloud.last.public_catalog=ps;any=true}const pk=enc(proCatalog()),pks=J(pk);if(cloud.last.pro_catalog!==pks){const r2=await sb.from('ao_docs').upsert([{key:'pro_catalog',data:pk,updated_at:new Date().toISOString()}],{onConflict:'key'});if(!r2.error){cloud.last.pro_catalog=pks;any=true}}
   if(any)setSaved(mg?'Enregistré · fusionné avec un collègue':'Enregistré');if(mg)softRender()}
  catch(e){setSaved('Non enregistré : '+(e.message||'réseau'),true);cloud.dirty=true}
  cloud.saving=false;if(cloud.dirty){cloud.dirty=false;saveSoon()}}
@@ -156,15 +160,17 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
  const txt=(v,m)=>String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,m);
  for(const x of r.data){const p=x.payload||{},email=txt(p.email,120).toLowerCase();
   /* Une commande venue d'internet n'est jamais crue sur parole : prix repris du catalogue, quantités bornées, statut « À vérifier » */
-  const lines=(Array.isArray(p.lines)?p.lines:[]).slice(0,50).map(l=>({pid:+l.pid,qty:Math.floor(+l.qty)})).filter(l=>S.products.some(q=>q.id===l.pid)&&l.qty>=1&&l.qty<=999);
+  const lines=(Array.isArray(p.lines)?p.lines:[]).slice(0,50).map(l=>({pid:+l.pid,qty:Math.floor(+l.qty)})).filter(l=>S.products.some(q=>q.id===l.pid&&q.web===true)&&l.qty>=1&&l.qty<=999);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   let c=S.clients.find(y=>y.email&&y.email.toLowerCase()===email);
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
-  const pro=(c.type==='Pro'||(typeof isCo==='function'&&isCo(c)))&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
+  const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
+  const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
   const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
-async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)&&r.data.data.length){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
+async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
+async function loadProCatalog(){if(!sb||!window.AO_PRO())return;const r=await sb.from('ao_docs').select('data').eq('key','pro_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const add=dec(r.data.data).filter(p=>!S.products.some(q=>q.id===p.id));if(add.length){if(proApplied){const k=1-proApplied/100;add.forEach(p=>p.price=Math.round(p.price*k*100)/100)}S.products.push(...add);if(S.mode==='shop')renderShop()}}}
 window.AO_SYNCM=()=>syncMembers();
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
   if(!m){const r=await sb.from('ao_members').insert({email:u.email.toLowerCase(),name:u.name,role:u.role,active:u.on}).select().single();if(!r.error){u.id=r.data.id;cloud.members.push(r.data)}else toast('Utilisateur non enregistré : '+r.error.message);continue}
@@ -175,7 +181,7 @@ const CLIENT_ROLES=['Client','Client pro'];
 async function afterSignIn(session){cloud.authMsg='';if(!session){cloud.member=null;cloud.client=null;S.me=null;return render()}
  const c=await sb.rpc('ao_claim');const role=c.data;
  if(!role){cloud.authMsg='Ce compte ('+(session.user.email||'')+') est désactivé. Contactez Avenir Origin.';await sb.auth.signOut();cloud.member=null;cloud.client=null;S.me=null;render();return toast(cloud.authMsg)}
- if(CLIENT_ROLES.includes(role)){const r=await sb.from('ao_members').select('*').eq('user_id',session.user.id).maybeSingle();cloud.client=r.data||{email:session.user.email,role};cloud.member=null;S.me=null;applyPro();S.space='shop';S.mode='shop';close();render();renderAcct();cloud.mustChange=!!(session.user.user_metadata&&session.user.user_metadata.must_change);if(cloud.mustChange){setTimeout(mcDialog,300);return}return toast('Bienvenue'+(cloud.client.name?' '+cloud.client.name.split(' ')[0]:'')+(role==='Client pro'?' · prix pro appliqués':''))}
+ if(CLIENT_ROLES.includes(role)){const r=await sb.from('ao_members').select('*').eq('user_id',session.user.id).maybeSingle();cloud.client=r.data||{email:session.user.email,role};cloud.member=null;S.me=null;applyPro();loadProCatalog();S.space='shop';S.mode='shop';close();render();renderAcct();cloud.mustChange=!!(session.user.user_metadata&&session.user.user_metadata.must_change);if(cloud.mustChange){setTimeout(mcDialog,300);return}return toast('Bienvenue'+(cloud.client.name?' '+cloud.client.name.split(' ')[0]:'')+(role==='Client pro'?' · prix pro appliqués':''))}
  try{await loadAll()}catch(e){cloud.authMsg='Lecture de la base impossible : '+(e.message||e);S.me=null;return render()}
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
