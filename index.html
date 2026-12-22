@@ -581,7 +581,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </div>
  <p class="est">Rapprochement par la référence fournisseur, puis par le code-barres. Achat net = TARIF × (1 − remise). Sans FAB-DIS : « Modèle Excel » de la fenêtre (REFCIALE, GTIN, LIBELLE80, TARIF, QMC).</p>
 
- <h2 id="h-bulles">Bulles d'aide sur les boutons</h2>
+ <h2 id="h-bulles">Bulles d'aide et aide de chaque page</h2>
+ <p><b>« ? » à côté du titre de chaque page</b> (et en haut des fenêtres : fiche produit, comparateur FAB-DIS, imports) : un clic ouvre à droite l'aide de cette page sans la quitter — la notice, les questions fréquentes qui la concernent et une recherche dans toute l'aide (ex. « obsolète », « mot de passe »). Échap ou ✕ pour fermer, « Ouvrir toute l'aide » pour l'aide complète.</p>
  <p>Dans la gestion, chaque bouton explique en une phrase ce qu'il fait. La boutique n'en a pas : les clients ne les voient jamais.</p>
  <div class="flow">
   <div class="st"><b>Sur ordinateur</b><span>Posez la souris sur un bouton sans cliquer : la bulle apparaît au bout d'une demi-seconde et disparaît quand la souris s'en va</span></div>
@@ -857,6 +858,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Comparer le catalogue annuel d'un fournisseur (5 000 réf.) avec la base</td><td>2 min (choisir le fichier, lire les 5 onglets)</td><td>une demi-journée à une journée sur Excel (RECHERCHEV)</td></tr>
   <tr><td>Marquer 50 références obsolètes</td><td>3 clics (filtre, cases, « ✕ Marquer obsolète »)</td><td>une par une dans Dolibarr puis PrestaShop</td></tr>
   <tr><td>Modifier un produit (photos, catégories, prix, Google)</td><td>1 à 2 min, une seule fiche</td><td>3 à 5 min (PrestaShop puis Dolibarr)</td></tr>
+  <tr><td>Trouver comment faire une opération</td><td>2 clics (« ? » de la page, ou recherche dans l'aide)</td><td>chercher dans la documentation de 3 logiciels</td></tr>
   <tr><td>Savoir à quoi sert un bouton</td><td>½ seconde (bulle au survol ou appui long)</td><td>chercher dans la documentation de chaque logiciel</td></tr>
   <tr><td>Classer tout le catalogue dans les catégories de Dolibarr</td><td>3 min (1 export + 1 import)</td><td>ressaisie produit par produit dans PrestaShop</td></tr>
   <tr><td>Reprendre les 32 000 produits de Dolibarr avec leurs fournisseurs</td><td>10 min (2 exports + 1 import)</td><td>plusieurs jours de ressaisie, ou un module payant</td></tr>
@@ -926,6 +928,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Le comparateur modifie-t-il mes produits tout seul ?</summary><p>Non. Il affiche seulement les différences. Rien ne change tant que vous n'avez pas coché des lignes et cliqué sur un bouton d'action. Les produits créés ne sont pas mis en vente.</p></details>
  <details><summary>Comment marquer une référence obsolète ?</summary><p>Dans la fiche du produit, cochez « ✕ Obsolète » (en rouge, en haut à droite), ou cochez plusieurs produits dans Produits & stock puis « ✕ Marquer obsolète ». Le produit garde son historique (devis, factures) mais n'est plus en achat ni en vente, disparaît de la boutique et du réassort, et porte une croix rouge dans la liste. Filtre « ✕ Obsolètes » pour les retrouver ; « Plus obsolète » pour annuler.</p></details>
  <details><summary>Que veut dire « En achat » ?</summary><p>Le produit peut être commandé au fournisseur. Décochez-le pour un produit arrêté : il ne sort plus dans le réassort automatique et la liste l'indique « pas en achat » (filtre « Pas en achat »).</p></details>
+ <details><summary>Où trouver l'aide d'une page sans la quitter ?</summary><p>Cliquez sur le petit « ? » rond à côté du titre de la page (ou en haut de la fenêtre ouverte). Un panneau s'ouvre à droite avec la notice de cette page, ses questions fréquentes et une recherche dans toute l'aide. Sur téléphone, il s'ouvre en plein écran.</p></details>
  <details><summary>À quoi sert ce bouton ?</summary><p>Sur ordinateur, laissez la souris une demi-seconde dessus : une bulle l'explique. Sur téléphone, faites un appui long : la bulle s'ouvre sans lancer l'action ; un appui court l'exécute normalement.</p></details>
  <details><summary>L'appui long sur téléphone lance quand même l'action ?</summary><p>Non : après un appui long, l'appli ignore le relâchement du doigt. Pour lancer l'action, refaites un appui court.</p></details>
  <details><summary>Comment ranger les produits dans les catégories de Dolibarr ?</summary><p>Faites l'export « Liste des tags/catégories de produits/services » dans Dolibarr (Aide → « Importer les catégories depuis Dolibarr »), puis Produits & stock → « Importer les catégories ». À refaire quand vous changez les catégories dans Dolibarr : seuls les produits présents dans le fichier sont reclassés.</p></details>
@@ -3725,6 +3728,8 @@ const TIPS={
 'Comparer avec un fichier fournisseur (FAB-DIS)':'Compare le catalogue FAB-DIS d\'un fournisseur à vos produits : nouveaux, obsolètes, remplacés, prix modifiés',
 'Comparer':'Lit le fichier et affiche les différences, sans rien modifier',
 'Tout décocher':'Décoche toutes les lignes de cet onglet',
+'?':"Ouvre l'aide de cette page ou de cette fenêtre, sans la quitter : notice, questions fréquentes et recherche",
+'Ouvrir toute l\'aide':'Ouvre l\'aide complète (notice de toutes les fonctions, temps, FAQ)',
 '✕ Marquer obsolète':"Marque les produits choisis comme références obsolètes (croix rouge) : plus en achat, plus en vente, retirés de la boutique et du réassort",
 'Plus obsolète':'Retire la croix rouge des produits cochés et les remet en achat',
 'Mettre à la une':"Met les produits choisis à la une de la page d'accueil (8 au maximum)",
@@ -3919,6 +3924,83 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
   FD.sel[FD.tab]=new Set();fdDraw();const r=$('#fdres');if(r)r.textContent=msg;toast(msg+' · enregistrement en ligne en cours…');if(S.mode==='adm')renderAdm()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.fdc==null||!FD.R)return;const s=FD.sel[FD.tab]=FD.sel[FD.tab]||new Set(),i=+t.dataset.fdc;t.checked?s.add(i):s.delete(i);
  const b=document.querySelector('[data-fda]');if(b){b.disabled=!s.size;b.textContent=b.textContent.replace(/\d[\d\s]*/,s.size)}const a=document.querySelector('[data-fdall="0"]');if(a)a.disabled=!s.size},true);
+
+/* Aide contextuelle : « ? » sur chaque page et chaque fenêtre de la gestion */
+const HQ={
+ dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
+ users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
+ soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service'],k:['réglage','numérot','apparence','logo','délai','siren']},
+ ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
+ ctc:{t:'Contacts',s:['#h-tiers','#h-acces'],k:['contact','invit','compte','particulier']},
+ vdev:{t:'Devis clients',s:['#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
+ orders:{t:'Commandes clients',s:['#h-visuel','#h-ventes'],k:['commande','statut','expédi','boutique']},
+ inv:{t:'Factures clients',s:['#h-ventes','Ventes saisies'],k:['facture','avoir','paiement','factur-x','acompte']},
+ sales:{t:'Opportunités',s:['Ventes & CRM'],k:['opportun','pipeline','affaire']},
+ crm:{t:'Suivi commercial',s:['Ventes & CRM'],k:['relance','commercial','suivi']},
+ mkt:{t:'E-mailing & SMS',s:['#h-mail','E-mailing & SMS'],k:['e-mail','sms','brevo','campagne','désinscri']},
+ seo:{t:'SEO & référencement',s:['SEO & référencement'],k:['google','seo','référencement','sitemap']},
+ sav:{t:'Service client',s:['Ventes & CRM'],k:['service client','réclamation','sav']},
+ adev:{t:'Demandes de prix',s:['#h-achats'],k:['demande de prix','fournisseur']},
+ buy:{t:'Commandes fournisseurs',s:['#h-achats'],k:['réassort','commande fournisseur','réception','bon de commande']},
+ afac:{t:'Factures fournisseurs',s:['#h-achats','#h-ticket'],k:['facture fournisseur','reste à payer','pièce']},
+ stock:{t:'Produits & stock',s:['#h-fiche','#h-envente','Mettre un produit à la une','#h-fabdis','#h-dolimp','#h-catimp'],k:['produit','stock','catégor','à la une','obsolète','fab-dis','dolibarr','photo','en vente','en achat']},
+ prod:{t:'Production',s:['Opérations'],k:['production','kit','fabriqu']},
+ ship:{t:'Logistique',s:['Opérations'],k:['expédi','logistique','livraison']},
+ fin:{t:'Finance & trésorerie',s:['Finance & RH','#h-banque'],k:['trésorerie','banque','relevé','encaiss']},
+ cpt:{t:'Comptabilité',s:['#h-ticket','#h-banque','Comptabilité : saisie des pièces','#h-drive'],k:['ticket','pièce','banque','relevé','rapproch','fec','comptab','drive']},
+ efac:{t:'Conformité & e-facturation',s:['Conformité comptable'],k:['factur-x','électronique','e-reporting','fec','plateforme']},
+ rh:{t:'Ressources humaines',s:['Finance & RH'],k:['congé','paie','salari']},
+ _fiche:{t:'Fiche produit',s:['#h-fiche','Mettre un produit à la une'],k:['fiche','à la une','obsolète','en achat','catégor','photo']},
+ _fab:{t:'Comparateur FAB-DIS',s:['#h-fabdis'],k:['fab-dis','fournisseur','obsolète','nouveaut']},
+ _dol:{t:'Import Dolibarr',s:['#h-dolimp'],k:['dolibarr','catalogue']},
+ _cat:{t:'Import des catégories',s:['#h-catimp'],k:['catégor']},
+ _mod:{t:'Modèles Excel',s:['Modèles Excel pour chaque import','Format du fichier CSV'],k:['modèle excel','import','csv']}
+};
+const hqN=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function hqBlock(key){const H=document.getElementById('help');if(!H)return null;let start=null,lvl='H2';
+ if(key[0]==='#'){start=H.querySelector(key)}else{const n=hqN(key);start=[...H.querySelectorAll('h3')].find(h=>hqN(h.textContent).startsWith(n));lvl='H3'}
+ if(!start)return null;const box=document.createElement('div');box.className='hqb';box.appendChild(start.cloneNode(true));let x=start.nextElementSibling;
+ while(x&&x.tagName!=='H2'&&!(lvl==='H3'&&x.tagName==='H3')&&!(x.id==='h-temps'||x.id==='h-faq')){box.appendChild(x.cloneNode(true));x=x.nextElementSibling}
+ box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));return box}
+function hqFaq(kws,limit){const H=document.getElementById('help');if(!H)return[];const K=kws.map(hqN);
+ return[...H.querySelectorAll('details')].filter(d=>{const t=hqN(d.textContent);return K.some(k=>t.includes(k))}).sort((a,b)=>{const sa=hqN(a.querySelector('summary').textContent),sb=hqN(b.querySelector('summary').textContent);return(K.some(k=>sb.includes(k))?1:0)-(K.some(k=>sa.includes(k))?1:0)}).slice(0,limit||12)}
+function hqCtx(){const ov=document.getElementById('ov');if(ov&&ov.classList.contains('on')){const h=hqN(($('#dlg h2')||{}).textContent||'');
+  if(typeof PSH!=='undefined'&&PSH.d&&document.querySelector('[data-psht]'))return'_fiche';if(/fab-dis|comparaison avec/.test(h))return'_fab';if(/importer les produits depuis dolibarr/.test(h))return'_dol';if(/importer les categories/.test(h))return'_cat';if(/modele|import du|import des/.test(h))return'_mod'}
+ return HQ[S.tab]?S.tab:'dash'}
+function hqOpen(key,q){key=key||hqCtx();const c=HQ[key]||HQ.dash;let p=document.getElementById('hqp');
+ if(!p){p=document.createElement('aside');p.id='hqp';p.setAttribute('role','dialog');p.setAttribute('aria-label','Aide');document.body.appendChild(p)}
+ p.innerHTML=`<div class="hqh"><b>Aide · ${esc(c.t)}</b><button type="button" data-hqx aria-label="Fermer l'aide">✕</button></div><input type="search" data-hqs placeholder="Rechercher dans l'aide (ex. obsolète, mot de passe)" aria-label="Rechercher dans l'aide" value="${esc(q||'')}"><div class="hqc"></div><p class="hqf"><button type="button" data-hqall>Ouvrir toute l'aide</button></p>`;
+ const box=p.querySelector('.hqc');
+ if(q&&q.trim().length>1){const n=hqN(q.trim()),H=document.getElementById('help');const secs=[...H.querySelectorAll('h2[id],h3')].filter(h=>!/^(h-temps|h-faq)$/.test(h.id||''));const hits=[];
+  secs.forEach(h=>{const b=hqBlock(h.id?'#'+h.id:h.textContent.trim());if(b&&hqN(b.textContent).includes(n))hits.push(h)});
+  const F=[...H.querySelectorAll('details')].filter(d=>hqN(d.textContent).includes(n)).slice(0,15);
+  box.innerHTML=`<p class="hqm">${hits.length+F.length?hits.length+' rubrique(s) et '+F.length+' question(s) pour « '+esc(q.trim())+' »':'Rien trouvé pour « '+esc(q.trim())+' ». Essayez un autre mot.'}</p>`+(hits.length?`<ul class="hql">${hits.slice(0,12).map(h=>`<li><a href="#" data-hqgo="${esc(h.id?'#'+h.id:h.textContent.trim())}">${esc(h.textContent.trim())}</a></li>`).join('')}</ul>`:'');
+  if(F.length){const t=document.createElement('h3');t.textContent='Questions';box.appendChild(t);F.forEach(d=>{const x=d.cloneNode(true);x.open=F.length<4;box.appendChild(x)})}}
+ else{c.s.forEach(k=>{const b=hqBlock(k);if(b)box.appendChild(b)});const F=hqFaq(c.k);if(F.length){const t=document.createElement('h3');t.textContent='Questions fréquentes';t.className='hqq';box.appendChild(t);F.forEach(d=>box.appendChild(d.cloneNode(true)))}
+  if(!box.children.length)box.innerHTML='<p class="hqm">Pas encore de notice pour cette page : utilisez la recherche ou « Ouvrir toute l\'aide ».</p>'}
+ p.classList.add('on');document.body.classList.add('hq-on');p.dataset.k=key;const i=p.querySelector('[data-hqs]');if(q){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+const hqClose=()=>{clearTimeout(HQ._t);const p=document.getElementById('hqp');if(p)p.classList.remove('on');document.body.classList.remove('hq-on')};
+(function(){const st=document.createElement('style');st.textContent=`.hqbtn{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;min-height:26px;padding:0;margin-left:10px;border-radius:50%;border:1.5px solid currentColor;background:transparent;font:700 14px/1 Inter,system-ui,sans-serif;vertical-align:middle;cursor:pointer;opacity:.75}.hqbtn:hover{opacity:1}
+#dlg .hqbtn.hqd{position:absolute;top:22px;right:70px;margin:0}
+#hqp{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:2147482000;background:var(--bg,#faf6ef);color:var(--ink,#211d18);box-shadow:-12px 0 32px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .18s;display:flex;flex-direction:column;padding:14px 16px 10px;box-sizing:border-box}
+#hqp.on{transform:none}#hqp .hqh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}#hqp .hqh b{font-size:17px}#hqp .hqh button{width:40px;min-height:40px;padding:0}
+#hqp input{width:100%;box-sizing:border-box;margin-bottom:10px}#hqp .hqc{overflow:auto;flex:1;font-size:14px;line-height:1.5}#hqp .hqc h2{font-size:18px;margin:14px 0 6px}#hqp .hqc h3{font-size:15px;margin:14px 0 6px}
+#hqp .flow{display:flex;flex-direction:column;gap:6px}#hqp .flow .st{display:block;position:relative;padding:8px 10px 8px 46px;min-height:36px;border:1px solid var(--line,#e5dccd);border-radius:8px}#hqp .flow .st b{display:block}#hqp .flow .st::after{display:none}
+#hqp details{border-top:1px solid var(--line,#e5dccd);padding:8px 0}#hqp summary{cursor:pointer;font-weight:600}#hqp .hqm{color:var(--mute,#6b6257)}#hqp .hql{padding-left:18px}#hqp .hqf{margin:8px 0 0;text-align:center}#hqp table{font-size:13px}
+@media(min-width:900px){body.hq-on .ov{padding-right:456px}}
+@media(max-width:600px){#hqp{width:100vw;padding-top:calc(14px + env(safe-area-inset-top))}}`;document.head.appendChild(st);
+ const addPage=()=>{if(S.mode!=='adm')return;const h=document.querySelector('#view h2');if(h&&!h.querySelector('.hqbtn')){const b=document.createElement('button');b.type='button';b.className='hqbtn';b.dataset.hq='';b.setAttribute('aria-label','Aide sur cette page');b.textContent='?';h.appendChild(b)}};
+ const addDlg=()=>{const d=document.getElementById('dlg'),ov=document.getElementById('ov');if(!d||!ov||!ov.classList.contains('on')||S.mode!=='adm')return;if(!d.querySelector('.hqd')){const k=hqCtx();if(k[0]!=='_')return;const b=document.createElement('button');b.type='button';b.className='hqbtn hqd';b.dataset.hq='';b.setAttribute('aria-label','Aide sur cette fenêtre');b.textContent='?';d.appendChild(b)}};
+ new MutationObserver(()=>{addPage();addDlg()}).observe(document.body,{childList:true,subtree:true});addPage();
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-hq],[data-hqx],[data-hqall],[data-hqgo]');if(!b){const p=document.getElementById('hqp');if(p&&p.classList.contains('on')&&!p.contains(e.target)&&!(e.target.closest&&e.target.closest('.hqbtn')))hqClose();return}
+  e.preventDefault();e.stopImmediatePropagation();const d=b.dataset;
+  if(d.hq!=null){const p=document.getElementById('hqp');if(p&&p.classList.contains('on')&&p.dataset.k===hqCtx())return hqClose();return hqOpen()}
+  if(d.hqx!=null)return hqClose();
+  if(d.hqall!=null){hqClose();S.mode='help';render();return scrollTo(0,0)}
+  if(d.hqgo){const p=document.getElementById('hqp'),box=p.querySelector('.hqc'),bl=hqBlock(d.hqgo);if(bl){box.innerHTML='';box.appendChild(bl);box.scrollTop=0}}},true);
+ document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-hqs]'))return;clearTimeout(HQ._t);HQ._t=setTimeout(()=>{const p=document.getElementById('hqp');if(p&&p.classList.contains('on'))hqOpen(p.dataset.k,t.value)},220)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('hqp');if(p&&p.classList.contains('on')){hqClose();e.stopPropagation()}}},true);
+})();
 
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
