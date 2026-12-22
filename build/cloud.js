@@ -1,15 +1,16 @@
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','mcamps','mlists','mtpls','msets','mauto'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','mcamps','mlists','mtpls','msets','mauto','vit'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
 const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:S[k];
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
 /* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
-const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:p.stock>0?Math.min(p.stock,99):0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
-function publicCatalog(){return S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem)}
+const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:p.stock>0?Math.min(p.stock,99):0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
+/* Les réglages d'apparence (S.vit) voyagent dans le catalogue public, sur une ligne « id −1 » jamais en vente : les visiteurs les lisent sans droit supplémentaire */
+function publicCatalog(){const L=S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem);if(S.vit&&Object.keys(S.vit).length)L.push({id:-1,ref:'',name:'',cat:'',url:'',price:0,stock:0,web:false,_vit:S.vit});return L}
 function proCatalog(){return S.products.filter(p=>p.web===true&&p.aud==='pro').map(pubItem)}
 window.AO_PRO=()=>!!(cloud.client&&cloud.client.role==='Client pro');
 function saveSoon(){if(!cloud.member)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(saveNow,1200)}
@@ -19,7 +20,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
+const KLAB={vit:'Apparence de la boutique',dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
@@ -194,7 +195,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
-async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){S.products=dec(r.data.data);if(S.mode==='shop')renderShop()}}
+async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const all=dec(r.data.data),z=all.find(p=>p._vit);if(z)S.vit=z._vit;S.products=all.filter(p=>!p._vit);if(S.mode==='shop')renderShop()}}
 async function loadProCatalog(){if(!sb||!window.AO_PRO())return;const r=await sb.from('ao_docs').select('data').eq('key','pro_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const add=dec(r.data.data).filter(p=>!S.products.some(q=>q.id===p.id));if(add.length){if(proApplied){const k=1-proApplied/100;add.forEach(p=>p.price=Math.round(p.price*k*100)/100)}S.products.push(...add);if(S.mode==='shop')renderShop()}}}
 window.AO_SYNCM=()=>syncMembers();
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);
@@ -336,6 +337,7 @@ async function cloudBoot(){if(!sb){render();return}
 const _checkout=checkout;checkout=function(e){if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price}))};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
+if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};
 if(sb)window.AO_FILES={
  async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
   const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});

@@ -29,6 +29,9 @@ rep('</head>','<style>.savebadge{font-size:12px;color:var(--ok);font-weight:550;
 # 5. help texts
 h=re.sub(r"<details><summary>La connexion est-elle vraiment sécurisée \?</summary><p>.*?</p></details>","<details><summary>La connexion est-elle sécurisée ?</summary><p>Oui : les comptes et les mots de passe sont gérés par Supabase (mots de passe chiffrés, jamais visibles, même par le dirigeant), la connexion est chiffrée (HTTPS), et la base refuse toute lecture à une personne qui n'est pas invitée dans l'équipe. Seul le catalogue (sans prix d'achat) est lisible par la boutique publique.</p></details><details><summary>Où sont enregistrées mes données ?</summary><p>Dans la base Supabase d'Avenir Origin (projet séparé de l'appli foot), à chaque modification, après une seconde environ. En haut de l'écran, « Enregistré » le confirme ; en rouge, la connexion a échoué et l'appli réessaie à la modification suivante. Si deux personnes modifient la même rubrique au même moment, la dernière enregistrée l'emporte.</p></details>",h,count=1,flags=re.S)
 h=h.replace("J'ai oublié mon mot de passe, que faire ?</summary><p>Le dirigeant ouvre Utilisateurs & droits et clique « Réinitialiser » : il vous donne un mot de passe provisoire, à remplacer à la connexion. Cela débloque aussi un compte bloqué après 5 erreurs.</p>","J'ai oublié mon mot de passe, que faire ?</summary><p>Sur l'écran de connexion, cliquez « Mot de passe oublié » : un e-mail arrive avec un lien pour en choisir un nouveau. Le dirigeant peut aussi l'envoyer depuis Utilisateurs & droits.</p>")
+# 6. design de la boutique (build/boutique.css, boutique.js, design.py)
+import sys;sys.path.insert(0,'/home/claude/avenir-origin/build')
+import design;h=design.apply(h)
 open(OUT,'w').write(h)
 os.makedirs('/home/claude/avenir-origin/img',exist_ok=True)
 for f in os.listdir('/home/claude/suite/img'): shutil.copy('/home/claude/suite/img/'+f,'/home/claude/avenir-origin/img/'+f)
