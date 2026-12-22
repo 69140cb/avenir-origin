@@ -612,6 +612,37 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </div>
  <p class="est">Une ligne sans correspondance : « Rapprocher » depuis la pièce (liste des lignes proches), ou « Créer l'écriture » depuis la ligne de banque. « Défaire » annule le rapprochement, la pièce reste réglée.</p>
 
+ <h2 id="h-banque-lignes">Banque : justifier chaque ligne du relevé</h2>
+ <p>Comptabilité → onglet <b>Banque</b>. Chaque ligne pas encore rapprochée porte ses boutons, comme dans B Capital Gestion :</p>
+ <ol>
+  <li><b>📎 Facture</b> : choisissez le PDF ou la photo de la facture. Claude la lit, crée l'écriture (fournisseur, n°, HT, TVA) et la rapproche aussitôt de la ligne. La fiche s'ouvre : vérifiez puis « Enregistrer ».</li>
+  <li><b>📷 Ticket</b> : sur téléphone, l'appareil photo s'ouvre. Le ticket est détouré, mis en PDF, lu et rapproché de la ligne.</li>
+  <li><b>Associer</b> : la liste des écritures (ou des factures clients pour une entrée d'argent) non rapprochées, triée par montant le plus proche. Touchez la bonne.</li>
+  <li><b>Créer sans facture</b> : crée l'écriture « à récupérer » depuis la ligne (la facture viendra plus tard).</li>
+  <li><b>Ignorer</b> : virement interne, doublon… La ligne est grisée ; « Rétablir » l'annule.</li>
+ </ol>
+
+ <h2 id="h-boite">Boîte à factures</h2>
+ <p>Comptabilité → <b>Saisie & pièces</b>, encadré « 📥 Boîte à factures ». Pour traiter toutes les factures du mois d'un coup.</p>
+ <div class="flow">
+  <div class="st"><b>Déposer</b><span>« 📥 Déposer des factures » (plusieurs PDF ou photos à la fois) ou « 📷 Photo » · les doublons sont écartés</span></div>
+  <div class="st auto"><b>Lecture</b><span>« 🔍 Lire maintenant » ou automatiquement selon la fréquence choisie · Claude lit chaque facture l'une après l'autre</span></div>
+  <div class="st"><b>Valider à la suite</b><span>« ✅ Valider à la suite » ouvre chaque écriture déjà remplie : vous vérifiez, « Enregistrer », la suivante s'ouvre</span></div>
+  <div class="st auto"><b>Rapprochement</b><span>Les écritures validées sont proposées en face des lignes de banque du même montant</span></div>
+ </div>
+ <p class="est">Réglage « Lecture automatique » : manuellement, chaque jour, tous les 2, 3 ou 7 jours. « À l'ouverture » : me demander, ou lire sans demander. « 🔁 Relire » relance une facture mal lue, « 🗑 » la retire de la boîte.</p>
+
+ <h2 id="h-envoi-compta">Envoyer au comptable</h2>
+ <p>Comptabilité → Banque → <b>📤 Envoyer au comptable</b> (ou « 📤 Export » en face d'un extrait PDF).</p>
+ <ol>
+  <li>Choisissez la période : un extrait de compte, un mois, ou tout.</li>
+  <li>Vérifiez le résumé : lignes justifiées, pièces manquantes, lignes non justifiées (elles partiront en orange).</li>
+  <li>Indiquez l'e-mail du comptable (retenu pour la prochaine fois).</li>
+  <li>« 1. Préparer le dossier » : un ZIP avec 00 l'extrait de la banque annoté, 01 le relevé annoté en tableau PDF, 02 le même en Excel, 03 l'extrait original, et le dossier Pieces (P001, P002… numérotées comme sur le relevé).</li>
+  <li>« 2. Envoyer » : « 📤 Envoyer les fichiers » (Mail, WhatsApp… sur téléphone et Mac), ou « ⬇️ Télécharger le ZIP » puis « ✉️ Ouvrir Mail » : le message est déjà rédigé, joignez le ZIP.</li>
+ </ol>
+ <p class="est">L'extrait garde la date d'envoi (« envoyé le … ») pour savoir ce qui est parti.</p>
+
  <h2 id="h-drive">Google Drive : déposer, l'appli récupère</h2>
  <p>Déposez vos documents dans le dossier Google Drive « Avenir Origin – À traiter » (compte avenir.origin@gmail.com), depuis l'iPhone (appli Google Drive → + → Scanner ou Importer), le Mac ou un scanner. L'appli les récupère à l'ouverture de la gestion, puis toutes les 15 minutes, ou tout de suite avec « Récupérer depuis Google Drive » (Comptabilité).</p>
  <div class="flow">
@@ -848,6 +879,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <h3>Temps par opération</h3>
  <div class="scroll"><table class="stack"><thead><tr><th>Opération</th><th>Avec l'appli</th><th>Avec 3 logiciels (Dolibarr + PrestaShop + Merlin)</th></tr></thead><tbody>
  <!--BOUTIQUE-TEMPS--><tr><td>Changer la photo d'accueil, d'un lieu ou d'une catégorie</td><td>1 min</td><td>10 à 20 min (module PrestaShop, recadrage à part)</td></tr><!--/BOUTIQUE-TEMPS-->
+  <tr><td>Justifier une ligne de banque avec sa facture (📎 Facture)</td><td>30 secondes</td><td>3 à 5 min</td></tr>
+  <tr><td>Saisir 30 factures du mois (boîte à factures)</td><td>10 à 15 min</td><td>1 h 30 à 2 h</td></tr>
+  <tr><td>Préparer et envoyer le dossier au comptable</td><td>2 min</td><td>30 à 45 min</td></tr>
   <tr><td>Traiter une commande web (stock, client, facture)</td><td>0 min, automatique</td><td>3 à 5 min, si la synchro passe</td></tr>
   <tr><td>Changer le statut et retrouver la facture</td><td>15 s</td><td>1 à 2 min</td></tr>
   <tr><td>Commander à un fournisseur (bon de commande PDF envoyé)</td><td>1 à 2 min</td><td>5 à 10 min (Dolibarr) + ressaisie du stock</td></tr>
@@ -919,6 +953,10 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Comment justifier une ligne du relevé bancaire ?</summary><p>Comptabilité → Banque : sur la ligne, « 📎 Facture » (PDF ou photo) ou « 📷 Ticket ». Claude lit la pièce, crée l'écriture et la rapproche de la ligne. Sinon « Associer » une écriture existante, « Créer sans facture » ou « Ignorer ».</p></details>
+ <details><summary>Comment traiter toutes les factures du mois d'un coup ?</summary><p>Comptabilité → Saisie & pièces → Boîte à factures : « 📥 Déposer des factures », puis « 🔍 Lire maintenant » et « ✅ Valider à la suite ». La lecture peut aussi se faire toute seule chaque jour ou chaque semaine.</p></details>
+ <details><summary>Que reçoit le comptable ?</summary><p>Un ZIP : l'extrait de la banque annoté, le relevé annoté en PDF et en Excel (écriture, fournisseur, n° de facture, HT, TVA, n° de pièce), l'extrait original et toutes les factures numérotées P001, P002… comme sur le relevé. Les lignes sans pièce sont en orange.</p></details>
+ <details><summary>Une facture de la boîte est « Illisible », que faire ?</summary><p>« 🔁 Relire » la relance. Si elle reste illisible (photo floue, scan pâle), ouvrez l'écriture et complétez-la à la main : le fichier est déjà joint.</p></details>
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
  <details><summary>Comment remettre le catalogue à jour depuis Dolibarr ?</summary><p>Refaites l'export CSV « Produits » de Dolibarr (Aide → « Importer tout le catalogue depuis Dolibarr »), puis Produits & stock → « Importer depuis Dolibarr ». Les produits sont remplacés par ceux de Dolibarr, mais pour une même référence l'appli garde vos choix « en vente », « pour qui », « page d'accueil », la photo et le référencement Google.</p></details>
  <details><summary>Comment revenir à l'accueil ?</summary><p>Cliquez sur le nom « Avenir Origin » en haut à gauche : sur la boutique, il ramène à la page d'accueil ; dans la gestion, au Tableau de bord.</p></details>
@@ -3541,6 +3579,27 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'📎 Facture':'Joins la facture de ce paiement : Claude la lit, crée l’écriture et la rapproche de la ligne',
+'📷 Ticket':'Photographie le ticket : il est détouré, mis en PDF, lu et rapproché de cette ligne',
+'Associer':'Choisis l’écriture (ou la facture client) qui correspond à cette ligne de banque',
+'Créer sans facture':'Crée l’écriture depuis la ligne, avec la facture « à récupérer »',
+'Rétablir':'Remet la ligne ignorée dans les lignes à justifier',
+'📤 Envoyer au comptable':'Prépare le relevé annoté et toutes les factures dans un ZIP, puis l’envoie au comptable',
+'📤 Export':'Prépare le dossier comptable de cet extrait (relevé annoté + factures)',
+'📥 Déposer des factures':'Ajoute plusieurs factures à la boîte, elles seront lues à la suite',
+'📷 Photo':'Photographie une facture et la met dans la boîte',
+'☁️ Relever le Drive':'Récupère les factures déposées dans votre dossier Google Drive',
+'✅ Valider':'Ouvre l’écriture remplie par Claude pour la vérifier et l’enregistrer',
+'🔁 Relire':'Relance la lecture de cette facture par Claude',
+'👁 Voir':'Ouvre le fichier de la facture',
+'🗑':'Retire la facture de la boîte',
+'1. Préparer le dossier':'Fabrique le ZIP : relevé annoté (PDF et Excel), extrait original et factures numérotées',
+'⬇️ Télécharger le ZIP':'Enregistre le dossier comptable sur cet appareil',
+'⬇️ Télécharger les fichiers un par un':'Enregistre chaque fichier séparément, sans ZIP',
+'✉️ Ouvrir Mail':'Ouvre un e-mail déjà rédigé pour le comptable : joignez-y le ZIP',
+'📤 Envoyer les fichiers (Mail, WhatsApp…)':'Partage directement les PDF et les factures',
+'📤 Envoyer le ZIP':'Partage le dossier ZIP',
+'🔍 Lire maintenant':'Lance tout de suite la lecture des factures en attente',
 '+ Ajouter une ligne':'Ajoute une ligne vide au document',
 'Actualiser les statistiques':'Recalcule les chiffres des envois (ouvertures, clics, désinscriptions)',
 'Affaire perdue':"Classe l'opportunité comme perdue ; elle sort du pipeline actif",
@@ -3744,7 +3803,7 @@ const TABTIP={dash:"Chiffres du jour, alertes de stock et dernières commandes",
 const ACTTIP={client:'Ouvre le suivi commercial de ce client',eopen:'Ouvre la fiche de ce contact',uon:"Active ou désactive l'accès de cette personne",utmp:'Crée un code provisoire de connexion pour cette personne',rmg:'Autorise ou non ce rôle à voir les prix d\'achat et les marges',auto:'Active ou coupe la préparation automatique des commandes de réassort',reassort:'Prépare les commandes fournisseurs pour les produits sous le seuil de stock',sdall:'Coche tous les documents de la liste',sdsend:'Prépare un envoi groupé des documents cochés'};
 const SBTIP={'Liste':'Affiche la liste complète','Statistiques':'Chiffres par mois, par statut et meilleurs tiers','Lignes de commandes':'Toutes les lignes des commandes, produit par produit'};
 const FILTACT=/^(ctcf|entf|jrper|tf)$/,TABACT=/^(cv|efv|sv)$/;
-const TIPRX=[[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Créer les \d+ produits/,'Crée les produits cochés avec la référence préfixée, le prix d\'achat net et la vente × coefficient (non mis en vente)'],[/^✕ Marquer obsolètes/,'Met une croix rouge sur les références cochées : plus en achat ni en vente'],[/^Marquer l'ancien obsolète/,'Met une croix rouge sur l\'ancienne référence et crée son successeur s\'il manque'],[/^Mettre à jour les \d+ prix/,'Remplace le prix d\'achat de ce fournisseur par celui du fichier (et la vente si la case est cochée)'],[/^Tout cocher/,'Coche toutes les lignes de cet onglet'],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
+const TIPRX=[[/^🔍 Lire les \d+ facture/,'Claude lit maintenant les factures en attente de la boîte, l’une après l’autre'],[/^✅ Valider à la suite/,'Ouvre les écritures lues l’une après l’autre : vérifier, enregistrer, la suivante s’ouvre'],[/^📤 Export \(envoyé/,'Prépare de nouveau le dossier comptable de cet extrait'],[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Créer les \d+ produits/,'Crée les produits cochés avec la référence préfixée, le prix d\'achat net et la vente × coefficient (non mis en vente)'],[/^✕ Marquer obsolètes/,'Met une croix rouge sur les références cochées : plus en achat ni en vente'],[/^Marquer l'ancien obsolète/,'Met une croix rouge sur l\'ancienne référence et crée son successeur s\'il manque'],[/^Mettre à jour les \d+ prix/,'Remplace le prix d\'achat de ce fournisseur par celui du fichier (et la vente si la case est cochée)'],[/^Tout cocher/,'Coche toutes les lignes de cet onglet'],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
 (function(){
  const st=document.createElement('style');st.textContent=`.aotip{position:fixed;z-index:2147483000;max-width:270px;padding:8px 12px;border-radius:10px;background:var(--ink,#211d18);color:var(--bg,#faf6ef);font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;text-align:left}.aotip.on{opacity:1;transform:none}.aotip::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent}.aotip.up::after{top:100%;border-top-color:var(--ink,#211d18)}.aotip.dn::after{bottom:100%;border-bottom-color:var(--ink,#211d18)}body.bulles-adm #view button,body.bulles-adm #side button,body.bulles-adm #dlg button,body.bulles-adm label.tag{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
  let tipEl=null,tm=null,cur=null,lp=null,lpT=0,sx=0,sy=0;
@@ -3946,7 +4005,7 @@ const HQ={
  prod:{t:'Production',s:['Opérations'],k:['production','kit','fabriqu']},
  ship:{t:'Logistique',s:['Opérations'],k:['expédi','logistique','livraison']},
  fin:{t:'Finance & trésorerie',s:['Finance & RH','#h-banque'],k:['trésorerie','banque','relevé','encaiss']},
- cpt:{t:'Comptabilité',s:['#h-ticket','#h-banque','Comptabilité : saisie des pièces','#h-drive'],k:['ticket','pièce','banque','relevé','rapproch','fec','comptab','drive']},
+ cpt:{t:'Comptabilité',s:['#h-boite','#h-banque-lignes','#h-envoi-compta','#h-ticket','#h-banque','Comptabilité : saisie des pièces','#h-drive'],k:['ticket','pièce','banque','relevé','rapproch','boîte','comptable','justifier','fec','comptab','drive']},
  efac:{t:'Conformité & e-facturation',s:['Conformité comptable'],k:['factur-x','électronique','e-reporting','fec','plateforme']},
  rh:{t:'Ressources humaines',s:['Finance & RH'],k:['congé','paie','salari']},
  _fiche:{t:'Fiche produit',s:['#h-fiche','Mettre un produit à la une'],k:['fiche','à la une','obsolète','en achat','catégor','photo']},
@@ -4000,6 +4059,179 @@ const hqClose=()=>{clearTimeout(HQ._t);const p=document.getElementById('hqp');if
  document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-hqs]'))return;clearTimeout(HQ._t);HQ._t=setTimeout(()=>{const p=document.getElementById('hqp');if(p&&p.classList.contains('on'))hqOpen(p.dataset.k,t.value)},220)});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('hqp');if(p&&p.classList.contains('on')){hqClose();e.stopPropagation()}}},true);
 })();
+
+/* ===== Banque façon B Capital : actions sur chaque ligne, boîte à factures, envoi au comptable (22/12/2026) ===== */
+S.boite=S.boite||[];const BXF={};let BXC=null,BKX=null;
+const mvById=id=>S.mvts.find(x=>String(x.id)===String(id));
+const getZip=()=>lib('jszip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);
+const bxSafe=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,70);
+const isoD=d=>{const x=new Date(d);return isNaN(x)?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const frD=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('fr-FR')};
+const mvUsed=(k,id)=>S.mvts.some(x=>x.match&&x.match.k===k&&String(x.match.id)===String(id));
+async function fileOf(e){let u=e.url&&String(e.url).startsWith('blob:')?e.url:null;if(!u&&e.path&&window.AO_FILES){try{u=await window.AO_FILES.url(e.path,600)}catch(x){}}if(!u)return null;try{const r=await fetch(u);return r.ok?await r.blob():null}catch(x){return null}}
+async function newEcrFrom(f){const before=new Set(S.ecr.map(x=>x.id));await handleFiles([f]);return S.ecr.find(x=>!before.has(x.id))||null}
+
+/* --- rapprocher une ligne et une écriture --- */
+function bkLink(m,d){m.match={k:'e',id:d.id};m.ign=false;d.mv=m.id;d.paid=true;const pg=payGuess(m.lib);if(pg)d.pay=pg;
+ if(!(d.ht>0)&&m.amt<0){const t=-m.amt;d.ht=r2(t/1.2);d.tva=r2(t-t/1.2);d.taux=20}
+ if(d.ffId)S.ecr.filter(x=>x.ffId===d.ffId).forEach(x=>{x.paid=true;x.mv=m.id});if(d.po){const bc=S.purchases.find(x=>x.id===d.po);if(bc)bc.paid=true}}
+
+/* --- boutons sur chaque ligne de banque non rapprochée --- */
+function bkRowActs(){if(S.tab!=='cpt'||cv!=='bk')return;const L=[...S.mvts].sort((a,b)=>b.date-a.date);
+ document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||el.dataset.bkx)return;el.dataset.bkx='1';const act=el.querySelector('span.row');if(!act||m.match)return;const v=esc(String(m.id));
+  if(m.ign){el.style.opacity='.6';const p=el.querySelector('.mvp');if(p)p.innerHTML='<small style="color:var(--mute)">Ignorée : ne partira pas comme « à justifier »</small>';act.innerHTML=`<button data-bkr="${v}" style="min-height:36px">Rétablir</button>`;return}
+  act.querySelectorAll('[data-act="mv2ecr"],[data-act="ign"]').forEach(b=>b.remove());act.style.flexWrap='wrap';
+  act.insertAdjacentHTML('beforeend',(m.amt<0?`<label class="btn pri" style="min-height:36px">📎 Facture<input type="file" accept="application/pdf,image/*,.xml,text/xml" data-bkf="${v}" class="vh"></label><label class="btn" style="min-height:36px">📷 Ticket<input type="file" accept="image/*" capture="environment" data-bkf="${v}" class="vh"></label>`:'')+
+   `<button data-bkpick="${v}" style="min-height:36px">Associer</button>${m.amt<0?`<button data-act="mv2ecr" data-v="${v}" style="min-height:36px">Créer sans facture</button>`:''}<button data-act="ign" data-v="${v}" style="min-height:36px">Ignorer</button>`)})}
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{bkRowActs();bkTools()}catch(e){console.error(e)}return r}}
+function bkTools(){if(S.tab!=='cpt'||cv!=='bk')return;const t=document.querySelector('#view .tools [data-rgx]');if(!t||t.parentNode.querySelector('[data-bkexp]'))return;
+ t.insertAdjacentHTML('afterend','<button class="pri" data-bkexp="" style="min-height:44px">📤 Envoyer au comptable</button>');
+ document.querySelectorAll('#view [data-rva]').forEach(b=>{const r=S.releves.find(x=>String(x.id)===b.dataset.rva);b.insertAdjacentHTML('afterend',`<button data-bkexp="${esc(String(b.dataset.rva))}" style="min-height:34px">📤 Export${r&&r.sentAt?' (envoyé le '+frD(r.sentAt)+')':''}</button>`)})}
+
+window.addEventListener('change',async e=>{const t=e.target;if(!t.matches||!t.matches('[data-bkf]')||!t.files[0])return;e.stopImmediatePropagation();
+ const m=mvById(t.dataset.bkf),f=t.files[0];t.value='';if(!m)return;toast('Lecture de la pièce…');const d=await newEcrFrom(f);cv='bk';
+ if(!d){renderAdm();return}bkLink(m,d);renderAdm();ecrForm(d,false);toast('Pièce lue et rapprochée de la ligne : vérifiez puis enregistrez')},true);
+
+function bkPick(m){const amt=Math.abs(m.amt);let L;
+ if(m.amt<0)L=S.ecr.filter(e=>!e.mv&&!mvUsed('e',e.id)).map(e=>({k:'e',id:e.id,v:ttcE(e),d:e.date,t:(e.tiers||'—')+' · '+(e.lib||''),s:(e.ref?'n° '+e.ref+' · ':'')+e.piece}));
+ else L=S.orders.filter(o=>!o.paid&&!mvUsed('o',o.id)).map(o=>({k:'o',id:o.id,v:ttc(o),d:o.date,t:'Facture '+invNum(o)+' · '+((C(o.client)||{}).name||''),s:o.status||''}));
+ L.sort((a,b)=>Math.abs(a.v-amt)-Math.abs(b.v-amt)||Math.abs(new Date(a.d)-m.date)-Math.abs(new Date(b.d)-m.date));L=L.slice(0,40);
+ open(`<h2>Associer une ${m.amt<0?'pièce':'facture client'}</h2><p class="sub">${frD(m.date)} · ${esc(m.lib)} · <b>${eur(m.amt)}</b>. Les montants les plus proches sont en haut.</p>
+ <input data-bkq placeholder="Rechercher : fournisseur, n°, montant" style="width:100%;margin:0 0 10px">
+ <div class="lines">${L.length?L.map(x=>`<button type="button" data-bkpk="${x.k}|${esc(String(x.id))}" data-mv="${esc(String(m.id))}" style="display:block;width:100%;text-align:left;min-height:48px;margin:0 0 6px"><b>${eur(x.v)}</b>${Math.abs(x.v-amt)<.05?' <span class="tag" style="color:var(--ok)">même montant</span>':''} · ${esc(x.t)}<br><small style="color:var(--mute)">${frD(x.d)}${x.s?' · '+esc(x.s):''}</small></button>`).join(''):'<p>Aucune '+(m.amt<0?'écriture':'facture')+' non rapprochée.</p>'}</div>`)}
+document.addEventListener('input',e=>{if(!e.target.matches||!e.target.matches('[data-bkq]'))return;const q=norm(e.target.value);document.querySelectorAll('[data-bkpk]').forEach(b=>{b.hidden=q&&!norm(b.textContent).includes(q)})});
+
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkpick],[data-bkpk],[data-bkr]');if(!b)return;e.stopImmediatePropagation();
+ if(b.dataset.bkpick!=null){const m=mvById(b.dataset.bkpick);if(m)bkPick(m);return}
+ if(b.dataset.bkr!=null){const m=mvById(b.dataset.bkr);if(m){m.ign=false;renderAdm()}return}
+ const m=mvById(b.dataset.mv),[k,id]=b.dataset.bkpk.split('|');if(!m)return;
+ if(k==='e'){const d=S.ecr.find(x=>String(x.id)===id);if(d)bkLink(m,d)}else{const o=S.orders.find(x=>String(x.id)===id);if(o){m.match={k:'o',id:o.id};m.ign=false;o.paid=true}}
+ close();renderAdm();toast('Ligne rapprochée')},true);
+
+/* --- boîte à factures --- */
+const BX_FREQ=[['0','Manuellement'],['1','Chaque jour'],['2','Tous les 2 jours'],['3','Tous les 3 jours'],['7','Chaque semaine']];
+const bxN=st=>S.boite.filter(x=>x.st===st).length;
+function bxBox(){const enA=bxN('En attente'),lu=S.boite.filter(x=>x.st==='Lue'&&bxDraft(x)).length,ill=bxN('Illisible'),so=S.soc||{};
+ const L=[...S.boite].sort((a,b)=>new Date(b.at)-new Date(a.at)).slice(0,12);
+ return`<div class="box" id="bxbox" style="margin:0 0 14px"><h3 style="font-size:18px;margin:0 0 4px">📥 Boîte à factures</h3><p class="sub" style="margin:0 0 10px">Déposez toutes vos factures du mois d'un coup. Claude les lit l'une après l'autre (fournisseur, n°, date, HT, TVA, lignes), puis vous les validez à la suite, déjà remplies.</p>
+ <div class="dvk" style="display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px"><div>En attente <b>${enA}</b></div><div>À valider <b style="${lu?'color:var(--acc)':''}">${lu}</b></div><div>Illisibles <b>${ill}</b></div><div>Dernière lecture <b>${so.bxLast?frD(so.bxLast):'—'}</b></div></div>
+ <div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 10px"><label class="btn pri">📥 Déposer des factures<input type="file" accept="application/pdf,image/*,.xml,text/xml" multiple class="vh" data-bxin></label><label class="btn">📷 Photo<input type="file" accept="image/*" capture="environment" class="vh" data-bxin></label>${window.AO_DRIVE?'<button data-bxa="drive">☁️ Relever le Drive</button>':''}${enA?`<button class="pri" data-bxa="read">🔍 Lire les ${enA} facture(s) maintenant</button>`:''}${lu?`<button class="pri" data-bxa="chain">✅ Valider à la suite (${lu})</button>`:''}</div>
+ <div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 8px;align-items:center"><label class="sub" style="margin:0">Lecture automatique <select data-bxp="bxFreq">${BX_FREQ.map(([v,l])=>`<option value="${v}" ${String(so.bxFreq||'0')===v?'selected':''}>${l}</option>`).join('')}</select></label><label class="sub" style="margin:0">À l'ouverture <select data-bxp="bxMode"><option value="ask" ${so.bxMode!=='auto'?'selected':''}>me demander</option><option value="auto" ${so.bxMode==='auto'?'selected':''}>lire sans demander</option></select></label></div>
+ ${L.length?`<div class="lines">${L.map(x=>{const d=bxDraft(x)||S.ecr.find(e=>e.id===x.ecrId);return`<div><span>${esc(x.name)} <small class="est">${frD(x.at)} · <b>${esc(x.st)}</b>${d&&d.tiers?' · '+esc(d.tiers)+' · '+eur(ttcE(d)):''}${x.err&&x.st==='Illisible'?' · '+esc(x.err):''}</small></span><span class="row" style="margin:0;gap:6px">${x.path||BXF[x.id]?`<button data-bxa="see" data-v="${x.id}" style="min-height:34px">👁 Voir</button>`:''}${x.st==='Lue'&&d?`<button class="pri" data-bxa="val" data-v="${x.id}" style="min-height:34px">✅ Valider</button>`:''}${x.st!=='En attente'&&x.st!=='Validée'?`<button data-bxa="reread" data-v="${x.id}" style="min-height:34px">🔁 Relire</button>`:''}<button data-bxa="del" data-v="${x.id}" style="min-height:34px" aria-label="Retirer de la boîte">🗑</button></span></div>`}).join('')}</div>`:'<p class="est" style="margin:0">La boîte est vide.</p>'}</div>`}
+const bxDraft=x=>{const d=x.ecrId&&S.ecr.find(e=>e.id===x.ecrId);return d&&d.piece==='Brouillon'?d:null};
+{const _cpt=cpt;cpt=function(){let h=_cpt.apply(this,arguments);if(cv!=='rc'&&cv!=='bk')h=h.replace('<div class="capz" id="capz">',bxBox()+'<div class="capz" id="capz">');return h}}
+async function bxAdd(files){let n=0,dup=0;for(const f of files){if(S.boite.some(x=>x.name===f.name&&x.size===f.size)){dup++;continue}
+  const it={id:'bx'+Date.now()+Math.random().toString(36).slice(2,6),name:f.name||'facture',size:f.size,mime:f.type,at:new Date().toISOString(),st:'En attente'};BXF[it.id]=f;S.boite.unshift(it);n++;
+  if(window.AO_FILES){try{it.path=await window.AO_FILES.put(f,'boite')}catch(e){}}}
+ renderAdm();toast(n+' facture(s) dans la boîte'+(dup?' · '+dup+' déjà présente(s)':''))}
+async function bxFile(it){if(BXF[it.id])return BXF[it.id];if(!it.path||!window.AO_FILES)return null;try{const b=await(await fetch(await window.AO_FILES.url(it.path,600))).blob();return BXF[it.id]=new File([b],it.name,{type:it.mime||b.type})}catch(e){return null}}
+let BXBUSY=false;
+async function bxRead(list){if(BXBUSY)return;BXBUSY=true;let ok=0,ko=0;const L=list||S.boite.filter(x=>x.st==='En attente');
+ try{for(const [i,it] of L.entries()){toast('Lecture '+(i+1)+' / '+L.length+' : '+it.name);const f=await bxFile(it);if(!f){it.st='Illisible';it.err='fichier introuvable';ko++;continue}
+   const d=await newEcrFrom(f);if(!d){it.st='Illisible';it.err='non lue';ko++;continue}it.ecrId=d.id;d.source=(d.source||'')+' · Boîte à factures';
+   if(d.err&&/Trop de demandes/.test(d.err)){it.st='En attente';delete it.ecrId;S.ecr=S.ecr.filter(e=>e!==d);toast('Trop de demandes : la suite sera lue plus tard');break}
+   if(d.err&&!d.tiers){it.st='Illisible';it.err='à compléter à la main';ko++}else{it.st='Lue';delete it.err;ok++}}
+  S.soc.bxLast=new Date().toISOString();cv='ec'}finally{BXBUSY=false}
+ renderAdm();toast(ok+' facture(s) lue(s)'+(ko?' · '+ko+' illisible(s)':'')+(ok?' : « Valider à la suite »':''))}
+function bxChain(start){const L=S.boite.filter(x=>x.st==='Lue'&&bxDraft(x));if(!L.length){BXC=null;renderAdm();return toast('Toutes les factures de la boîte sont validées')}
+ BXC={ids:L.map(x=>x.id),i:0};bxNext(start)}
+function bxNext(){if(!BXC)return;const it=S.boite.find(x=>x.id===BXC.ids[BXC.i]);if(!it){BXC=null;renderAdm();return toast('Boîte traitée')}const d=bxDraft(it);if(!d){BXC.i++;return bxNext()}
+ ecrForm(d,false);const h=$('#dlg h2');if(h)h.insertAdjacentHTML('beforeend',` <small class="est">· boîte ${BXC.i+1} / ${BXC.ids.length}</small>`)}
+document.addEventListener('submit',e=>{if(e.target.id!=='ecf')return;setTimeout(()=>{S.boite.forEach(x=>{const d=x.ecrId&&S.ecr.find(y=>y.id===x.ecrId);if(x.st==='Lue'&&d&&d.piece!=='Brouillon')x.st='Validée'});
+  if(BXC){BXC.i++;if(BXC.i<BXC.ids.length){bxNext();return}BXC=null;toast('Boîte traitée : toutes les factures sont passées')}renderAdm()},350)},false);
+window.addEventListener('change',e=>{const t=e.target;if(t.matches&&t.matches('[data-bxin]')&&t.files.length){e.stopImmediatePropagation();const F=[...t.files];t.value='';bxAdd(F);return}
+ if(t.matches&&t.matches('[data-bxp]')){S.soc[t.dataset.bxp]=t.value;renderAdm();toast('Réglage enregistré')}},true);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bxa]');if(!b)return;e.stopImmediatePropagation();const a=b.dataset.bxa,it=S.boite.find(x=>x.id===b.dataset.v);
+ if(a==='read')return bxRead();if(a==='chain')return bxChain();if(a==='drive')return dvSync(true);
+ if(a==='bxnow'){close();return bxRead()}
+ if(!it)return;
+ if(a==='see'){const w=window.open('','_blank');const f=await bxFile(it);if(!f){w&&w.close();return toast('Fichier indisponible')}if(w)w.location=URL.createObjectURL(f);return}
+ if(a==='val'){const d=bxDraft(it);if(d)ecrForm(d,false);return}
+ if(a==='reread'){const d=it.ecrId&&S.ecr.find(x=>x.id===it.ecrId);if(d&&d.piece==='Brouillon')S.ecr=S.ecr.filter(x=>x!==d);it.st='En attente';delete it.ecrId;return bxRead([it])}
+ if(a==='del'){S.boite=S.boite.filter(x=>x!==it);if(it.path&&window.AO_FILES&&it.st==='En attente'){try{window.AO_FILES.del(it.path)}catch(x){}}renderAdm();return toast('Retirée de la boîte (l’écriture éventuelle reste en comptabilité)')}},true);
+/* lecture programmée : vérifiée à l'ouverture puis toutes les 30 min */
+let BXASKED=false;
+function bxCheck(){if(!S.me||BXBUSY||!(rightOf('cpt')==='w'))return;const so=S.soc||{},fr=+(so.bxFreq||0),n=bxN('En attente');if(!fr||!n)return;
+ if(so.bxLast&&(Date.now()-new Date(so.bxLast))/864e5<fr-.05)return;
+ if(so.bxMode==='auto')return bxRead();if(BXASKED)return;BXASKED=true;
+ open(`<h2>Boîte à factures</h2><p>${n} facture(s) attendent d'être lues par Claude.</p><div class="row"><button class="pri" data-bxa="bxnow">🔍 Lire maintenant</button><button data-act="close">Plus tard</button></div>`)}
+setTimeout(bxCheck,5000);setInterval(bxCheck,30*60e3);
+
+/* --- envoi au comptable : relevé annoté + pièces --- */
+function bkxPeriods(){const out=[];const MO=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+ S.releves.forEach(r=>{if(S.mvts.some(m=>m.rv&&m.rv.id===r.id))out.push({v:'r:'+r.id,l:'Relevé '+r.name+(r.sentAt?' · envoyé le '+frD(r.sentAt):'')})});
+ [...new Set(S.mvts.map(m=>isoD(m.date).slice(0,7)).filter(Boolean))].sort().reverse().forEach(k=>out.push({v:'m:'+k,l:'Mois de '+MO[+k.slice(5)-1]+' '+k.slice(0,4)}));
+ if(S.mvts.length)out.push({v:'all',l:'Toutes les opérations importées'});return out}
+function bkxRows(sel){let M=[...S.mvts];if(sel.startsWith('r:'))M=M.filter(m=>m.rv&&String(m.rv.id)===sel.slice(2));else if(sel.startsWith('m:'))M=M.filter(m=>isoD(m.date).startsWith(sel.slice(2)));
+ M.sort((a,b)=>a.date-b.date);let p=0;const seen={};
+ return M.map(m=>{const e=m.match&&m.match.k==='e'?S.ecr.find(x=>x.id===m.match.id):null,o=m.match&&m.match.k==='o'?S.orders.find(x=>String(x.id)===String(m.match.id)):null;let pz='';
+  if(e&&(e.path||e.url)){if(!seen[e.id])seen[e.id]='P'+String(++p).padStart(3,'0');pz=seen[e.id]}
+  const etat=m.ign?'Ignorée':o?'Facture client':!e?'Non justifiée':(e.path||e.url)?'Justifiée':'Pièce manquante';
+  return{m,e,o,pz,etat,debit:m.amt<0?-m.amt:0,credit:m.amt>0?m.amt:0}})}
+function bkxLab(sel){if(sel.startsWith('r:')){const r=S.releves.find(x=>String(x.id)===sel.slice(2));return r?r.name.replace(/\.pdf$/i,''):'releve'}return sel==='all'?'toutes operations':sel.slice(2)}
+function bkxMails(){const out=[],seen=new Set(),add=(e,l)=>{e=(e||'').trim();if(!/@/.test(e)||seen.has(e.toLowerCase()))return;seen.add(e.toLowerCase());out.push([e,l])};
+ if(S.soc.mailCompta)add(S.soc.mailCompta,'Dernière utilisée');(S.suppliers||[]).filter(t=>/compta|expert|cabinet|vivier/i.test((t.name||'')+' '+(t.cat||'')+' '+(t.type||''))).forEach(t=>add(t.email,t.name));return out}
+function bkxOpen(pre){const P=bkxPeriods();if(!P.length)return toast('Importez d’abord un relevé');const sel=pre&&P.some(x=>x.v==='r:'+pre)?'r:'+pre:P[0].v;BKX={sel,blob:null,files:[]};const ML=bkxMails();
+ open(`<h2>📤 Envoyer au comptable</h2><p class="sub">Le relevé est annoté ligne par ligne (écriture, fournisseur, n° de facture, HT, TVA, n° de pièce), avec toutes les factures jointes dans un seul dossier ZIP.</p>
+ <div class="fld"><label for="bkxSel">Période</label><select id="bkxSel">${P.map(x=>`<option value="${esc(x.v)}" ${x.v===sel?'selected':''}>${esc(x.l)}</option>`).join('')}</select></div>
+ <div id="bkxSum" style="margin:10px 0"></div>
+ <div class="fld"><label for="bkxMail">E-mail du comptable</label><input id="bkxMail" type="email" list="bkxML" placeholder="cabinet@exemple.fr" value="${esc(S.soc.mailCompta||(ML[0]||[])[0]||'')}"><datalist id="bkxML">${ML.map(([e,l])=>`<option value="${esc(e)}">${esc(l)}</option>`).join('')}</datalist></div>
+ <ol class="steps" style="margin-top:12px"><li><button type="button" class="pri" id="bkxGo">1. Préparer le dossier</button> <small id="bkxInfo" class="sub"></small></li>
+ <li id="bkxSend" hidden><b>2. Envoyer</b><div class="row" style="flex-wrap:wrap;gap:8px;margin:6px 0 0"><button type="button" class="pri" id="bkxShareF" hidden>📤 Envoyer les fichiers (Mail, WhatsApp…)</button><button type="button" id="bkxShare" hidden>📤 Envoyer le ZIP</button><button type="button" class="pri" id="bkxDl">⬇️ Télécharger le ZIP</button><button type="button" id="bkxDlF">⬇️ Télécharger les fichiers un par un</button><a class="btn" id="bkxMailA" href="#" target="_blank" rel="noopener">✉️ Ouvrir Mail</a></div><small class="sub">Avec « Ouvrir Mail », joignez le ZIP téléchargé au message avant d’envoyer.</small></li></ol>`);bkxSum()}
+function bkxSum(){const R=bkxRows(BKX.sel),c=k=>R.filter(r=>r.etat===k).length,nj=c('Non justifiée'),pm=c('Pièce manquante'),box=$('#bkxSum');if(!box)return;
+ box.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap"><div>Opérations <b>${R.length}</b></div><div>Justifiées <b>${c('Justifiée')+c('Facture client')}</b></div><div>Pièce manquante <b style="${pm?'color:var(--acc)':''}">${pm}</b></div><div>Non justifiées <b style="${nj?'color:var(--acc)':''}">${nj}</b></div></div>`+
+ (nj||pm?`<p class="est" style="margin:6px 0 0">⚠️ ${nj?nj+' ligne(s) sans écriture':''}${nj&&pm?' et ':''}${pm?pm+' écriture(s) sans facture':''} : elles partiront surlignées en orange. Vous pouvez les compléter avant (📎 Facture sur la ligne) ou envoyer tel quel.</p>`:'<p class="est" style="margin:6px 0 0">✅ Toutes les lignes ont leur pièce.</p>');
+ BKX.blob=null;const s=$('#bkxSend');if(s)s.hidden=true;const i=$('#bkxInfo');if(i)i.textContent=''}
+async function bkxPDF(R,sel){const J=await getJsPDF(),d=new J({unit:'mm',format:'a4',orientation:'landscape'}),W=297,M=10;let y=14;
+ const cols=[['Date',18],['Libellé banque',58],['Débit',20],['Crédit',20],['Pièce',13],['Écriture',44],['Tiers',32],['N° facture',24],['HT',17],['TVA',15],['État',16]];
+ const head=()=>{d.setFont('helvetica','bold');d.setFontSize(8);d.setFillColor(30,30,30);d.setTextColor(255);d.rect(M,y-4,W-2*M,6,'F');let x=M+1;cols.forEach(([l,w])=>{d.text(pT(l),x,y);x+=w});d.setTextColor(0);d.setFont('helvetica','normal');y+=5};
+ d.setFont('helvetica','bold');d.setFontSize(14);d.text(pT('Relevé bancaire annoté — '+(S.soc.nom||'Avenir Origin')),M,y);y+=6;d.setFont('helvetica','normal');d.setFontSize(9);
+ const tot=k=>R.reduce((a,x)=>a+x[k],0),cnt=k=>R.filter(x=>x.etat===k).length;
+ d.text(pT('Période : '+bkxLab(sel)+'   Édité le '+frD(new Date())),M,y);y+=5;
+ d.text(pT(`${R.length} opérations · Débits ${eur(tot('debit'))} · Crédits ${eur(tot('credit'))} · Justifiées ${cnt('Justifiée')+cnt('Facture client')} · Pièce manquante ${cnt('Pièce manquante')} · Non justifiées ${cnt('Non justifiée')}`),M,y);y+=7;head();d.setFontSize(7.5);
+ R.forEach((x,i)=>{const e=x.e,o=x.o,lib2=d.splitTextToSize(pT(x.m.lib||''),cols[1][1]-2),ec=d.splitTextToSize(pT(e?(e.lib||''):o?'Facture '+invNum(o):''),cols[5][1]-2),ti=d.splitTextToSize(pT(e?(e.tiers||''):o?((C(o.client)||{}).name||''):''),cols[6][1]-2);
+  const h=Math.max(lib2.length,ec.length,ti.length)*3.2+1.6;if(y+h>200){d.addPage();y=14;head();d.setFontSize(7.5)}
+  if(x.etat==='Non justifiée'||x.etat==='Pièce manquante'){d.setFillColor(253,226,204);d.rect(M,y-3.2,W-2*M,h,'F')}else if(i%2){d.setFillColor(245,245,245);d.rect(M,y-3.2,W-2*M,h,'F')}
+  let c=M+1;const put=(t,k,right)=>{const w=cols[k][1];if(right)d.text(t,c+w-3,y,{align:'right'});else d.text(t,c,y);c+=w};
+  put(frD(x.m.date),0);put(lib2,1);put(x.debit?pT(eur(x.debit)):'',2,1);put(x.credit?pT(eur(x.credit)):'',3,1);d.setFont('helvetica','bold');put(x.pz,4);d.setFont('helvetica','normal');put(ec,5);put(ti,6);put(pT(e?(e.ref||''):o?invNum(o):''),7);put(e?pT(eur(e.ht)):'',8,1);put(e?pT(eur(e.tva)):'',9,1);put(pT(x.etat==='Pièce manquante'?'Sans pièce':x.etat==='Non justifiée'?'À justifier':x.etat==='Facture client'?'Client':x.etat==='Ignorée'?'Ignorée':'OK'),10);y+=h});
+ y+=3;if(y>195){d.addPage();y=14}d.setFontSize(8);d.text(pT('Colonne « Pièce » : n° du fichier dans le dossier Pieces du ZIP. Lignes en orange : sans écriture ou sans facture. Montants TTC sur le relevé ; HT et TVA repris de l’écriture.'),M,y);
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7);d.text(i+' / '+n,W-M,205,{align:'right'})}return d.output('blob')}
+async function bkxXLSX(R){const X=await getXLSX(),rows=[['Date','Libellé banque','Débit','Crédit','Pièce','Libellé écriture','Tiers','N° facture','Catégorie','HT','TVA','TTC écriture','État']];
+ R.forEach(x=>{const e=x.e,o=x.o;rows.push([frD(x.m.date),x.m.lib,x.debit||'',x.credit||'',x.pz,e?e.lib:o?'Facture '+invNum(o):'',e?e.tiers:o?((C(o.client)||{}).name||''):'',e?e.ref:o?invNum(o):'',e?e.cat:'',e?e.ht:'',e?e.tva:'',e?ttcE(e):o?r2(ttc(o)):'',x.etat])});
+ const ws=X.utils.aoa_to_sheet(rows),wb=X.utils.book_new();ws['!cols']=[11,45,11,11,7,35,25,15,24,11,10,12,15].map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,'Releve annote');
+ return new Blob([X.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+async function rvBytes(rid){const old=dlFn;let out=null;dlFn={save:async o=>{out=o.data}};try{await rvAnnotate(rid)}catch(e){}finally{dlFn=old}return out}
+async function bkxBuild(){const info=t=>{const e=$('#bkxInfo');if(e)e.textContent=t},btn=$('#bkxGo'),R=bkxRows(BKX.sel);if(!R.length)return info('Aucune opération sur cette période.');btn.disabled=true;
+ try{const lab=bxSafe(bkxLab(BKX.sel)),Z=await getZip(),z=new Z(),F=[],add=(nm,b)=>{z.file(nm,b);F.push(new File([b],nm.split('/').pop(),{type:b.type||'application/octet-stream'}))};
+  const rid=BKX.sel.startsWith('r:')?BKX.sel.slice(2):null,rec=rid&&S.releves.find(x=>String(x.id)===rid);
+  if(rec){info('Relevé de la banque annoté…');const b=await rvBytes(rec.id);if(b)add('00 Releve banque annote '+lab+'.pdf',b)}
+  info('Relevé annoté (PDF)…');add('01 Releve annote '+lab+'.pdf',await bkxPDF(R,BKX.sel));
+  info('Tableau Excel…');try{add('02 Releve annote '+lab+'.xlsx',await bkxXLSX(R))}catch(e){}
+  if(rec&&rec.path&&window.AO_FILES){try{const b=await(await fetch(await window.AO_FILES.url(rec.path,600))).blob();add('03 Releve bancaire original.pdf',b)}catch(e){}}
+  const done={};let n=0,ko=0;
+  for(const x of R){if(!x.pz||done[x.pz])continue;done[x.pz]=1;info('Factures : '+(n+1)+'…');const b=await fileOf(x.e);if(!b){ko++;continue}
+   const ext=x.e.kind==='XML'?'xml':/^image\//.test(b.type)?(b.type.includes('png')?'png':'jpg'):'pdf';add('Pieces/'+bxSafe(x.pz+' '+isoD(x.m.date)+' '+(x.e.tiers||'')+' '+(x.debit||x.credit).toFixed(2))+'.'+ext,b);n++}
+  info('Compression…');BKX.blob=await z.generateAsync({type:'blob'});BKX.files=F;BKX.name='Export comptable '+bxSafe(S.soc.nom||'Avenir Origin')+' '+lab+'.zip';
+  info(`Prêt : ${rec&&F.some(f=>f.name.startsWith('00'))?'relevé de la banque annoté + ':''}relevé annoté (PDF et Excel) + ${n} facture(s)${ko?' ('+ko+' introuvable(s))':''}.`);
+  const sf=$('#bkxShareF'),sh=$('#bkxShare');try{sf.hidden=!(navigator.canShare&&navigator.canShare({files:F}))}catch(e){sf.hidden=true}
+  try{sh.hidden=!(navigator.canShare&&navigator.canShare({files:[new File([BKX.blob],BKX.name,{type:'application/zip'})]}))}catch(e){sh.hidden=true}
+  bkxMailHref(R,lab);$('#bkxSend').hidden=false}
+ catch(e){console.error(e);info('Préparation impossible : réessayez (connexion ?).')}finally{btn.disabled=false}}
+function bkxMailHref(R,lab){const a=$('#bkxMailA');if(!a)return;const to=($('#bkxMail')||{}).value||'',nj=R.filter(x=>x.etat==='Non justifiée').length,pm=R.filter(x=>x.etat==='Pièce manquante').length;
+ const body=`Bonjour,\n\nVous trouverez ci-joint le relevé bancaire annoté (${lab}) avec les factures correspondantes :\n- 00 : le relevé de la banque annoté\n- 01 : le relevé annoté sous forme de tableau (PDF), chaque ligne renvoie au n° de pièce\n- 02 : le même tableau sous Excel\n- 03 : le relevé original de la banque\n- P001, P002… : les factures, numérotées comme sur le relevé\n\n${R.length} opérations${nj||pm?`, dont ${nj} sans écriture et ${pm} sans facture (en orange)`:', toutes justifiées'}.\n\nCordialement,\nCyril Badagee\n${S.soc.nom||'Avenir Origin'}`;
+ a.href='mailto:'+encodeURIComponent(to.trim())+'?subject='+encodeURIComponent('Relevé annoté et factures — '+lab)+'&body='+encodeURIComponent(body)}
+function bkxMark(){const v=(($('#bkxMail')||{}).value||'').trim();if(v)S.soc.mailCompta=v;if(BKX&&BKX.sel.startsWith('r:')){const r=S.releves.find(x=>String(x.id)===BKX.sel.slice(2));if(r)r.sentAt=new Date().toISOString()}renderAdm()}
+async function bkxSave(name,blob){if(dlFn){await dlFn.save({filename:name,data:blob});return}const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+document.addEventListener('change',e=>{if(e.target.id==='bkxSel'&&BKX){BKX.sel=e.target.value;bkxSum()}if(e.target.id==='bkxMail'&&BKX&&BKX.blob)bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)))},true);
+document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.closest('[data-bkexp],#bkxGo,#bkxShare,#bkxShareF,#bkxDl,#bkxDlF,#bkxMailA');if(!t)return;
+ if(t.hasAttribute('data-bkexp')){e.preventDefault();e.stopImmediatePropagation();return bkxOpen(t.dataset.bkexp)}
+ e.stopImmediatePropagation();if(t.id==='bkxGo')return bkxBuild();if(!BKX||!BKX.blob)return;
+ try{if(t.id==='bkxDl'){await bkxSave(BKX.name,BKX.blob);bkxMark();return toast('ZIP téléchargé')}
+  if(t.id==='bkxDlF'){for(const f of BKX.files)await bkxSave(f.name,f);bkxMark();return toast(BKX.files.length+' fichier(s) téléchargé(s)')}
+  if(t.id==='bkxShareF'){await navigator.share({files:BKX.files,title:'Relevé annoté et factures'});bkxMark();return toast('Documents envoyés')}
+  if(t.id==='bkxShare'){await navigator.share({files:[new File([BKX.blob],BKX.name,{type:'application/zip'})],title:BKX.name});bkxMark();return toast('Dossier envoyé')}
+  if(t.id==='bkxMailA'){bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)));bkxMark()}}
+ catch(x){if(x&&x.name!=='AbortError')toast('Envoi refusé : téléchargez le ZIP')}},true);
 
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
@@ -4160,7 +4392,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','mcamps','mlists','mtpls','msets','mauto','vit'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -4179,7 +4411,7 @@ function setSaved(t,bad){let b=document.getElementById('saveBadge');if(!b){b=doc
    notre dernière lecture ; sinon on relit, on rejoue NOS modifications fiche par fiche sur la version du serveur,
    et on réessaie. Les fiches des collègues ne sont donc jamais écrasées. */
 cloud.base={};cloud.rev={};cloud.pulling=false;cloud.pendingRender=false;
-const KLAB={vit:'Apparence de la boutique',dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
+const KLAB={vit:'Apparence de la boutique',dimp:'Imports Google Drive',cdocs:'Documents clients reçus',releves:'Extraits de compte PDF',boite:'Boîte à factures',adocs:'Achats fournisseurs (DF/CF/FF)',products:'Produits',clients:'Tiers (clients)',suppliers:'Fournisseurs',orders:'Commandes boutique',purchases:'Réassort (BC)',ecr:'Comptabilité',rec:'Charges récurrentes',mvts:'Banque',opps:'Opportunités',campaigns:'Marketing',tickets:'Service client',leaves:'Congés',staff:'Salariés',mos:'Production',boms:'Nomenclatures',avoirs:'Avoirs boutique',charges:'Charges',soc:'Réglages société',sdocs:'Documents société',log:'Journal de connexion',efStat:'E-facturation',erSent:'E-reporting',refMap:'Références fournisseurs',roles:'Droits',misc:'Réglages',vdocs:'Ventes (devis, commandes, factures)',mcamps:'E-mailing : campagnes',mlists:'E-mailing : listes',mtpls:'E-mailing : modèles',msets:'E-mailing : réglages',mauto:'E-mailing : automatiques'};
 const isList=Array.isArray;
 function idsOf(arr){const seen={};return arr.map(x=>{if(x&&typeof x==='object'&&x.id!=null)return'i:'+x.id;if(x&&typeof x==='object'&&x.n!=null)return'n:'+x.n;const j='j:'+JSON.stringify(x);seen[j]=(seen[j]||0)+1;return j+'#'+seen[j]})}
 function itemsOf(v){const m=new Map();if(isList(v)){const ids=idsOf(v);v.forEach((x,i)=>m.set(ids[i],x))}else if(v&&typeof v==='object')Object.keys(v).forEach(k=>m.set('k:'+k,v[k]));return m}
