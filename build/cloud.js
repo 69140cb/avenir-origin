@@ -213,6 +213,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
   const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const all=dec(r.data.data),z=all.find(p=>p._vit);if(z)S.vit=z._vit;S.products=all.filter(p=>!p._vit);if(S.mode==='shop')renderShop()}}

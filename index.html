@@ -891,6 +891,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <div class="scroll"><table class="stack"><thead><tr><th>Opération</th><th>Avec l'appli</th><th>Avec 3 logiciels (Dolibarr + PrestaShop + Merlin)</th></tr></thead><tbody>
  <!--BOUTIQUE-TEMPS--><tr><td>Changer la photo d'accueil, d'un lieu ou d'une catégorie</td><td>1 min</td><td>10 à 20 min (module PrestaShop, recadrage à part)</td></tr><!--/BOUTIQUE-TEMPS-->
   <tr><td>Séparer les lignes de deux banques et les virements entre elles</td><td>automatique, 1 clic pour valider</td><td>10 à 20 min par mois</td></tr>
+  <tr><td>Répondre à une demande de devis venue de la boutique</td><td>e-mail déjà rédigé par le client</td><td>formulaire à ressaisir</td></tr>
   <tr><td>Justifier une ligne de banque avec sa facture (📎 Facture)</td><td>30 secondes</td><td>3 à 5 min</td></tr>
   <tr><td>Saisir 30 factures du mois (boîte à factures)</td><td>10 à 15 min</td><td>1 h 30 à 2 h</td></tr>
   <tr><td>Préparer et envoyer le dossier au comptable</td><td>2 min</td><td>30 à 45 min</td></tr>
@@ -965,6 +966,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Pourquoi les clients ne voient pas de panier ?</summary><p>La boutique est en vitrine jusqu'à la date d'ouverture de la vente (Réglages → « Vente en ligne et livraison », 1er avril 2027 par défaut). Le public voit les produits et « Demander un devis » (sa messagerie s'ouvre avec la demande rédigée pour contact@avenir-origin.com). Vous et l'équipe connectée voyez le panier pour tester.</p></details>
+ <details><summary>Comment sont calculés les frais de livraison ?</summary><p>Un forfait (12 € HT par défaut), offert au-delà d'un montant de commande (300 € HT par défaut). Les deux se changent dans Réglages → « Vente en ligne et livraison ». La ligne « Frais de livraison » s'affiche dans le panier et s'ajoute à la commande reçue en gestion.</p></details>
  <details><summary>Pourquoi certains produits n'ont pas de photo dans la gestion ?</summary><p>Les photos viennent de schift.fr. Produits & stock → « 📷 Copier toutes les photos de schift.fr » copie d'un coup toutes celles qui correspondent à vos références (≈ 13 000), en 800 × 800 px. Laissez la page ouverte pendant la copie ; vous pouvez arrêter et reprendre, rien n'est copié deux fois. Pour un produit absent de schift.fr, ajoutez la photo dans sa fiche.</p></details>
  <details><summary>Faut-il un compte pour commander sur la boutique ?</summary><p>Oui. Tout le monde peut voir les produits et remplir son panier, mais la commande n'est possible qu'une fois connecté (« Se connecter » ou « Créer mon compte » dans le panier). Le serveur refuse aussi toute commande envoyée sans compte, ou avec un e-mail différent de celui du compte.</p></details>
  <details><summary>J'ai deux banques (Crédit Agricole et Qonto), comment les séparer ?</summary><p>Comptabilité → Banque : un onglet par compte. Les extraits PDF sont rangés tout seuls d'après la banque écrite dessus ; pour un fichier Excel ou CSV, ouvrez l'onglet du compte avant d'importer. « 🏦 Mes comptes » pour en ajouter un.</p></details>
@@ -3595,6 +3598,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'Demander un devis':'Ouvre la messagerie avec la demande de devis déjà rédigée',
+'Préparer ma demande par e-mail':'Ouvre votre messagerie avec la demande prête à envoyer',
 '📷 Copier toutes les photos de schift.fr':'Copie en une fois les photos de schift.fr pour tous vos produits sans photo (même référence ou code-barres)',
 'Créer mon compte':'Crée un compte client : nécessaire pour commander',
 '🏦 Mes comptes':'Liste de vos comptes bancaires : nom, banque, 4 derniers chiffres ; ajouter ou supprimer un compte',
@@ -4358,6 +4363,48 @@ async function phaRun(){if(!PHA||PHA.run)return;PHA.run=true;PHA.t0=Date.now()-(
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phall],#phago');if(!b)return;e.stopImmediatePropagation();if(b.id==='phago'){if(PHA&&PHA.run){PHA.run=false;return}return phaRun()}phaOpen()},true);
 {const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(S.tab==='stock'){const t=document.querySelector('#view [data-fabdis]');if(t&&!t.parentNode.querySelector('[data-phall]'))t.insertAdjacentHTML('afterend','<button data-phall="1">📷 Copier toutes les photos de schift.fr</button>')}}catch(x){}return r}}
 
+/* ===== Vitrine jusqu'à l'ouverture de la vente + frais de livraison (22/12/2026) ===== */
+const VENTE_LE0='2027-04-01';
+const vitCfg=()=>{if(!S.vit||typeof S.vit!=='object')S.vit={};return S.vit};
+const venteLe=()=>vitCfg().venteLe||VENTE_LE0;
+const portCfg=()=>Object.assign({ht:12,franco:300},vitCfg().port||{});
+const isTeamU=()=>{try{const u=typeof me==='function'&&me();return!!u&&!['Client','Client pro'].includes(u.role)}catch(e){return false}};
+const venteOK=()=>isTeamU()||new Date().toISOString().slice(0,10)>=venteLe();
+const portOf=h=>{const c=portCfg();return h<=0||h>=+c.franco?0:Math.max(0,+c.ht||0)};
+const frD2=s=>{const d=new Date(s+'T12:00');return isNaN(d)?s:d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})};
+function portProd(){let p=S.products.find(x=>x.ref==='PORT-LIVRAISON');if(!p){p={id:Math.max(0,...S.products.map(x=>+x.id||0))+1,ref:'PORT-LIVRAISON',ean:'',name:'Frais de livraison',cat:'',price:0,cost:0,stock:0,min:0,sup:'',web:false,buy:false,svc:true,url:'frais-de-livraison',desc:'Ligne de frais de port ajoutée aux commandes en ligne'};S.products.push(p)}return p}
+/* Boutique en vitrine : pas de panier pour le public, « Demander un devis » à la place */
+let VPQ=0;
+function vitPass(){if(S.mode!=='shop')return document.body.classList.remove('vitrine');const on=!venteOK();document.body.classList.toggle('vitrine',on);if(!on)return;
+ document.querySelectorAll('[data-act="add"],[data-badd]').forEach(b=>{const id=b.dataset.v||b.dataset.badd;b.removeAttribute('data-act');b.removeAttribute('data-badd');b.dataset.qdev=id;const long=/panier/i.test(b.textContent);b.textContent=long?'Demander un devis':'Devis';b.setAttribute('aria-label','Demander un devis')});
+ const q=document.getElementById('bqty');if(q){const l=q.closest('label');(l||q).style.display='none'}
+ const m=document.querySelector('main');if(m&&!document.getElementById('vitBan'))m.insertAdjacentHTML('afterbegin',`<div id="vitBan" style="background:var(--acc,#B4532A);color:#fff;text-align:center;padding:8px 12px;font-size:14px;border-radius:10px;margin:8px 0">Commandes en ligne à partir du ${esc(frD2(venteLe()))}. En attendant, demandez un devis : réponse sous 24 h ouvrées.</div>`)}
+new MutationObserver(()=>{if(VPQ)return;VPQ=requestAnimationFrame(()=>{VPQ=0;try{vitPass()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});
+document.head.insertAdjacentHTML('beforeend','<style>body.vitrine #cartBtn{display:none!important}</style>');
+function qdevOpen(id){const p=P(+id);open(`<h2>Demander un devis</h2><p class="sub">${p?esc(p.name)+(p.ref?' · réf. '+esc(p.ref):''):''}</p><form id="qdf" data-v="${esc(String(id))}">
+ <div class="fld"><label for="qd_n">Nom ou société</label><input id="qd_n" required autocomplete="name"></div>
+ <div class="fld"><label for="qd_e">E-mail</label><input id="qd_e" type="email" required autocomplete="email"></div>
+ <div class="fld"><label for="qd_t">Téléphone</label><input id="qd_t" type="tel" autocomplete="tel"></div>
+ <div class="fld"><label for="qd_q">Quantité</label><input id="qd_q" type="number" min="1" value="1"></div>
+ <div class="fld"><label for="qd_m">Votre projet (facultatif)</label><textarea id="qd_m" rows="3"></textarea></div>
+ <button class="pri" style="width:100%;min-height:48px">Préparer ma demande par e-mail</button><p class="est" style="margin:8px 0 0">Votre messagerie s'ouvre avec la demande déjà rédigée pour contact@avenir-origin.com : il ne reste qu'à l'envoyer.</p></form>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-qdev],[data-act="cart"]');if(!b)return;if(b.dataset.qdev!=null){e.preventDefault();e.stopImmediatePropagation();return qdevOpen(b.dataset.qdev)}if(S.mode==='shop'&&!venteOK()){e.preventDefault();e.stopImmediatePropagation();toast('Commandes en ligne à partir du '+frD2(venteLe()))}},true);
+window.addEventListener('submit',e=>{if(e.target.id!=='qdf')return;e.preventDefault();e.stopImmediatePropagation();const p=P(+e.target.dataset.v),v=id=>($(id).value||'').trim();
+ const body=`Bonjour,\n\nJe souhaite un devis pour :\n- ${p?p.name:''}${p&&p.ref?' (réf. '+p.ref+')':''}\n- Quantité : ${v('#qd_q')||1}\n\n${v('#qd_m')?'Mon projet : '+v('#qd_m')+'\n\n':''}Nom / société : ${v('#qd_n')}\nE-mail : ${v('#qd_e')}\nTéléphone : ${v('#qd_t')}\n\nMerci.`;
+ location.href='mailto:contact@avenir-origin.com?subject='+encodeURIComponent('Demande de devis'+(p&&p.ref?' — '+p.ref:''))+'&body='+encodeURIComponent(body);close();toast('Votre messagerie s’ouvre avec la demande')},true);
+/* Panier : ligne « Frais de livraison » et totaux */
+{const _cv0=cartView;cartView=function(){const r=_cv0.apply(this,arguments);try{if(!S.cart.length)return r;const tot=S.cart.reduce((s,l)=>s+l.qty*P(l.pid).price,0),pt=portOf(tot),c=portCfg(),L=document.querySelector('#dlg .lines');if(!L)return r;const rows=[...L.children],n=rows.length;if(n<2)return r;
+ rows[n-2].insertAdjacentHTML('beforebegin',`<div><span>Frais de livraison${pt?` <small class="est">(offerts dès ${eur(+c.franco)} HT)</small>`:' <small class="est">offerts</small>'}</span><span class="num">${pt?eur(pt*(1+TVA)):'0,00 €'}</span></div>`);
+ rows[n-2].querySelector('.num').textContent=eur(tot+pt);rows[n-1].querySelector('.num').textContent=eur((tot+pt)*(1+TVA));
+ const bt=document.querySelector('#co button.pri');if(bt)bt.textContent='Valider la commande · '+eur((tot+pt)*(1+TVA))}catch(e){}return r}}
+/* Réglages : ouverture de la vente et frais de livraison */
+function vitBox(){const c=portCfg();return`<div class="box" id="vitBox" style="margin:0 0 14px"><h3 style="margin:0 0 6px">Vente en ligne et livraison</h3><p class="sub" style="margin:0 0 10px">${venteOK()&&!isTeamU()?'La vente en ligne est ouverte.':`Boutique en vitrine jusqu'au ${esc(frD2(venteLe()))} : le public voit les produits et « Demander un devis », sans panier. Vous et l'équipe voyez tout.`}</p>
+ <div class="g3"><div class="fld"><label for="vt_le">Ouverture de la vente le</label><input id="vt_le" type="date" value="${esc(venteLe())}" data-vit="venteLe"></div><div class="fld"><label for="vt_ht">Forfait livraison (€ HT)</label><input id="vt_ht" type="number" min="0" step="0.5" value="${esc(String(c.ht))}" data-vit="ht"></div><div class="fld"><label for="vt_fr">Livraison offerte dès (€ HT)</label><input id="vt_fr" type="number" min="0" step="10" value="${esc(String(c.franco))}" data-vit="franco"></div></div></div>`}
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(S.tab==='soc'&&!document.getElementById('vitBox')){const h=document.querySelector('#view h2');if(h)h.insertAdjacentHTML('afterend',vitBox())}}catch(e){}return r}}
+window.addEventListener('change',e=>{const t=e.target;if(!t.matches||!t.matches('[data-vit]'))return;e.stopImmediatePropagation();const k=t.dataset.vit,V=vitCfg();
+ if(k==='venteLe'){if(!/^\d{4}-\d{2}-\d{2}$/.test(t.value))return toast('Date invalide');V.venteLe=t.value}else{V.port=Object.assign({},portCfg(),{[k]:Math.max(0,+t.value||0)})}
+ setTimeout(()=>{try{renderAdm()}catch(x){}},0);toast('Réglage enregistré : il sera visible sur la boutique à la prochaine mise à jour du catalogue')},true);
+
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
@@ -4732,6 +4779,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
   const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
 async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const all=dec(r.data.data),z=all.find(p=>p._vit);if(z)S.vit=z._vit;S.products=all.filter(p=>!p._vit);if(S.mode==='shop')renderShop()}}
