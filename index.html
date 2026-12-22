@@ -878,6 +878,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
  <details><summary>Comment remettre le catalogue à jour depuis Dolibarr ?</summary><p>Refaites l'export CSV « Produits » de Dolibarr (Aide → « Importer tout le catalogue depuis Dolibarr »), puis Produits & stock → « Importer depuis Dolibarr ». Les produits sont remplacés par ceux de Dolibarr, mais pour une même référence l'appli garde vos choix « en vente », « pour qui », « page d'accueil », la photo et le référencement Google.</p></details>
+ <details><summary>Comment revenir à l'accueil ?</summary><p>Cliquez sur le nom « Avenir Origin » en haut à gauche : sur la boutique, il ramène à la page d'accueil ; dans la gestion, au Tableau de bord.</p></details>
  <details><summary>Les clients voient-ils le stock sur la boutique ?</summary><p>Non. Les quantités, « En stock », « Plus que N » et « Sur commande » ne s'affichent qu'aux membres de l'équipe connectés (mention « visible par l'équipe seulement »). Les clients et visiteurs ne voient ni le stock ni le filtre « En stock », et le catalogue public envoyé aux navigateurs ne contient plus les quantités.</p></details>
  <details><summary>À quoi sert ce bouton ?</summary><p>Sur ordinateur, laissez la souris une demi-seconde dessus : une bulle l'explique. Sur téléphone, faites un appui long : la bulle s'ouvre sans lancer l'action ; un appui court l'exécute normalement.</p></details>
  <details><summary>L'appui long sur téléphone lance quand même l'action ?</summary><p>Non : après un appui long, l'appli ignore le relâchement du doigt. Pour lancer l'action, refaites un appui court.</p></details>
@@ -3670,7 +3671,8 @@ const TIPS={
 '↑':'Monte cet élément','↓':'Descend cet élément','▶':'Suivant','◀':'Précédent',
 'Importer (Excel ou CSV)':'Importe ou met à jour des produits depuis un fichier Excel ou CSV',
 'Connexion':'Votre compte : mot de passe, déconnexion',
-'Boutique':'Affiche la boutique comme un client la voit'
+'Boutique':'Affiche la boutique comme un client la voit',
+'Avenir Origin':'Revient au tableau de bord'
 };
 const TABTIP={dash:"Chiffres du jour, alertes de stock et dernières commandes",users:"Comptes de l'équipe, rôles, journal des modifications et sauvegardes",soc:"Coordonnées de la société, numérotation, délais, apparence de la boutique",ent:"Clients et fournisseurs (entreprises)",ctc:"Personnes : interlocuteurs des entreprises et particuliers",vdev:"Devis envoyés aux clients",orders:"Commandes des clients, boutique et saisies",inv:"Factures et avoirs clients, paiements reçus",sales:"Affaires en cours, du premier contact à la signature",crm:"Relances et historique des échanges avec les clients",mkt:"Campagnes e-mail et SMS, contacts et automatiques",seo:"Titres et descriptions Google des produits et catégories",sav:"Demandes et réclamations des clients",adev:"Demandes de prix envoyées aux fournisseurs",buy:"Commandes passées aux fournisseurs et réceptions",afac:"Factures des fournisseurs et reste à payer",stock:"Catalogue, prix, stock, mise en vente sur la boutique",prod:"Fabrication et assemblage de kits",ship:"Préparation et expédition des commandes",fin:"Trésorerie, encaissements et décaissements à venir",cpt:"Pièces, écritures, banque et exports pour la comptable",efac:"Facture électronique et obligations de la réforme",rh:"Équipe, congés et éléments de paie"};
 const ACTTIP={client:'Ouvre le suivi commercial de ce client',eopen:'Ouvre la fiche de ce contact',uon:"Active ou désactive l'accès de cette personne",utmp:'Crée un code provisoire de connexion pour cette personne',rmg:'Autorise ou non ce rôle à voir les prix d\'achat et les marges',auto:'Active ou coupe la préparation automatique des commandes de réassort',reassort:'Prépare les commandes fournisseurs pour les produits sous le seuil de stock',sdall:'Coche tous les documents de la liste',sdsend:'Prépare un envoi groupé des documents cochés'};
@@ -3707,6 +3709,12 @@ const TIPRX=[[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^
  const sync=()=>document.body.classList.toggle('bulles-adm',S.mode!=='shop');setInterval(sync,1000);sync();
 })();
 
+/* Logo « Avenir Origin » : retour à la page d'accueil (boutique) ou au tableau de bord (gestion) */
+(function(){const st=document.createElement('style');st.textContent='.logo{cursor:pointer}';document.head.appendChild(st);
+ const lg=()=>{const l=document.querySelector('.logo');if(l&&!l.dataset.home){l.dataset.home='1';l.setAttribute('role','link');l.tabIndex=0;l.title=''}};lg();setInterval(lg,1500);
+ const go=e=>{const l=e.target.closest&&e.target.closest('.logo');if(!l)return;if(e.type==='keydown'&&e.key!=='Enter')return;e.preventDefault();
+  if(S.mode==='shop'){S.pp=null;S.cat='Tout';S.q='';if(location.hash)history.pushState(null,'',location.pathname+location.search);render()}else{S.tab='dash';render()}scrollTo(0,0)};
+ document.addEventListener('click',go);document.addEventListener('keydown',go)})();
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
    Remplace l'affichage de la boutique (renderShop). La gestion, le panier et les commandes ne changent pas.
