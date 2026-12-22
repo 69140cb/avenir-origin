@@ -147,13 +147,32 @@ window.AO_MAIL={
 /* ---- v15 Produits : une ligne par produit (table ao_products) — 32 000 références sans tout réécrire à chaque modification ---- */
 cloud.pBase=new Map();cloud.pTs=null;
 const pSig=p=>JSON.stringify(enc(p));
-async function loadProducts(){const all=[];let from=0,mx=null;
- for(;;){const r=await sb.from('ao_products').select('id,data,updated_at').eq('deleted',false).order('id').range(from,from+999);if(r.error)throw r.error;const L=r.data||[];
-  L.forEach(x=>{all.push(x.data);if(!mx||x.updated_at>mx)mx=x.updated_at});if(L.length<1000)break;from+=1000;if(from%5000===0)setSaved('Chargement du catalogue… '+from+' produits')}
- const prods=dec(all);S.products=prods;cloud.pBase=new Map(prods.map((p,i)=>[p.id,JSON.stringify(all[i])]));cloud.pTs=mx;return prods.length}
-window.addEventListener('beforeunload',e=>{if(cloud.saving){e.preventDefault();e.returnValue=''}});/*AO_BUSY*/
+/* Ouverture rapide (22/12) : le catalogue est gardé sur l'appareil, CHIFFRÉ (AES-256). La clé est dans ao_docs « cachekey », lisible par l'équipe connectée seulement :
+   sans connexion, la copie est illisible. À la connexion on ne télécharge que les produits modifiés depuis. Sans copie : téléchargement complet, 6 paquets à la fois. */
+const pcDb=()=>new Promise((ok,ko)=>{const q=indexedDB.open('ao-cache',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+const pcDo=async(m,f)=>{const d=await pcDb();try{return await new Promise((ok,ko)=>{const x=d.transaction('k',m),q=f(x.objectStore('k'));x.oncomplete=()=>ok(q.result);x.onerror=x.onabort=()=>ko(x.error)})}finally{d.close()}};
+const pcZip=async(b,z)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(z?new CompressionStream('gzip'):new DecompressionStream('gzip'))).arrayBuffer());
+async function pcKey(k){if(!window.crypto||!crypto.subtle||!window.indexedDB||!window.CompressionStream)return null;
+ if(!k){const n=btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));await sb.from('ao_docs').upsert([{key:'cachekey',data:{k:n}}],{onConflict:'key',ignoreDuplicates:true});const r=await sb.from('ao_docs').select('data').eq('key','cachekey').maybeSingle();k=r.data&&r.data.data&&r.data.data.k}
+ return k?crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt']):null}
+async function pcRead(key){const c=await pcDo('readonly',o=>o.get('produits'));if(!c||c.v!==1)return null;const b=await crypto.subtle.decrypt({name:'AES-GCM',iv:c.iv},key,c.ct);return{ts:c.ts,lag:c.lag||0,rows:JSON.parse(new TextDecoder().decode(await pcZip(b,false)))}}
+/* lag : si des produits venaient d'être modifiés au moment de la copie, on relit 5 minutes de marge la fois suivante */
+async function pcWrite(key,sigs,ts,lag){const iv=crypto.getRandomValues(new Uint8Array(12)),z=await pcZip(new TextEncoder().encode('['+sigs.join(',')+']'),true),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,z);await pcDo('readwrite',o=>o.put({v:1,iv,ct,ts,lag},'produits'))}
+const pcDrop=()=>pcDo('readwrite',o=>o.delete('produits')).catch(()=>{});
+function loadMsg(t){const m=document.getElementById('lgmsg');if(m){m.textContent=t;m.style.color='var(--ok)'}else if(!S.me&&S.space==='adm'){let b=document.getElementById('ldmsg');if(!b){$('#view').innerHTML='<div class="login lgbox" role="status"><span class="lgk">'+ico('efac')+'</span><h2>Ouverture de la gestion</h2><p class="sub" id="ldmsg"></p></div>';b=document.getElementById('ldmsg')}b.textContent=t}}
+async function prodChanges(ts){const out=[];for(let f=0;f<=6000;f+=1000){const r=await sb.from('ao_products').select('id,data,deleted,updated_at').gt('updated_at',ts).order('updated_at').order('id').range(f,f+999);if(r.error)throw r.error;out.push(...(r.data||[]));if((r.data||[]).length<1000)return out}return null}
+async function prodAll(){const q=await sb.from('ao_products').select('id').order('id',{ascending:false}).limit(1);if(q.error)throw q.error;const mx=q.data&&q.data[0]?+q.data[0].id:0,T=Math.floor(mx/1000)+1,all=[];
+ if(T>250){for(let f=0;;f+=1000){const r=await sb.from('ao_products').select('id,data').eq('deleted',false).order('id').range(f,f+999);if(r.error)throw r.error;(r.data||[]).forEach(x=>all.push(x.data));if((r.data||[]).length<1000)return all}}
+ const R=new Array(T);let i=0,fin=0;await Promise.all(Array.from({length:6},async()=>{while(i<T){const k=i++;const r=await sb.from('ao_products').select('id,data').eq('deleted',false).gte('id',k*1000).lt('id',(k+1)*1000).order('id').limit(1000);if(r.error)throw r.error;R[k]=(r.data||[]).map(x=>x.data);fin++;loadMsg('Première ouverture sur cet appareil : catalogue '+Math.round(100*fin/T)+' %')}}));
+ return R.flat()}
+async function loadProducts(ck){let key=null,c=null,all=null,ts=null,redo=true;const now=Date.now();try{key=await pcKey(ck);if(key)c=await pcRead(key)}catch(e){c=null}
+ if(c&&c.ts){const ch=await prodChanges(c.lag?new Date(new Date(c.ts).getTime()-c.lag).toISOString():c.ts);if(ch){ts=c.ts;all=c.rows;redo=ch.length>50;if(ch.length){const ix=new Map(all.map((p,i)=>[p.id,i])),del=new Set();ch.forEach(x=>{if(x.updated_at>ts)ts=x.updated_at;const i=ix.get(x.id);if(x.deleted){if(i!=null)del.add(x.id);return}del.delete(x.id);if(i!=null)all[i]=x.data;else{ix.set(x.id,all.length);all.push(x.data)}});if(del.size)all=all.filter(p=>!del.has(p.id))}}}
+ if(!all){const m=await sb.from('ao_products').select('updated_at').order('updated_at',{ascending:false}).limit(1);if(m.error)throw m.error;ts=m.data&&m.data[0]?m.data[0].updated_at:null;all=await prodAll()}
+ const sigs=all.map(x=>JSON.stringify(x));S.products=sigs.some(x=>x.includes('"__d"'))?dec(all):all;cloud.pBase=new Map(all.map((p,i)=>[p.id,sigs[i]]));cloud.pTs=ts;
+ if(key&&ts)setTimeout(async()=>{try{if(redo)await pcWrite(key,sigs,ts,now-new Date(ts).getTime()<3e5?3e5:0);else{const n=sigs.length,q=await sb.from('ao_products').select('id',{head:true,count:'exact'}).eq('deleted',false).lte('updated_at',ts);if(!q.error&&q.count!=null&&q.count!==n&&cloud.pTs===ts)await pcDrop()}}catch(e){}},4000);
+ return all.length}
 async function saveProducts(){if(!Array.isArray(S.products))return false;if(cloud.pBlock){const t=await sb.from('ao_products').select('id',{head:true,count:'exact'});if(t.error){setSaved('Produits NON enregistrés en ligne : '+t.error.message,true);return false}cloud.pBlock=false;cloud.pBase=new Map();cloud.pTs=null}const up=[],seen=new Set(),who=(me()||{}).name||'';
- for(const p of S.products){if(!p||p.id==null)continue;seen.add(p.id);const sg=pSig(p);if(cloud.pBase.get(p.id)!==sg)up.push({id:p.id,data:JSON.parse(sg),deleted:false,who,_s:sg})}
+ for(const p of S.products){if(!p||p.id==null)continue;seen.add(p.id);const b0=cloud.pBase.get(p.id);if(b0!==undefined&&JSON.stringify(p)===b0)continue;const sg=pSig(p);if(b0!==sg)up.push({id:p.id,data:JSON.parse(sg),deleted:false,who,_s:sg})}
  const del=[];cloud.pBase.forEach((v,id)=>{if(!seen.has(id))del.push(id)});if(!up.length&&!del.length)return false;
  for(let i=0;i<up.length;i+=500){const B=up.slice(i,i+500);const r=await sb.from('ao_products').upsert(B.map(({_s,...x})=>x),{onConflict:'id'});if(r.error)throw r.error;B.forEach(x=>cloud.pBase.set(x.id,x._s));if(up.length>1000)setSaved('Enregistrement des produits… '+Math.min(i+500,up.length)+' / '+up.length+' (ne fermez pas la page)')}
  for(let i=0;i<del.length;i+=500){const B=del.slice(i,i+500);const r=await sb.from('ao_products').update({deleted:true,who}).in('id',B);if(r.error)throw r.error;B.forEach(id=>cloud.pBase.delete(id))}
@@ -167,11 +186,12 @@ async function pullProducts(){if(!cloud.pTs)return 0;const r=await sb.from('ao_p
   if(cloud.pBase.get(x.id)===sg)continue;const d=dec(x.data);if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,d)}else{S.products.push(d);ix.set(d.id,S.products.length-1)}cloud.pBase.set(x.id,sg);n++}
  return n}
 window.AO_PHOTO=async items=>{if(!sb||!cloud.member)throw new Error('connexion requise');const {data,error}=await sb.functions.invoke('ao-photo',{body:{items}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'fonction photos indisponible')}return data};
-async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
+async function loadAll(){loadMsg('Lecture de vos données…');const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(k==='products')return;if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
- try{await loadProducts()}catch(e){if(got.products!==undefined){setKey('products',dec(got.products))}setSaved('Catalogue : table produits indisponible ('+(e.message||'réseau')+')',true);cloud.pBlock=true}
- await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}try{dvPing().then(()=>{if(DV.st&&DV.st.ok)dvSync(false)})}catch(e){}},3000)}
+ const pMem=loadMembers(),pAcc=loadAccStatus();pMem.catch(()=>{});
+ try{await loadProducts(got.cachekey&&got.cachekey.k)}catch(e){if(got.products!==undefined){setKey('products',dec(got.products))}setSaved('Catalogue : table produits indisponible ('+(e.message||'réseau')+')',true);cloud.pBlock=true}
+ await pMem;syncFiches();await pAcc;await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}try{dvPing().then(()=>{if(DV.st&&DV.st.ok)dvSync(false)})}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
 function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
@@ -204,7 +224,7 @@ async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for
 const _renderAdm=renderAdm;renderAdm=function(){if(cloud.client){$('#side').hidden=true;$('#view').innerHTML='<div class="login lgbox"><span class="lgk">'+ico('efac')+'</span><h2>Espace réservé</h2><p class="sub">Votre compte client donne accès à la boutique et à vos commandes, pas à la gestion.</p><div class="row"><button class="pri" data-act="gohome">Retour à la boutique</button></div></div>';return}_renderAdm.apply(this,arguments);saveSoon();if(cloud.member&&S.tab==='users')syncMembers()};
 const _renderShop=renderShop;renderShop=function(){_renderShop.apply(this,arguments);saveSoon()};
 const CLIENT_ROLES=['Client','Client pro'];
-async function afterSignIn(session){cloud.authMsg='';if(!session){cloud.member=null;cloud.client=null;S.me=null;return render()}
+async function afterSignIn(session){cloud.authMsg='';if(session&&S.space==='adm')loadMsg('Connexion…');if(!session){cloud.member=null;cloud.client=null;S.me=null;return render()}
  const c=await sb.rpc('ao_claim');const role=c.data;
  if(!role){cloud.authMsg='Ce compte ('+(session.user.email||'')+') est désactivé. Contactez Avenir Origin.';await sb.auth.signOut();cloud.member=null;cloud.client=null;S.me=null;render();return toast(cloud.authMsg)}
  if(CLIENT_ROLES.includes(role)){const r=await sb.from('ao_members').select('*').eq('user_id',session.user.id).maybeSingle();cloud.client=r.data||{email:session.user.email,role};cloud.member=null;S.me=null;applyPro();loadProCatalog();S.space='shop';S.mode='shop';close();render();renderAcct();cloud.mustChange=!!(session.user.user_metadata&&session.user.user_metadata.must_change);if(cloud.mustChange){setTimeout(mcDialog,300);return}return toast('Bienvenue'+(cloud.client.name?' '+cloud.client.name.split(' ')[0]:'')+(role==='Client pro'?' · prix pro appliqués':''))}
