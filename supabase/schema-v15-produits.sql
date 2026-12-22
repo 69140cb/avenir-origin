@@ -8,6 +8,8 @@ create table if not exists public.ao_products (
 );
 create index if not exists ao_products_upd on public.ao_products (updated_at);
 alter table public.ao_products enable row level security;
+grant select, insert, update, delete on public.ao_products to authenticated;
+grant all on public.ao_products to service_role;
 drop policy if exists p_read on public.ao_products;
 drop policy if exists p_ins on public.ao_products;
 drop policy if exists p_upd on public.ao_products;

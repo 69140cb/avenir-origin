@@ -150,10 +150,11 @@ async function loadProducts(){const all=[];let from=0,mx=null;
  for(;;){const r=await sb.from('ao_products').select('id,data,updated_at').eq('deleted',false).order('id').range(from,from+999);if(r.error)throw r.error;const L=r.data||[];
   L.forEach(x=>{all.push(x.data);if(!mx||x.updated_at>mx)mx=x.updated_at});if(L.length<1000)break;from+=1000;if(from%5000===0)setSaved('Chargement du catalogue… '+from+' produits')}
  const prods=dec(all);S.products=prods;cloud.pBase=new Map(prods.map((p,i)=>[p.id,JSON.stringify(all[i])]));cloud.pTs=mx;return prods.length}
-async function saveProducts(){if(cloud.pBlock||!Array.isArray(S.products))return false;const up=[],seen=new Set(),who=(me()||{}).name||'';
+window.addEventListener('beforeunload',e=>{if(cloud.saving){e.preventDefault();e.returnValue=''}});/*AO_BUSY*/
+async function saveProducts(){if(!Array.isArray(S.products))return false;if(cloud.pBlock){const t=await sb.from('ao_products').select('id',{head:true,count:'exact'});if(t.error){setSaved('Produits NON enregistrés en ligne : '+t.error.message,true);return false}cloud.pBlock=false;cloud.pBase=new Map();cloud.pTs=null}const up=[],seen=new Set(),who=(me()||{}).name||'';
  for(const p of S.products){if(!p||p.id==null)continue;seen.add(p.id);const sg=pSig(p);if(cloud.pBase.get(p.id)!==sg)up.push({id:p.id,data:JSON.parse(sg),deleted:false,who,_s:sg})}
  const del=[];cloud.pBase.forEach((v,id)=>{if(!seen.has(id))del.push(id)});if(!up.length&&!del.length)return false;
- for(let i=0;i<up.length;i+=500){const B=up.slice(i,i+500);const r=await sb.from('ao_products').upsert(B.map(({_s,...x})=>x),{onConflict:'id'});if(r.error)throw r.error;B.forEach(x=>cloud.pBase.set(x.id,x._s))}
+ for(let i=0;i<up.length;i+=500){const B=up.slice(i,i+500);const r=await sb.from('ao_products').upsert(B.map(({_s,...x})=>x),{onConflict:'id'});if(r.error)throw r.error;B.forEach(x=>cloud.pBase.set(x.id,x._s));if(up.length>1000)setSaved('Enregistrement des produits… '+Math.min(i+500,up.length)+' / '+up.length+' (ne fermez pas la page)')}
  for(let i=0;i<del.length;i+=500){const B=del.slice(i,i+500);const r=await sb.from('ao_products').update({deleted:true,who}).in('id',B);if(r.error)throw r.error;B.forEach(id=>cloud.pBase.delete(id))}
  if(up.length+del.length<=100){try{await sb.from('ao_history').insert([...up.map(x=>({key:'products',item:'i:'+x.id,action:'modification',label:String(x.data.ref||x.data.name||x.id).slice(0,120),who})),...del.map(id=>({key:'products',item:'i:'+id,action:'suppression',label:String(id),who}))])}catch(e){}}
  return true}
