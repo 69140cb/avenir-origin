@@ -164,6 +164,7 @@ async function pullProducts(){if(!cloud.pTs)return 0;const r=await sb.from('ao_p
   if(x.deleted){if(i!=null){S.products.splice(i,1);ix.clear();S.products.forEach((p,j)=>ix.set(p.id,j))}cloud.pBase.delete(x.id);n++;continue}
   if(cloud.pBase.get(x.id)===sg)continue;const d=dec(x.data);if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,d)}else{S.products.push(d);ix.set(d.id,S.products.length-1)}cloud.pBase.set(x.id,sg);n++}
  return n}
+window.AO_PHOTO=async items=>{if(!sb||!cloud.member)throw new Error('connexion requise');const {data,error}=await sb.functions.invoke('ao-photo',{body:{items}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'fonction photos indisponible')}return data};
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
  KEYS.forEach(k=>{if(k==='products')return;if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
