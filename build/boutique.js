@@ -38,7 +38,7 @@ function bNav(A){const act=S.cat!=='Tout'?S.cat:'';let h=document.getElementById
  const up=(el,x)=>{if(el.dataset.h!==x){const had=el.contains(document.activeElement);if(had&&el.querySelector('input'))return;el.innerHTML=x;el.dataset.h=x}const i=el.querySelector('input');if(i&&i!==document.activeElement)i.value=S.q||''};
  up(h,L(5)+inp);up($('#bnavM'),`<div class="bl">${L(20)}</div>`+inp)}
 function bHome(A){const v=vit(),c=!!v.hero.img,st=A.filter(p=>p.star).sort((a,b)=>((a.sord||999)-(b.sord||999))||((b.starAt||0)-(a.starAt||0))).slice(0,typeof STARMAX==='number'?STARMAX:8),F=bFams(A);
- const kb=(k,t)=>`<button data-bk="${k}" aria-pressed="${BF.k===k}">${t}</button>`,ph=st.length?st:A.filter(p=>p.img&&p.stock>0).slice(0,8);
+ const kb=(k,t)=>`<button data-bkel="${k}" aria-pressed="${BF.k===k}">${t}</button>`,ph=st.length?st:A.filter(p=>p.img&&p.stock>0).slice(0,8);
  return`<section class="bhero ${c?'cust':''}">${c?`<img class="cust" src="${esc(v.hero.img)}" alt="">`:['eteinte','3000','4000','6000'].map(k=>`<img src="${BI}facade-${k}.jpg" alt="${k==='3000'?'Façade le soir, éclairée par des appliques':''}" data-bki="${k}" style="opacity:${k==='eteinte'||BF.k===k?1:0}">`).join('')}
  <div class="bt"><h1>${esc(v.hero.t)}</h1><p>${esc(v.hero.p)}</p><a class="bmain" href="#lieux" data-blx>${esc(v.hero.b)}</a></div></section>
  ${c?'':`<section class="bkel" aria-label="Couleur de la lumière"><p>Blanc chaud, neutre ou froid ? Changez la lumière de la façade pour voir la différence avant d'acheter.</p><div>${kb('3000','3000 K chaud')}${kb('4000','4000 K neutre')}${kb('6000','6000 K froid')}${kb('0','Éteint')}</div></section>`}
@@ -94,8 +94,8 @@ renderShop=function(){
 addEventListener('hashchange',()=>{const h=bHash();if(h.startsWith('lieu-')){S.pp=null;S.cat='Tout';S.q='';S.mode='shop';render();scrollTo(0,0)}else if(h===''||h.startsWith('categorie-')||h.startsWith('produit-')){if(S.q){S.q='';if(S.mode==='shop')renderShop()}if(S.mode==='shop')scrollTo(0,0)}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-bq]'))return;if(S.pp){S.pp=null}S.q=t.value;clearTimeout(BF.tq);BF.tq=setTimeout(renderShop,140)});
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;if(t.dataset.bf){const k=t.dataset.bf;BF.open=true;if(k==='stk')BF.f.stk=t.checked;else{const a=BF.f[k]=BF.f[k]||[];t.checked?a.push(t.value):a.splice(a.indexOf(t.value),1)}BF.n=24;renderShop()}else if(t.dataset.bsort!=null){BF.sort=t.value;renderShop()}});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bk],[data-blx],[data-bplus],[data-bfx],[data-bg],[data-bz],[data-badd],[data-bacc],[data-bpv]');if(!b)return;const d=b.dataset;
- if(d.bk!=null){BF.k=d.bk;document.querySelectorAll('[data-bki]').forEach(i=>i.style.opacity=i.dataset.bki==='eteinte'||i.dataset.bki===BF.k?1:0);document.querySelectorAll('[data-bk]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bk===BF.k));return}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkel],[data-blx],[data-bplus],[data-bfx],[data-bg],[data-bz],[data-badd],[data-bacc],[data-bpv]');if(!b)return;const d=b.dataset;
+ if(d.bkel!=null){BF.k=d.bkel;document.querySelectorAll('[data-bki]').forEach(i=>i.style.opacity=i.dataset.bki==='eteinte'||i.dataset.bki===BF.k?1:0);document.querySelectorAll('[data-bkel]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bkel===BF.k));return}
  if(d.blx!=null){e.preventDefault();const y=document.getElementById('blieux');return y&&scrollTo({top:y.getBoundingClientRect().top+scrollY-80,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
  if(d.bplus!=null){BF.n+=24;return renderShop()}if(d.bfx!=null){BF.f={};return renderShop()}
  if(d.bg!=null){BF.g=+d.bg;return renderShop()}
