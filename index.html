@@ -892,6 +892,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-TEMPS--><tr><td>Changer la photo d'accueil, d'un lieu ou d'une catégorie</td><td>1 min</td><td>10 à 20 min (module PrestaShop, recadrage à part)</td></tr><!--/BOUTIQUE-TEMPS-->
   <tr><td>Séparer les lignes de deux banques et les virements entre elles</td><td>automatique, 1 clic pour valider</td><td>10 à 20 min par mois</td></tr>
   <tr><td>Répondre à une demande de devis venue de la boutique</td><td>e-mail déjà rédigé par le client</td><td>formulaire à ressaisir</td></tr>
+  <tr><td>Classer 1 000 produits dans les bonnes catégories</td><td>5 à 10 min (contrôle des lots)</td><td>plusieurs jours</td></tr>
   <tr><td>Justifier une ligne de banque avec sa facture (📎 Facture)</td><td>30 secondes</td><td>3 à 5 min</td></tr>
   <tr><td>Saisir 30 factures du mois (boîte à factures)</td><td>10 à 15 min</td><td>1 h 30 à 2 h</td></tr>
   <tr><td>Préparer et envoyer le dossier au comptable</td><td>2 min</td><td>30 à 45 min</td></tr>
@@ -966,6 +967,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Comment classer d'un coup les produits sans catégorie ?</summary><p>Produits & stock → « 🗂 Classer les produits sans catégorie ». L'appli apprend sur les produits déjà classés (mots du nom, fournisseur, début de référence) et propose une catégorie aux autres, avec un pourcentage de confiance. Ouvrez un lot pour voir ses produits, puis « Valider ce lot », ou « Valider les propositions sûres ». « ⬇️ Tout voir dans Excel » donne la liste complète. Rien n'est enregistré sans votre validation.</p></details>
  <details><summary>Comment fonctionne le paiement par carte ?</summary><p>Par Stripe. Le bouton « 💳 Payer par carte » apparaît dans le panier dès que la clé Stripe est enregistrée dans Supabase (Edge Functions → Secrets → STRIPE_SECRET_KEY, collée par vous). Les prix, la remise pro et la livraison sont recalculés par le serveur ; le client paie sur la page sécurisée de Stripe, puis la commande arrive en gestion avec le statut « Payée ». Un paiement dont le client n'est pas revenu sur la boutique est rattrapé à l'ouverture de la gestion. Commencez par la clé de test (sk_test_…) : aucune carte réelle n'est débitée.</p></details>
  <details><summary>Quels e-mails les clients reçoivent-ils automatiquement ?</summary><p>Pour une commande passée sur la boutique : « Commande bien reçue » (avec le détail) dès qu'elle arrive en gestion, puis « Votre commande est expédiée » quand vous passez son statut à « Expédiée » (avec le transporteur et le lien de suivi si vous les avez saisis). Les e-mails partent par Brevo, comme l'e-mailing ; les réponses arrivent sur contact@avenir-origin.com. Réglages → « Vente en ligne et livraison » pour les couper.</p></details>
  <details><summary>Pourquoi les clients ne voient pas de panier ?</summary><p>La boutique est en vitrine jusqu'à la date d'ouverture de la vente (Réglages → « Vente en ligne et livraison », 1er avril 2027 par défaut). Le public voit les produits et « Demander un devis » (sa messagerie s'ouvre avec la demande rédigée pour contact@avenir-origin.com). Vous et l'équipe connectée voyez le panier pour tester.</p></details>
@@ -3600,6 +3602,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'🗂 Classer les produits sans catégorie':'Propose une catégorie aux produits non classés, d’après ceux déjà classés ; vous validez par lot',
+'Valider ce lot':'Classe tous les produits de ce lot dans la catégorie proposée (deuxième clic pour confirmer)',
 '💳 Payer par carte':'Paiement sécurisé par Stripe : prix et livraison recalculés par le serveur',
 'Demander un devis':'Ouvre la messagerie avec la demande de devis déjà rédigée',
 'Préparer ma demande par e-mail':'Ouvre votre messagerie avec la demande prête à envoyer',
@@ -4441,6 +4445,36 @@ setTimeout(async()=>{const q=new URLSearchParams(location.search);if(!q.get('pay
  const sid=q.get('sid');if(!sid||!window.AO_PAY)return clean();
  for(let i=0;i<10;i++){try{const r=await window.AO_PAY.call({action:'confirm',sid});if(r&&r.ok){S.cart=[];try{sessionStorage.removeItem('aoCart')}catch(x){}clean();if(S.mode==='shop')renderShop();return open(`<h2>Merci, paiement reçu</h2><p>Votre paiement de ${eur(r.amount||0)} est confirmé. Vous recevez un e-mail de confirmation et retrouvez la commande dans « Mon compte ».</p><div class="row"><button class="pri" data-act="close">Continuer</button></div>`)}}catch(x){}await new Promise(z=>setTimeout(z,1500))}
  clean();toast('Paiement en cours de vérification : la commande apparaîtra dans « Mon compte »')},3500);
+
+/* ===== Classement automatique des produits sans catégorie (22/12/2026) =====
+   Apprend sur les produits déjà classés (mots du nom + fournisseur) et propose une catégorie aux autres, avec un indice de confiance.
+   Rien n'est enregistré sans validation : par lot de catégorie, ou seulement les propositions sûres. */
+const AC={L:null,min:.9,show:''};
+const acTok=p=>{const w=norm((p.name||'')+' '+(p.ref||'').replace(/[-_.\/]+\d.*$/,'')).replace(/[^a-z0-9]+/g,' ').split(' ').filter(x=>x.length>=2&&!/^\d+$/.test(x));const t=new Set(w);if(p.sup)t.add('sup:'+norm(p.sup));const pre=(p.ref||'').split(/[-_ ]/)[0];if(pre&&pre.length>=2&&pre.length<=5)t.add('pre:'+norm(pre));return[...t]};
+function acTrain(){const D=new Map(),V=new Set();let N=0;
+ S.products.forEach(p=>{if(p===GHOST||p.svc||!(p.cpath&&p.cpath.length))return;const k=p.cpath.join(' › ');let d=D.get(k);if(!d)D.set(k,d={n:0,w:new Map(),tot:0,path:p.cpath});d.n++;N++;acTok(p).forEach(t=>{d.w.set(t,(d.w.get(t)||0)+1);d.tot++;V.add(t)})});
+ return{D,N,V:V.size||1}}
+function acPropose(){const M=acTrain(),C=[...M.D.entries()];if(!C.length)return[];const out=[];
+ for(const p of S.products){if(p===GHOST||p.svc||(p.cpath&&p.cpath.length)||p.cat)continue;const T=acTok(p).filter(t=>C.some(([,d])=>d.w.has(t)));if(!T.length)continue;
+  const sc=C.map(([k,d])=>{let s=Math.log(d.n/M.N);T.forEach(t=>s+=Math.log(((d.w.get(t)||0)+1)/(d.tot+M.V)));return[k,s,d.path]}).sort((a,b)=>b[1]-a[1]);
+  const mx=sc[0][1],z=sc.reduce((a,x)=>a+Math.exp(x[1]-mx),0),conf=1/z;out.push({p,k:sc[0][0],path:sc[0][2],conf})}
+ return out}
+function acDraw(){const box=$('#acBody');if(!box||!AC.L)return;const sure=AC.L.filter(x=>x.conf>=AC.min),G=new Map();sure.forEach(x=>{const g=G.get(x.k)||[];g.push(x);G.set(x.k,g)});
+ const rest=AC.L.length-sure.length,keys=[...G.keys()].sort((a,b)=>G.get(b).length-G.get(a).length);
+ box.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;margin:0 0 10px"><div>Propositions <b>${AC.L.length}</b></div><div>Sûres (≥ ${Math.round(AC.min*100)} %) <b style="color:var(--ok)">${sure.length}</b></div><div>À voir à la main <b>${rest}</b></div></div>
+ <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px"><label class="sub" style="margin:0">Confiance minimale <select id="acMin">${[.99,.95,.9,.8,.7].map(v=>`<option value="${v}" ${v===AC.min?'selected':''}>${Math.round(v*100)} %</option>`).join('')}</select></label>${sure.length?`<button class="pri" data-acok="*" style="min-height:44px">✅ Valider les ${sure.length} propositions sûres</button>`:''}<button data-acx="1" style="min-height:44px">⬇️ Tout voir dans Excel</button></div>
+ <div class="lines" style="max-height:52vh;overflow:auto">${keys.map(k=>{const g=G.get(k);return`<details ${AC.show===k?'open':''} data-acd="${esc(k)}"><summary style="display:flex;justify-content:space-between;gap:8px;align-items:center;cursor:pointer;padding:6px 0"><span><b>${esc(k)}</b> · ${g.length} produit(s)</span><button data-acok="${esc(k)}" style="min-height:34px">Valider ce lot</button></summary><div style="font-size:13px;padding:0 0 8px 12px">${g.slice(0,25).map(x=>`<div>${esc(x.p.ref||'')} — ${esc(x.p.name||'')} <small class="est">${Math.round(x.conf*100)} %</small></div>`).join('')}${g.length>25?`<div class="est">… et ${g.length-25} autre(s)</div>`:''}</div></details>`}).join('')||'<p class="est">Aucune proposition sûre à ce niveau : baissez la confiance minimale ou classez à la main.</p>'}</div>`}
+function acOpen(){open('<h2>🗂 Classer les produits sans catégorie</h2><p class="sub">Analyse du catalogue…</p><div id="acBody"></div>');
+ setTimeout(()=>{const t0=Date.now();AC.L=acPropose();const sans=S.products.filter(p=>p!==GHOST&&!p.svc&&!(p.cpath&&p.cpath.length)&&!p.cat).length,base=S.products.filter(p=>p.cpath&&p.cpath.length).length;
+  const sub=document.querySelector('#dlg .sub');if(sub)sub.innerHTML=`${sans.toLocaleString('fr-FR')} produits sans catégorie. Propositions apprises sur vos ${base.toLocaleString('fr-FR')} produits déjà classés (mots du nom, fournisseur, préfixe de référence). <b>Rien n'est enregistré avant validation.</b> Contrôlez quelques produits de chaque lot avant de le valider.`;acDraw()},50)}
+function acApply(list){list.forEach(x=>{x.p.cpath=[...x.path];x.p.cat=x.path[x.path.length-1];x.p.catAuto=new Date().toISOString()});AC.L=AC.L.filter(x=>!list.includes(x));if(typeof saveSoon==='function')saveSoon();toast(list.length+' produit(s) classé(s)');acDraw()}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-acopen],[data-acok],[data-acx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.acopen!=null)return acOpen();if(!AC.L)return;
+ if(b.dataset.acx!=null){const X=AC.L.slice().sort((a,c)=>a.k.localeCompare(c.k,'fr')||c.conf-a.conf).map(x=>[x.p.ref||'',x.p.name||'',x.p.sup||'',x.k,Math.round(x.conf*100)]);return saveXlsx('Propositions de categories.xlsx',[['Propositions',[['Référence','Nom','Fournisseur','Catégorie proposée','Confiance %'],...X],[16,60,20,50,12]]])}
+ const k=b.dataset.acok;const L=AC.L.filter(x=>x.conf>=AC.min&&(k==='*'||x.k===k));if(!L.length)return;
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : classer '+L.length+' produit(s)';return}acApply(L)},true);
+document.addEventListener('change',e=>{if(e.target.id==='acMin'){AC.min=+e.target.value;acDraw()}},true);
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(S.tab==='stock'){const t=document.querySelector('#view [data-catimp]');if(t&&!t.parentNode.querySelector('[data-acopen]'))t.insertAdjacentHTML('afterend','<button data-acopen="1">🗂 Classer les produits sans catégorie</button>')}}catch(x){}return r}}
 
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
