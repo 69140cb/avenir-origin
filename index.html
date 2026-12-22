@@ -4327,6 +4327,9 @@ document.addEventListener('change',e=>{if(e.target.id==='bkxAcct'&&BKX){BKX.acct
   bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)));$('#bkxSend').hidden=false}
  catch(x){console.error(x);info('Préparation impossible : réessayez.')}finally{BKX.acct=a;btn.disabled=false}}}
 
+/* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
+['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
+S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
    Remplace l'affichage de la boutique (renderShop). La gestion, le panier et les commandes ne changent pas.
