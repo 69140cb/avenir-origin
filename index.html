@@ -967,6 +967,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Comment changer les logos « Ils nous font confiance » ?</summary><p>Réglages → « Vente en ligne et livraison » → « Gérer les logos ». Monter (↑), masquer ou supprimer un logo, en ajouter un (nom + image), ou masquer tout le bandeau. Les 17 logos de l'ancien site avenir-origin.com ont été copiés dans votre stockage en ligne pour ne pas disparaître avec lui.</p></details>
  <details><summary>Comment classer d'un coup les produits sans catégorie ?</summary><p>Produits & stock → « 🗂 Classer les produits sans catégorie ». L'appli apprend sur les produits déjà classés (mots du nom, fournisseur, début de référence) et propose une catégorie aux autres, avec un pourcentage de confiance. Ouvrez un lot pour voir ses produits, puis « Valider ce lot », ou « Valider les propositions sûres ». « ⬇️ Tout voir dans Excel » donne la liste complète. Rien n'est enregistré sans votre validation.</p></details>
  <details><summary>Comment fonctionne le paiement par carte ?</summary><p>Par Stripe. Le bouton « 💳 Payer par carte » apparaît dans le panier dès que la clé Stripe est enregistrée dans Supabase (Edge Functions → Secrets → STRIPE_SECRET_KEY, collée par vous). Les prix, la remise pro et la livraison sont recalculés par le serveur ; le client paie sur la page sécurisée de Stripe, puis la commande arrive en gestion avec le statut « Payée ». Un paiement dont le client n'est pas revenu sur la boutique est rattrapé à l'ouverture de la gestion. Commencez par la clé de test (sk_test_…) : aucune carte réelle n'est débitée.</p></details>
  <details><summary>Quels e-mails les clients reçoivent-ils automatiquement ?</summary><p>Pour une commande passée sur la boutique : « Commande bien reçue » (avec le détail) dès qu'elle arrive en gestion, puis « Votre commande est expédiée » quand vous passez son statut à « Expédiée » (avec le transporteur et le lien de suivi si vous les avez saisis). Les e-mails partent par Brevo, comme l'e-mailing ; les réponses arrivent sur contact@avenir-origin.com. Réglages → « Vente en ligne et livraison » pour les couper.</p></details>
@@ -3602,6 +3603,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'Gérer les logos':'Ajouter, masquer, ordonner les logos du bandeau « Ils nous font confiance »',
 '🗂 Classer les produits sans catégorie':'Propose une catégorie aux produits non classés, d’après ceux déjà classés ; vous validez par lot',
 'Valider ce lot':'Classe tous les produits de ce lot dans la catégorie proposée (deuxième clic pour confirmer)',
 '💳 Payer par carte':'Paiement sécurisé par Stripe : prix et livraison recalculés par le serveur',
@@ -4476,6 +4478,41 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 document.addEventListener('change',e=>{if(e.target.id==='acMin'){AC.min=+e.target.value;acDraw()}},true);
 {const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(S.tab==='stock'){const t=document.querySelector('#view [data-catimp]');if(t&&!t.parentNode.querySelector('[data-acopen]'))t.insertAdjacentHTML('afterend','<button data-acopen="1">🗂 Classer les produits sans catégorie</button>')}}catch(x){}return r}}
 
+/* ===== Logos « Ils nous font confiance » sur l'accueil de la boutique (bandeau défilant, variante B choisie le 22/12/2026) ===== */
+const REFS_AO='https://www.avenir-origin.com/wafx_res/Images/';
+const REFS0=[['adidas','0-69-WebAcappellaFx11.J22810'],['Nike','0-72-WebAcappellaFx12.J22810'],['Burger King','0-53-WebAcappellaFx13.J22810'],['SPIE','0-70-WebAcappellaFx14.J22810'],['Samsic émalec','0-132-WebAcappellaFx16.J22810'],['SNCF','0-91-WebAcappellaFx17.J22810'],['H&M','0-61-WebAcappellaFx18.J22810'],['IEC France','0-58-WebAcappellaFx19.J22810'],['NPI-J3A','0-77-WebAcappellaFx20.J22810'],['Ville de Lyon','0-52-ville-de-lyon-1.svg'],['Rillieux-la-Pape','0-136-WebAcappellaFx25.J22810'],['Gifi','0-85-WebAcappellaFx26.J22810'],['Quick','0-54-WebAcappellaFx27.J22810'],['Simply Market','0-97-WebAcappellaFx28.J22810'],['Calzedonia','0-85-WebAcappellaFx29.J22810'],['Davidson','0-64-WebAcappellaFx31.J22810'],['Fontanel','0-69-WebAcappellaFx30.J22810']];
+const refsList=()=>{const V=vitCfg();if(Array.isArray(V.refs))return V.refs.filter(r=>!r.off);return REFS0.map(([n,f])=>({n,img:REFS_AO+f}))};
+function bRefs(){const L=refsList();if(!L.length||vitCfg().refsOff)return'';const it=L.map(r=>`<img src="${esc(r.img)}" alt="${esc(r.n)}" title="${esc(r.n)}" loading="lazy">`).join('');
+ return`<section class="bsec brefs" aria-label="Nos références"><p class="brefl">Ils nous font confiance</p><div class="brefs-s"><div class="brefs-t">${it}<span aria-hidden="true" style="display:contents">${it}</span></div></div></section>`}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.brefs{padding-top:10px!important;padding-bottom:10px!important}.brefl{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#B4532A;font-weight:700;margin:0 0 10px}
+.brefs-s{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.brefs-t{display:flex;gap:46px;align-items:center;width:max-content;animation:brefs 45s linear infinite;padding:6px 0}.brefs-s:hover .brefs-t{animation-play-state:paused}
+.brefs-t img{height:44px;width:auto;max-width:150px;object-fit:contain;filter:grayscale(1);opacity:.7;transition:.2s}.brefs-t img:hover{filter:none;opacity:1}
+@keyframes brefs{to{transform:translateX(-50%)}}@media (prefers-reduced-motion:reduce){.brefs-t{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.brefs-t>span{display:none!important}}
+</style>`);
+/* Copie unique des logos dans le stockage en ligne (l'ancien site avenir-origin.com va disparaître) : faite à l'ouverture de la gestion par l'équipe */
+let REFSB=false;
+async function refsCopy(force){const V=vitCfg();if(REFSB||!window.AO_PHOTO||!isTeamU())return;if(Array.isArray(V.refs)&&!force)return;REFSB=true;
+ try{const r=await window.AO_PHOTO(REFS0.map(([n,f],i)=>({id:990001+i,img:REFS_AO+f})));const R=(r&&r.results)||[];
+  const refs=REFS0.map(([n,f],i)=>{const x=R.find(y=>+y.id===990001+i);return{n,img:x&&x.ok?x.img:REFS_AO+f}});
+  if(R.some(x=>x.ok)){V.refs=refs;if(typeof saveSoon==='function')saveSoon();toast(R.filter(x=>x.ok).length+' logo(s) de références copiés pour la boutique')}}
+ catch(e){console.warn('logos',e)}finally{REFSB=false}}
+setTimeout(()=>refsCopy(false),8000);
+/* Gestion des logos : Réglages → Vente en ligne et livraison → « Logos des références » */
+{const _vb2=vitBox;vitBox=function(){const n=refsList().length;return _vb2().replace(/<\/div>$/,`<div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap"><span>Bandeau « Ils nous font confiance » : <b>${vitCfg().refsOff?'masqué':n+' logo(s)'}</b></span><button type="button" data-refs="1" style="min-height:36px">Gérer les logos</button></div></div>`)}}
+function refsDlg(){const V=vitCfg();if(!Array.isArray(V.refs))V.refs=refsList().map(r=>({...r}));
+ open(`<h2>Logos « Ils nous font confiance »</h2><p class="sub">Affichés en bandeau défilant sur l'accueil de la boutique, en gris, en couleur au survol.</p>
+ <label style="display:flex;gap:8px;align-items:center;margin:0 0 10px"><input type="checkbox" data-refsoff ${V.refsOff?'':'checked'}> Afficher le bandeau sur la boutique</label>
+ <div class="lines">${V.refs.map((r,i)=>`<div><span style="display:flex;gap:10px;align-items:center"><img src="${esc(r.img)}" alt="" style="height:32px;width:70px;object-fit:contain;background:#fff;border-radius:6px"> ${esc(r.n)}${r.off?' <small class="est">(masqué)</small>':''}</span><span class="row" style="margin:0;gap:6px"><button data-refa="up" data-v="${i}" aria-label="Monter" style="min-height:34px">↑</button><button data-refa="hide" data-v="${i}" style="min-height:34px">${r.off?'Afficher':'Masquer'}</button><button data-refa="del" data-v="${i}" aria-label="Supprimer ${esc(r.n)}" style="min-height:34px">🗑</button></span></div>`).join('')}</div>
+ <div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><input id="refN" placeholder="Nom de la référence" style="flex:1;min-width:160px"><label class="btn pri">+ Ajouter un logo<input type="file" accept="image/*" class="vh" data-refup></label></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-refs],[data-refa]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(b.dataset.refs!=null)return refsDlg();
+ const V=vitCfg(),i=+b.dataset.v,a=b.dataset.refa;if(a==='up'&&i>0)[V.refs[i-1],V.refs[i]]=[V.refs[i],V.refs[i-1]];if(a==='hide')V.refs[i].off=!V.refs[i].off;if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}V.refs.splice(i,1)}
+ if(typeof saveSoon==='function')saveSoon();refsDlg()},true);
+window.addEventListener('change',async e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-refsoff]')){e.stopImmediatePropagation();vitCfg().refsOff=!t.checked;if(typeof saveSoon==='function')saveSoon();return toast(t.checked?'Bandeau affiché':'Bandeau masqué')}
+ if(t.matches('[data-refup]')&&t.files[0]){e.stopImmediatePropagation();const f=t.files[0],n=(($('#refN')||{}).value||'').trim()||f.name.replace(/\.[^.]+$/,'');t.value='';if(!window.AO_VPUT)return toast('Disponible sur le site en ligne, connecté');
+  try{const url=await window.AO_VPUT(f,'logo-'+n);const V=vitCfg();V.refs.push({n,img:url});if(typeof saveSoon==='function')saveSoon();toast('Logo ajouté');refsDlg()}catch(x){toast('Envoi impossible : '+(x.message||''))}}},true);
+
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
@@ -4526,6 +4563,7 @@ function bHome(A){const v=vit(),c=!!v.hero.img,st=A.filter(p=>p.star).sort((a,b)
  <div class="bt"><h1>${esc(v.hero.t)}</h1><p>${esc(v.hero.p)}</p><a class="bmain" href="#lieux" data-blx>${esc(v.hero.b)}</a></div></section>
  ${c?'':`<section class="bkel" aria-label="Couleur de la lumière"><p>Blanc chaud, neutre ou froid ? Changez la lumière de la façade pour voir la différence avant d'acheter.</p><div>${kb('3000','3000 K chaud')}${kb('4000','4000 K neutre')}${kb('6000','6000 K froid')}${kb('0','Éteint')}</div></section>`}
  ${ph.length?`<section class="bsec"><h2>${st.length?'À la une':'Notre sélection'}</h2><div class="bgrid">${ph.map(bCard).join('')}</div></section>`:''}
+ ${typeof bRefs==='function'?bRefs():''}
  <section class="bsec" id="blieux"><h2>Quel lieu voulez-vous éclairer ?</h2><div class="blieux">${v.lieux.map(l=>`<a href="#lieu-${esc(l.id)}"><img src="${esc(l.img)}" alt="" loading="lazy"><span><b>${esc(l.nom)}</b><em>${esc(l.txt||'')}</em></span></a>`).join('')}</div></section>
  
  ${shopPro()?'<div style="height:72px"></div>':`<section class="bpro"><div><h2>Installateurs, vos prix pro sur chaque fiche</h2><p>Une fois votre compte pro ouvert, vous voyez votre tarif à la place du prix public. Vos devis, commandes et factures restent dans « Mon compte ».</p><button class="bdark" data-bacc>Me connecter ou créer un compte</button></div><img src="${BI}applique.jpg" alt="Applique éclairant un mur vers le haut et vers le bas" loading="lazy"></section>`}`}

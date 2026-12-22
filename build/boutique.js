@@ -44,6 +44,7 @@ function bHome(A){const v=vit(),c=!!v.hero.img,st=A.filter(p=>p.star).sort((a,b)
  <div class="bt"><h1>${esc(v.hero.t)}</h1><p>${esc(v.hero.p)}</p><a class="bmain" href="#lieux" data-blx>${esc(v.hero.b)}</a></div></section>
  ${c?'':`<section class="bkel" aria-label="Couleur de la lumière"><p>Blanc chaud, neutre ou froid ? Changez la lumière de la façade pour voir la différence avant d'acheter.</p><div>${kb('3000','3000 K chaud')}${kb('4000','4000 K neutre')}${kb('6000','6000 K froid')}${kb('0','Éteint')}</div></section>`}
  ${ph.length?`<section class="bsec"><h2>${st.length?'À la une':'Notre sélection'}</h2><div class="bgrid">${ph.map(bCard).join('')}</div></section>`:''}
+ ${typeof bRefs==='function'?bRefs():''}
  <section class="bsec" id="blieux"><h2>Quel lieu voulez-vous éclairer ?</h2><div class="blieux">${v.lieux.map(l=>`<a href="#lieu-${esc(l.id)}"><img src="${esc(l.img)}" alt="" loading="lazy"><span><b>${esc(l.nom)}</b><em>${esc(l.txt||'')}</em></span></a>`).join('')}</div></section>
  
  ${shopPro()?'<div style="height:72px"></div>':`<section class="bpro"><div><h2>Installateurs, vos prix pro sur chaque fiche</h2><p>Une fois votre compte pro ouvert, vous voyez votre tarif à la place du prix public. Vos devis, commandes et factures restent dans « Mon compte ».</p><button class="bdark" data-bacc>Me connecter ou créer un compte</button></div><img src="${BI}applique.jpg" alt="Applique éclairant un mur vers le haut et vers le bas" loading="lazy"></section>`}`}

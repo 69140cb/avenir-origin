@@ -14,6 +14,8 @@ const UA = { "User-Agent": "Mozilla/5.0 (compatible; AvenirOrigin-photos/1.0)", 
 type Item = { id: number; ref?: string; ean?: string; name?: string; src?: string; img?: string };
 // Copie en masse : adresse directe d'une image schift.fr (format PrestaShop « 123-large_default/nom.jpg »)
 const DIRECT = /^https:\/\/www\.schift\.fr\/\d+-(large|medium|home)_default\/[\w.-]+\.(jpe?g|png|webp)$/i;
+// Logos des références repris de l'ancien site avenir-origin.com (WebAcappella)
+const DIRECT_AO = /^https:\/\/www\.avenir-origin\.com\/wafx_res\/Images\/[\w.%-]+$/i;
 
 async function get(u: string, ms = 12000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -74,7 +76,7 @@ Deno.serve(async (req) => {
     while (i < items.length) {
       const it = items[i++];
       try {
-        const direct = it.img && DIRECT.test(it.img);
+        const direct = it.img && (DIRECT.test(it.img) || DIRECT_AO.test(it.img));
         const pg = direct ? { url: it.src && it.src.startsWith(SITE) ? it.src : SITE, html: "" } : await findPage(it);
         if (!pg) { res.push({ id: it.id, ok: false, error: "Fiche introuvable sur schift.fr" }); continue; }
         const img = direct ? it.img! : imageOf(pg.html);
@@ -84,7 +86,7 @@ Deno.serve(async (req) => {
         const buf = new Uint8Array(await r.arrayBuffer());
         if (buf.length > 4_000_000) { res.push({ id: it.id, ok: false, src: pg.url, error: "Photo trop lourde" }); continue; }
         const type = r.headers.get("content-type") || "image/jpeg";
-        const ext = /png/.test(type) ? "png" : /webp/.test(type) ? "webp" : "jpg";
+        const ext = /png/.test(type) ? "png" : /webp/.test(type) ? "webp" : /svg/.test(type) ? "svg" : "jpg";
         const path = `p/${it.id}.${ext}`;
         const up = await admin.storage.from("ao-photos").upload(path, buf, { contentType: type, upsert: true, cacheControl: "604800" });
         if (up.error) { res.push({ id: it.id, ok: false, src: pg.url, error: up.error.message }); continue; }
