@@ -61,7 +61,7 @@ async function saveKey(k){const loc=enc(getKey(k));if(lastJ(k)===J(loc))return f
   const sv=s.data?s.data.data:(arr?[]:{});rev=s.data?s.data.rev:-1;resolveIds(k,d,sv);data=fixNums(k,applyDiff(sv,d,arr),d);merged=true}
  throw new Error('trop de modifications simultanées, réessai automatique')}
 async function saveNow(){if(!cloud.member||!sb)return;if(cloud.saving||cloud.pulling){cloud.dirty=true;return}cloud.saving=true;let any=false,mg=false;
- try{for(const k of KEYS){if(k==='roles'&&!(me()&&me().role==='Gérant'))continue;if(lastJ(k)===J(enc(getKey(k))))continue;any=true;if(await saveKey(k))mg=true}
+ try{if(await saveProducts())any=true;for(const k of KEYS){if(k==='products')continue;if(k==='roles'&&!(me()&&me().role==='Gérant'))continue;if(lastJ(k)===J(enc(getKey(k))))continue;any=true;if(await saveKey(k))mg=true}
   const pc=enc(publicCatalog()),ps=J(pc);if(cloud.last.public_catalog!==ps){const r=await sb.from('ao_docs').upsert([{key:'public_catalog',data:pc,updated_at:new Date().toISOString()}],{onConflict:'key'});if(r.error)throw r.error;cloud.last.public_catalog=ps;any=true}const pk=enc(proCatalog()),pks=J(pk);if(cloud.last.pro_catalog!==pks){const r2=await sb.from('ao_docs').upsert([{key:'pro_catalog',data:pk,updated_at:new Date().toISOString()}],{onConflict:'key'});if(!r2.error){cloud.last.pro_catalog=pks;any=true}}
   if(any)setSaved(mg?'Enregistré · fusionné avec un collègue':'Enregistré');if(mg)softRender()}
  catch(e){setSaved('Non enregistré : '+(e.message||'réseau'),true);cloud.dirty=true}
@@ -69,11 +69,12 @@ async function saveNow(){if(!cloud.member||!sb)return;if(cloud.saving||cloud.pul
 /* Récupère toutes les 15 s les modifications des collègues et les intègre sans perdre les vôtres */
 function softRender(){const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName);if(S.mode==='adm'&&S.me&&!$('#ov').classList.contains('on')&&!typing){renderAdm();cloud.pendingRender=false}else cloud.pendingRender=true}
 async function pull(){if(!cloud.member||!sb||cloud.saving||cloud.pulling||document.hidden)return;cloud.pulling=true;let n=0;
- try{const r=await sb.from('ao_docs').select('key,rev');if(r.error)throw r.error;const ch=(r.data||[]).filter(x=>KEYS.includes(x.key)&&x.rev!==cloud.rev[x.key]).map(x=>x.key);
+ try{const r=await sb.from('ao_docs').select('key,rev');if(r.error)throw r.error;const ch=(r.data||[]).filter(x=>KEYS.includes(x.key)&&x.key!=='products'&&x.rev!==cloud.rev[x.key]).map(x=>x.key);
   if(ch.length){const s=await sb.from('ao_docs').select('key,data,rev').in('key',ch);if(s.error)throw s.error;
    for(const x of s.data||[]){const k=x.key,loc=enc(getKey(k)),arr=isList(loc),mine=cloud.base[k]===undefined?{up:[],del:[]}:vDiff(cloud.base[k],loc);resolveIds(k,mine,x.data);
     const merged=fixNums(k,applyDiff(x.data,mine,arr),mine);cloud.base[k]=x.data;cloud.rev[k]=x.rev;inPlace(k,merged);if(mine.up.length||mine.del.length)cloud.dirty=true;n++}}}
  catch(e){}
+ try{n+=await pullProducts()}catch(e){}
  cloud.pulling=false;if(n){softRender();if(cloud.dirty){cloud.dirty=false;saveSoon()}}}
 setInterval(pull,15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
@@ -142,9 +143,31 @@ window.AO_MAIL={
  stats:async()=>{const r=await sb.rpc('ao_mail_stats');if(r.error)throw r.error;return r.data},
  unsubs:async()=>{const r=await sb.from('ao_unsub').select('email').limit(10000);if(r.error)return[];return(r.data||[]).map(x=>x.email)}};
 
+/* ---- v15 Produits : une ligne par produit (table ao_products) — 32 000 références sans tout réécrire à chaque modification ---- */
+cloud.pBase=new Map();cloud.pTs=null;
+const pSig=p=>JSON.stringify(enc(p));
+async function loadProducts(){const all=[];let from=0,mx=null;
+ for(;;){const r=await sb.from('ao_products').select('id,data,updated_at').eq('deleted',false).order('id').range(from,from+999);if(r.error)throw r.error;const L=r.data||[];
+  L.forEach(x=>{all.push(x.data);if(!mx||x.updated_at>mx)mx=x.updated_at});if(L.length<1000)break;from+=1000;if(from%5000===0)setSaved('Chargement du catalogue… '+from+' produits')}
+ const prods=dec(all);S.products=prods;cloud.pBase=new Map(prods.map((p,i)=>[p.id,JSON.stringify(all[i])]));cloud.pTs=mx;return prods.length}
+async function saveProducts(){if(cloud.pBlock||!Array.isArray(S.products))return false;const up=[],seen=new Set(),who=(me()||{}).name||'';
+ for(const p of S.products){if(!p||p.id==null)continue;seen.add(p.id);const sg=pSig(p);if(cloud.pBase.get(p.id)!==sg)up.push({id:p.id,data:JSON.parse(sg),deleted:false,who,_s:sg})}
+ const del=[];cloud.pBase.forEach((v,id)=>{if(!seen.has(id))del.push(id)});if(!up.length&&!del.length)return false;
+ for(let i=0;i<up.length;i+=500){const B=up.slice(i,i+500);const r=await sb.from('ao_products').upsert(B.map(({_s,...x})=>x),{onConflict:'id'});if(r.error)throw r.error;B.forEach(x=>cloud.pBase.set(x.id,x._s))}
+ for(let i=0;i<del.length;i+=500){const B=del.slice(i,i+500);const r=await sb.from('ao_products').update({deleted:true,who}).in('id',B);if(r.error)throw r.error;B.forEach(id=>cloud.pBase.delete(id))}
+ if(up.length+del.length<=100){try{await sb.from('ao_history').insert([...up.map(x=>({key:'products',item:'i:'+x.id,action:'modification',label:String(x.data.ref||x.data.name||x.id).slice(0,120),who})),...del.map(id=>({key:'products',item:'i:'+id,action:'suppression',label:String(id),who}))])}catch(e){}}
+ return true}
+async function pullProducts(){if(!cloud.pTs)return 0;const r=await sb.from('ao_products').select('id,data,deleted,updated_at').gt('updated_at',cloud.pTs).order('updated_at').limit(2000);if(r.error||!r.data||!r.data.length)return 0;let n=0;
+ const ix=new Map(S.products.map((p,i)=>[p.id,i]));
+ for(const x of r.data){if(x.updated_at>cloud.pTs)cloud.pTs=x.updated_at;const i=ix.get(x.id),loc=i!=null?S.products[i]:null,sg=JSON.stringify(x.data);
+  if(loc&&pSig(loc)!==cloud.pBase.get(x.id))continue; /* modifié ici et pas encore enregistré : le nôtre gagne */
+  if(x.deleted){if(i!=null){S.products.splice(i,1);ix.clear();S.products.forEach((p,j)=>ix.set(p.id,j))}cloud.pBase.delete(x.id);n++;continue}
+  if(cloud.pBase.get(x.id)===sg)continue;const d=dec(x.data);if(loc){Object.keys(loc).forEach(k=>delete loc[k]);Object.assign(loc,d)}else{S.products.push(d);ix.set(d.id,S.products.length-1)}cloud.pBase.set(x.id,sg);n++}
+ return n}
 async function loadAll(){const r=await sb.from('ao_docs').select('key,data,rev');if(r.error)throw r.error;const got={},rv={};(r.data||[]).forEach(x=>{got[x.key]=x.data;rv[x.key]=x.rev});
- KEYS.forEach(k=>{if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
+ KEYS.forEach(k=>{if(k==='products')return;if(got[k]!==undefined){setKey(k,dec(got[k]));cloud.base[k]=got[k];cloud.rev[k]=rv[k]??0}else{delete cloud.base[k];cloud.rev[k]=-1}});
  if(got.public_catalog)cloud.last.public_catalog=JSON.stringify(got.public_catalog);
+ try{await loadProducts()}catch(e){if(got.products!==undefined){setKey('products',dec(got.products))}setSaved('Catalogue : table produits indisponible ('+(e.message||'réseau')+')',true);cloud.pBlock=true}
  await loadMembers();syncFiches();await loadAccStatus();await mergeInbox();enableApiRead();saveSoon();setTimeout(()=>{try{mLoadStats();mPing();setTimeout(mAutoRun,15000)}catch(e){}try{dvPing().then(()=>{if(DV.st&&DV.st.ok)dvSync(false)})}catch(e){}},3000)}
 async function loadMembers(){const r=await sb.from('ao_members').select('*').order('id');if(r.error)throw r.error;cloud.members=r.data||[];
  S.users=cloud.members.map(m=>({id:m.id,name:m.name||m.email,email:m.email,role:m.role,on:m.active,last:null,uid:m.user_id,pw:!!m.user_id,ext:m.role==='Comptable'}))}
