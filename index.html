@@ -965,6 +965,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Pourquoi certains produits n'ont pas de photo dans la gestion ?</summary><p>Les photos viennent de schift.fr. Produits & stock → « 📷 Copier toutes les photos de schift.fr » copie d'un coup toutes celles qui correspondent à vos références (≈ 13 000), en 800 × 800 px. Laissez la page ouverte pendant la copie ; vous pouvez arrêter et reprendre, rien n'est copié deux fois. Pour un produit absent de schift.fr, ajoutez la photo dans sa fiche.</p></details>
  <details><summary>Faut-il un compte pour commander sur la boutique ?</summary><p>Oui. Tout le monde peut voir les produits et remplir son panier, mais la commande n'est possible qu'une fois connecté (« Se connecter » ou « Créer mon compte » dans le panier). Le serveur refuse aussi toute commande envoyée sans compte, ou avec un e-mail différent de celui du compte.</p></details>
  <details><summary>J'ai deux banques (Crédit Agricole et Qonto), comment les séparer ?</summary><p>Comptabilité → Banque : un onglet par compte. Les extraits PDF sont rangés tout seuls d'après la banque écrite dessus ; pour un fichier Excel ou CSV, ouvrez l'onglet du compte avant d'importer. « 🏦 Mes comptes » pour en ajouter un.</p></details>
  <details><summary>Un virement de Qonto vers le Crédit Agricole apparaît deux fois, est-ce normal ?</summary><p>Oui : une sortie sur un compte, une entrée sur l'autre. L'appli les repère (même montant, 4 jours max) et propose « Marquer comme virements internes » : ils n'ont pas besoin de facture.</p></details>
@@ -3594,6 +3595,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'📷 Copier toutes les photos de schift.fr':'Copie en une fois les photos de schift.fr pour tous vos produits sans photo (même référence ou code-barres)',
 'Créer mon compte':'Crée un compte client : nécessaire pour commander',
 '🏦 Mes comptes':'Liste de vos comptes bancaires : nom, banque, 4 derniers chiffres ; ajouter ou supprimer un compte',
 '+ Ajouter un compte':'Ajoute une nouvelle banque ou un nouveau compte',
@@ -4328,6 +4330,29 @@ document.addEventListener('change',e=>{if(e.target.id==='bkxAcct'&&BKX){BKX.acct
   const sf=$('#bkxShareF'),sh=$('#bkxShare');try{sf.hidden=!(navigator.canShare&&navigator.canShare({files:F}))}catch(x){sf.hidden=true}try{sh.hidden=!(navigator.canShare&&navigator.canShare({files:[new File([BKX.blob],BKX.name,{type:'application/zip'})]}))}catch(x){sh.hidden=true}
   bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)));$('#bkxSend').hidden=false}
  catch(x){console.error(x);info('Préparation impossible : réessayez.')}finally{BKX.acct=a;btn.disabled=false}}}
+
+/* ===== Copie en masse des photos schift.fr (22/12/2026) : liste réf./EAN → image tirée de la sauvegarde PrestaShop ===== */
+let PHA=null;
+async function phaLoad(){const r=await fetch('data/photos-schift.json',{cache:'no-store'});if(!r.ok)throw new Error('liste des photos introuvable');const L=await r.json(),byR=new Map(),byE=new Map();
+ L.forEach(([ref,ean,u])=>{if(ref)byR.set(norm(ref),u);if(ean)byE.set(String(ean).replace(/\D/g,''),u)});
+ const todo=[],seen=new Set();S.products.forEach(p=>{if(p.imgPath||p===GHOST)return;const u=byR.get(norm(p.ref||''))||(p.ean&&byE.get(String(p.ean).replace(/\D/g,'')));if(u&&!seen.has(p.id)){seen.add(p.id);todo.push({p,u})}});return{total:L.length,todo}}
+function phaDraw(){const b=$('#phab');if(!b||!PHA)return;const n=PHA.todo.length,d=PHA.ok+PHA.ko,pct=n?Math.round(d/n*100):100,left=PHA.t0&&d?Math.round((Date.now()-PHA.t0)/d*(n-d)/60000):null;
+ b.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap;margin:0 0 8px"><div>À copier <b>${n}</b></div><div>Copiées <b style="color:var(--ok)">${PHA.ok}</b></div><div>Introuvables <b>${PHA.ko}</b></div>${left!=null&&PHA.run?`<div>Reste ≈ <b>${left} min</b></div>`:''}</div>
+ <div style="height:10px;background:var(--line);border-radius:6px;overflow:hidden" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="height:100%;width:${pct}%;background:var(--acc)"></div></div>
+ <p class="est" style="margin:8px 0 0">${PHA.run?'Copie en cours : laissez cette page ouverte (l’écran peut rester allumé). Vous pouvez arrêter et reprendre plus tard, rien n’est copié deux fois.':PHA.done?'Terminé.':'Prêt.'}</p>`;
+ const s=$('#phago');if(s){s.textContent=PHA.run?'⏸ Arrêter':d?'▶ Reprendre':'▶ Démarrer la copie';s.className=PHA.run?'':'pri'}}
+async function phaOpen(){if(!window.AO_PHOTO)return toast('Disponible sur le site en ligne, connecté');open('<h2>📷 Photos depuis schift.fr</h2><p class="sub">Préparation de la liste…</p>');
+ try{const r=await phaLoad();PHA={todo:r.todo,ok:0,ko:0,run:false,i:0,done:false,t0:0};
+  open(`<h2>📷 Copier toutes les photos depuis schift.fr</h2><p class="sub">${r.total.toLocaleString('fr-FR')} photos repérées sur schift.fr. <b>${r.todo.length.toLocaleString('fr-FR')}</b> correspondent à vos produits sans photo (même référence ou même code-barres). Format 800 × 800 px, ≈ ${Math.round(r.todo.length*33/1024)} Mo dans votre stockage en ligne (gratuit jusqu’à 1 Go). Durée ≈ ${Math.max(1,Math.round(r.todo.length/24*4/60))} min.</p><div id="phab" class="box" style="margin:0 0 12px"></div><div class="row"><button class="pri" id="phago" style="min-height:44px">▶ Démarrer la copie</button><button data-act="close">Fermer</button></div>`);phaDraw()}
+ catch(e){open(`<h2>📷 Photos depuis schift.fr</h2><p>${esc(e.message||'Erreur')}</p>`)}}
+async function phaRun(){if(!PHA||PHA.run)return;PHA.run=true;PHA.t0=Date.now()-(PHA.ok+PHA.ko?1:0);let wl=null;try{wl=await navigator.wakeLock.request('screen')}catch(e){}phaDraw();let n=0;
+ try{while(PHA.run&&PHA.i<PHA.todo.length){const B=PHA.todo.slice(PHA.i,PHA.i+24);let r;
+   try{r=await window.AO_PHOTO(B.map(({p,u})=>({id:p.id,ref:p.ref,ean:p.ean,img:'https://www.schift.fr/'+u})))}catch(e){toast('Photos : '+(e.message||'pause réseau')+' · nouvel essai dans 20 s');await new Promise(z=>setTimeout(z,20000));continue}
+   (r&&r.results||[]).forEach(x=>{const p=P(x.id);if(!p||p===GHOST)return;p.phTry=Date.now();if(x.ok){p.img=x.img;p.imgPath=x.path;delete p.phErr;PHA.ok++}else{p.phErr=x.error||'';PHA.ko++}});
+   PHA.i+=B.length;phaDraw();if(++n%5===0&&typeof saveSoon==='function')saveSoon()}}
+ finally{PHA.run=false;if(PHA.i>=PHA.todo.length)PHA.done=true;try{wl&&wl.release()}catch(e){}if(typeof saveSoon==='function')saveSoon();phaDraw();if(PHA.done)toast(PHA.ok+' photo(s) copiée(s)'+(PHA.ko?' · '+PHA.ko+' introuvable(s)':''))}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-phall],#phago');if(!b)return;e.stopImmediatePropagation();if(b.id==='phago'){if(PHA&&PHA.run){PHA.run=false;return}return phaRun()}phaOpen()},true);
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(S.tab==='stock'){const t=document.querySelector('#view [data-fabdis]');if(t&&!t.parentNode.querySelector('[data-phall]'))t.insertAdjacentHTML('afterend','<button data-phall="1">📷 Copier toutes les photos de schift.fr</button>')}}catch(x){}return r}}
 
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});

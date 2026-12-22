@@ -11,7 +11,9 @@ const cors = {
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const SITE = "https://www.schift.fr";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; AvenirOrigin-photos/1.0)", "Accept-Language": "fr-FR,fr;q=0.9" };
-type Item = { id: number; ref?: string; ean?: string; name?: string; src?: string };
+type Item = { id: number; ref?: string; ean?: string; name?: string; src?: string; img?: string };
+// Copie en masse : adresse directe d'une image schift.fr (format PrestaShop « 123-large_default/nom.jpg »)
+const DIRECT = /^https:\/\/www\.schift\.fr\/\d+-(large|medium|home)_default\/[\w.-]+\.(jpe?g|png|webp)$/i;
 
 async function get(u: string, ms = 12000) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
@@ -65,16 +67,17 @@ Deno.serve(async (req) => {
   let b: { ping?: boolean; items?: Item[] } = {};
   try { b = await req.json(); } catch { return out({ error: "Requête illisible" }, 400); }
   if (b.ping) return out({ ok: true });
-  const items = (b.items || []).filter((x) => x && Number.isFinite(+x.id)).slice(0, 12);
+  const items = (b.items || []).filter((x) => x && Number.isFinite(+x.id)).slice(0, 24);
   const res: unknown[] = [];
   let i = 0;
   async function worker() {
     while (i < items.length) {
       const it = items[i++];
       try {
-        const pg = await findPage(it);
+        const direct = it.img && DIRECT.test(it.img);
+        const pg = direct ? { url: it.src && it.src.startsWith(SITE) ? it.src : SITE, html: "" } : await findPage(it);
         if (!pg) { res.push({ id: it.id, ok: false, error: "Fiche introuvable sur schift.fr" }); continue; }
-        const img = imageOf(pg.html);
+        const img = direct ? it.img! : imageOf(pg.html);
         if (!img) { res.push({ id: it.id, ok: false, src: pg.url, error: "Pas de photo sur la fiche" }); continue; }
         const r = await get(img, 15000);
         if (!r.ok) { res.push({ id: it.id, ok: false, src: pg.url, error: "Photo inaccessible" }); continue; }
@@ -89,6 +92,6 @@ Deno.serve(async (req) => {
       } catch (e) { res.push({ id: it.id, ok: false, error: (e as Error).message || "Erreur" }); }
     }
   }
-  await Promise.all([worker(), worker(), worker()]);
+  await Promise.all([worker(), worker(), worker(), worker()]);
   return out({ ok: true, results: res });
 });
