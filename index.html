@@ -3677,7 +3677,7 @@ const SBTIP={'Liste':'Affiche la liste complète','Statistiques':'Chiffres par m
 const FILTACT=/^(ctcf|entf|jrper|tf)$/,TABACT=/^(cv|efv|sv)$/;
 const TIPRX=[[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
 (function(){
- const st=document.createElement('style');st.textContent=`.aotip{position:fixed;z-index:2147483000;max-width:270px;padding:8px 12px;border-radius:10px;background:var(--ink,#211d18);color:var(--bg,#faf6ef);font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;text-align:left}.aotip.on{opacity:1;transform:none}.aotip::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent}.aotip.up::after{top:100%;border-top-color:var(--ink,#211d18)}.aotip.dn::after{bottom:100%;border-bottom-color:var(--ink,#211d18)}body.adm #view button,body.adm #side button,body.adm #dlg button,body.adm label.tag{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent=`.aotip{position:fixed;z-index:2147483000;max-width:270px;padding:8px 12px;border-radius:10px;background:var(--ink,#211d18);color:var(--bg,#faf6ef);font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;text-align:left}.aotip.on{opacity:1;transform:none}.aotip::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent}.aotip.up::after{top:100%;border-top-color:var(--ink,#211d18)}.aotip.dn::after{bottom:100%;border-bottom-color:var(--ink,#211d18)}body.bulles-adm #view button,body.bulles-adm #side button,body.bulles-adm #dlg button,body.bulles-adm label.tag{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
  let tipEl=null,tm=null,cur=null,lp=null,lpT=0,sx=0,sy=0;
  const inGestion=el=>S.mode!=='shop'&&!el.closest('#bq,#grid,#pp,#cats,#feat,.hero,#sfoot')&&!!el.closest('#view,#side,#dlg,header');
  const tgt=e=>e.target&&e.target.closest&&e.target.closest('button,label.tag,[role=button]');
@@ -3703,7 +3703,7 @@ const TIPRX=[[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^
  document.addEventListener('contextmenu',e=>{if(lp&&tgt(e)===lp)e.preventDefault()},true);
  window.addEventListener('click',e=>{const el=tgt(e);if(lp&&el===lp&&Date.now()-lpT<3000){e.preventDefault();e.stopImmediatePropagation();lp=null;return}lp=null;hide()},true);
  window.addEventListener('scroll',hide,true);window.addEventListener('keydown',hide,true);
- const sync=()=>document.body.classList.toggle('adm',S.mode!=='shop');setInterval(sync,1000);sync();
+ const sync=()=>document.body.classList.toggle('bulles-adm',S.mode!=='shop');setInterval(sync,1000);sync();
 })();
 
 /*BOUTIQUE-DEBUT*/

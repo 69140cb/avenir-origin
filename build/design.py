@@ -41,6 +41,8 @@ def apply(h):
     h=h.replace("'dly','imgPath'];","'dly','imgPath','imgs'];")
     # délai de 48 h retiré (22/12, demande de Boubou)
     for o,n in[("L'éclairage pro, livré en 48 h","L'éclairage pro"),(', livraison 48 h partout en France.',', livraison partout en France.'),(' et livraison 48 h.','.'),('(livraison 48 h, stock)','(stock, prix pro ; ne jamais promettre de délai de livraison)'),('<dd>48 h en France métropolitaine</dd>','<dd>France métropolitaine</dd>')]:h=h.replace(o,n)
+    # bulles d'aide : « adm » sur <body> entrait en conflit avec la mise en page .adm de la gestion (en-tête écrasé)
+    h=h.replace("document.body.classList.toggle('adm',","document.body.classList.toggle('bulles-adm',").replace('body.adm ','body.bulles-adm ').replace('body.adm.','body.bulles-adm.')
     return h
 if __name__=='__main__':
     out=apply(open(sys.argv[1]).read());open(sys.argv[2],'w').write(out);print('ok',len(out))
