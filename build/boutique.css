@@ -60,3 +60,22 @@
 .bap .bpl{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.bap .bpl div{width:120px;display:grid;gap:4px;font-size:13px}.bap .bpl img{width:120px;height:120px;object-fit:contain;background:#F0E8DB;border-radius:8px}.bap .bpl button{min-height:32px;padding:0 8px;font-size:13px}
 .bcrop{position:fixed;inset:0;z-index:200;background:rgb(20 14 9/.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;color:#fff}.bcrop canvas{max-width:100%;max-height:62vh;border-radius:8px;touch-action:none;cursor:grab;background:#fff}.bcrop input{width:min(420px,90vw)}.bcrop button{color:#2B2118;background:#FFFDF8;min-height:44px}.bcrop button.acc{background:#E2B45E;border-color:#E2B45E}.bcrop .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 @media(prefers-reduced-motion:reduce){.bhero img{transition:none}}
+/* Fiche produit plus compacte (22/12, demande de Boubou) */
+@media(min-width:701px){
+#bq .bpp{max-width:1120px;margin:0 auto;gap:20px 40px;padding-top:12px;padding-bottom:40px}
+#bq .bgal{flex:0 1 440px}
+#bq .bgal .bzoom{height:clamp(260px,30vw,400px)}
+#bq .bmin button{width:58px;height:58px}
+#bq .binf{flex:1 1 320px;gap:12px}
+#bq .binf h1{font-size:clamp(20px,1.8vw,26px);line-height:1.25}
+#bq .bprix b{font-size:26px}
+#bq .binf .bmain{min-height:46px}
+#bq .bach input{min-height:46px}
+#bq .bnote{padding:10px 14px;font-size:14px}
+#bq .bspec{font-size:14px}
+#bq .bspec dt,#bq .bspec dd{padding:7px 0}
+#bq .bdesc{font-size:14px;line-height:1.5}
+#bq .bpp+.bsec{max-width:1120px;margin:0 auto;padding-left:var(--px);padding-right:var(--px)}
+#bq .bpp+.bsec h2{font-size:22px}
+#bq .bpp+.bsec .bgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
