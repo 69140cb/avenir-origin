@@ -543,6 +543,14 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </div>
  <p class="est">Grand catalogue : la liste affiche 100 produits par page (boutons « Précédents / Suivants ») ; filtrez par fournisseur, catégorie ou en tapant une référence, un nom ou un code-barres. Dans les devis, factures et formulaires, tapez quelques lettres pour retrouver un produit. Fiche d'un fournisseur → « Voir ses produits ».</p>
 
+ <h2 id="h-bulles">Bulles d'aide sur les boutons</h2>
+ <p>Dans la gestion, chaque bouton explique en une phrase ce qu'il fait. La boutique n'en a pas : les clients ne les voient jamais.</p>
+ <div class="flow">
+  <div class="st"><b>Sur ordinateur</b><span>Posez la souris sur un bouton sans cliquer : la bulle apparaît au bout d'une demi-seconde et disparaît quand la souris s'en va</span></div>
+  <div class="st"><b>Sur téléphone ou tablette</b><span>Appui long (½ seconde) sur le bouton : la bulle s'ouvre et l'action n'est PAS lancée. Un appui court lance l'action comme d'habitude</span></div>
+  <div class="st auto"><b>Partout</b><span>Menu de gauche, boutons des pages et des fenêtres, icônes ; la bulle se ferme seule quand on fait défiler ou qu'on tape au clavier</span></div>
+ </div>
+
  <h2 id="h-catimp">Importer les catégories depuis Dolibarr</h2>
  <p>Les produits reçoivent les catégories de Dolibarr (ex. Ampoules › GU10, Luminaires extérieur › Projecteur). La boutique affiche d'abord les grandes familles, puis leurs sous-catégories ; Produits & stock permet de filtrer par famille ou sous-catégorie et de mettre en vente toute une catégorie d'un clic.</p>
  <div class="flow">
@@ -808,6 +816,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Réceptionner une livraison et mettre le stock à jour</td><td>20 s</td><td>5 à 15 min</td></tr>
   <tr><td>Saisir une facture fournisseur et son écriture comptable</td><td>1 min</td><td>5 min (Dolibarr puis compta)</td></tr>
   <tr><td>Préparer le réassort de la semaine</td><td>1 clic, moins d'1 min</td><td>20 à 40 min</td></tr>
+  <tr><td>Savoir à quoi sert un bouton</td><td>½ seconde (bulle au survol ou appui long)</td><td>chercher dans la documentation de chaque logiciel</td></tr>
   <tr><td>Classer tout le catalogue dans les catégories de Dolibarr</td><td>3 min (1 export + 1 import)</td><td>ressaisie produit par produit dans PrestaShop</td></tr>
   <tr><td>Reprendre les 32 000 produits de Dolibarr avec leurs fournisseurs</td><td>10 min (2 exports + 1 import)</td><td>plusieurs jours de ressaisie, ou un module payant</td></tr>
   <tr><td>Choisir les produits phares de la page d'accueil</td><td>quelques clics (coche ⭐)</td><td>10 à 20 min (module PrestaShop, puis vérification)</td></tr>
@@ -869,6 +878,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
  <details><summary>Comment ne pas confondre client et fournisseur ?</summary><p>Deux menus séparés : « Ventes (clients) » et « Achats (fournisseurs) ». Chaque page porte l'étiquette « Côté clients » (laiton) ou « Côté fournisseurs » (bleu-gris), les numéros commencent par D/C/F côté clients et DF/CF/FF côté fournisseurs, et la saisie ne propose que les entreprises du bon côté. Une entreprise à la fois cliente et fournisseur a deux onglets sur sa fiche.</p></details>
  <details><summary>Comment remettre le catalogue à jour depuis Dolibarr ?</summary><p>Refaites l'export CSV « Produits » de Dolibarr (Aide → « Importer tout le catalogue depuis Dolibarr »), puis Produits & stock → « Importer depuis Dolibarr ». Les produits sont remplacés par ceux de Dolibarr, mais pour une même référence l'appli garde vos choix « en vente », « pour qui », « page d'accueil », la photo et le référencement Google.</p></details>
+ <details><summary>À quoi sert ce bouton ?</summary><p>Sur ordinateur, laissez la souris une demi-seconde dessus : une bulle l'explique. Sur téléphone, faites un appui long : la bulle s'ouvre sans lancer l'action ; un appui court l'exécute normalement.</p></details>
+ <details><summary>L'appui long sur téléphone lance quand même l'action ?</summary><p>Non : après un appui long, l'appli ignore le relâchement du doigt. Pour lancer l'action, refaites un appui court.</p></details>
  <details><summary>Comment ranger les produits dans les catégories de Dolibarr ?</summary><p>Faites l'export « Liste des tags/catégories de produits/services » dans Dolibarr (Aide → « Importer les catégories depuis Dolibarr »), puis Produits & stock → « Importer les catégories Dolibarr ». À refaire quand vous changez les catégories dans Dolibarr : seuls les produits présents dans le fichier sont reclassés.</p></details>
  <details><summary>Pourquoi tant de produits sont « Sans catégorie » ?</summary><p>Dans Dolibarr, la plupart des références sont dans la catégorie « Attente » (ou « Poubelle »), qui ne sont pas de vraies catégories de boutique : l'appli les laisse sans catégorie. Classez-les dans Dolibarr puis réimportez, ou utilisez le Modèle Excel des catégories.</p></details>
  <details><summary>Je ne retrouve pas un produit dans la liste</summary><p>Avec 32 000 références, la liste montre 100 produits par page. Tapez une partie de la référence, du nom ou du code-barres dans « Filtrer », ou choisissez le fournisseur dans la liste déroulante.</p></details>
@@ -3472,6 +3483,229 @@ document.addEventListener('input',e=>{if(e.target.id==='supq'){supQ=e.target.val
 document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e.preventDefault();const v={};f.querySelectorAll('[data-sf]').forEach(i=>v[i.dataset.sf]=i.value.trim());if(!v.name)return toast('Le nom est obligatoire');if(v.siren&&!sirenOk(v.siren))return toast('SIREN invalide');
  if(f.dataset.v){Object.assign(S.suppliers.find(x=>x.id===+f.dataset.v),v)}else S.suppliers.push({id:Math.max(0,...S.suppliers.map(x=>x.id))+1,code:'',...v});close();renderAdm();toast('Fournisseur enregistré')});
 try{dolInit()}catch(x){console.warn(x)}
+/* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
+const TIPS={
+'+ Ajouter une ligne':'Ajoute une ligne vide au document',
+'Actualiser les statistiques':'Recalcule les chiffres des envois (ouvertures, clics, désinscriptions)',
+'Affaire perdue':"Classe l'opportunité comme perdue ; elle sort du pipeline actif",
+'Aide':"Ouvre la notice de l'appli, la FAQ et les temps",
+'Ajouter':'Ajoute cet élément à la liste',
+'Ajouter au catalogue':'Crée le produit dans Produits & stock (il ne sera pas mis en vente)',
+'Ajouter un contact':'Ajoute une personne rattachée à cette entreprise',
+'Ajouter un utilisateur':"Crée un accès à l'appli pour un membre de l'équipe et choisit son rôle",
+'Analyser le fichier':'Lit le fichier et affiche ce qui sera importé, sans rien changer encore',
+'Analyser les fichiers':'Lit les fichiers et affiche ce qui sera importé, sans rien changer encore',
+'Annuler':'Ferme sans enregistrer les changements',
+'Aperçu':'Montre le rendu final avant de valider',
+'Bon':'Garde ce réglage',
+"C'est en place, masquer":'Cache ce rappel : la mise en route est faite',
+'Changer mon mot de passe':'Choisit un nouveau mot de passe pour votre compte',
+'Clôturer':'Termine et verrouille cet élément ; il ne pourra plus être modifié',
+'Coller des lignes':'Colle des lignes copiées depuis Excel ou un e-mail pour les ajouter d\'un coup',
+'Comment ça marche':'Explique le fonctionnement de cet écran pas à pas',
+'Compléter':'Remplit les champs manquants automatiquement',
+'Compléter depuis le SIREN':"Va chercher nom, adresse, TVA et dirigeants de l'entreprise à partir de son n° SIREN",
+'Compléter les titres et descriptions vides avec les modèles':'Remplit le titre Google et la description des produits qui n\'en ont pas, à partir des modèles SEO',
+'Comptabilité → Banque':"Ouvre l'onglet Banque de la Comptabilité (relevés et rapprochements)",
+'Confirmer':"Valide l'opération affichée",
+'Continuer':"Passe à l'étape suivante",
+'Copier':'Copie dans le presse-papiers',
+"Copier l'aperçu":"Copie le texte de l'aperçu dans le presse-papiers",
+'Copier le CSV des écritures':'Copie les écritures comptables au format CSV pour les coller ailleurs',
+'Copier le contenu':'Copie tout le contenu dans le presse-papiers',
+'Copier le message':'Copie le message prêt à envoyer (mail, SMS, WhatsApp)',
+'Copier le récapitulatif':'Copie le résumé dans le presse-papiers',
+'Copier le texte':'Copie le texte dans le presse-papiers',
+'Copier pour le gestionnaire de paie':'Copie les éléments variables du mois pour votre gestionnaire de paie',
+'Corriger':'Rouvre la saisie pour corriger',
+'Couleur':'Affiche le document en couleur',
+'Créer':"Crée l'élément avec les informations saisies",
+'Créer et se connecter':'Crée votre compte puis vous connecte',
+"Créer l'accès et préparer le message":"Crée le compte boutique avec un code provisoire et prépare le message d'invitation à envoyer",
+"Créer l'écriture":"Enregistre l'écriture comptable",
+'Créer la demande':'Crée la demande de prix au fournisseur',
+"Créer la facture d'acompte (brouillon)":"Prépare une facture d'acompte en brouillon, à vérifier avant validation",
+'Créer la fiche':'Crée la fiche avec les informations saisies',
+'Créer les brouillons du mois':'Prépare les factures récurrentes du mois en brouillon',
+'Créer un avoir':'Prépare un avoir qui annule tout ou partie de cette facture',
+'Devis':'Crée un devis pour ce client',
+'Devis signé → créer la commande':'Le client a accepté : transforme le devis en commande',
+'Dupliquer':'Crée une copie modifiable de ce document',
+'Défaire':"Annule le rapprochement bancaire (la pièce reste réglée)",
+'Délier':'Retire le lien entre ces deux éléments',
+'Déposer les factures pro prêtes sur la plateforme (simulé)':'Envoie les factures électroniques prêtes vers la plateforme agréée (simulation pour l\'instant)',
+'Détail des lignes (CSV)':'Télécharge toutes les lignes des documents en CSV',
+'E-mail':'Prépare un e-mail avec le document',
+'En vente pros seulement':'Met en vente les produits choisis, visibles uniquement des comptes pros',
+'Encaissée':'Marque le paiement comme reçu',
+'Enregistrer':'Enregistre les changements',
+'Enregistrer et valider la facture':'Enregistre et donne un numéro définitif à la facture (elle ne pourra plus être modifiée)',
+'Enregistrer le paiement':'Enregistre le règlement reçu ou versé',
+'Envoyer':'Envoie maintenant',
+'Envoyer la file maintenant':"Envoie tout de suite les e-mails en attente au lieu d'attendre le prochain passage (10 min)",
+'Envoyer la réponse':'Envoie la réponse au client',
+'Excel':'Télécharge en Excel',
+'Exemple de facture électronique':'Montre une facture électronique Factur-X type',
+'Exporter en Excel':'Télécharge la liste affichée en fichier Excel',
+'Exporter le relevé annoté':'Télécharge le relevé avec les coches et n° de règlement, en Excel ou PDF',
+'Exporter mon catalogue en Excel':'Télécharge tous vos produits en fichier Excel',
+'Expédier':'Marque la commande comme expédiée et prévient le client',
+'Factur-X':'Crée la facture électronique (PDF + données XML) conforme à la réforme',
+'Factur-X (PDF)':'Télécharge la facture électronique Factur-X (PDF avec données intégrées)',
+'Fermer':'Ferme cette fenêtre',
+'✕':'Ferme cette fenêtre',
+'Fiche client':'Ouvre la fiche complète du client',
+'Garder comme modèle':'Enregistre ce contenu comme modèle réutilisable',
+"Garder la photo d'origine":'Garde la photo telle quelle, sans recadrage',
+'Gestion':'Ouvre la gestion (ventes, achats, stock, compta)',
+'Générer les bons de commande':'Prépare un bon de commande par fournisseur pour les produits sous le seuil de stock',
+'Ignorer':"Laisse cet élément de côté sans l'importer",
+'Importer':'Importe le fichier choisi',
+'Importer cet exemple pour tester':"Charge l'exemple pour voir le résultat, sans risque",
+'Importer depuis Dolibarr':'Remplace le catalogue par les produits exportés de Dolibarr (en vente et en achat), avec leurs fournisseurs',
+'Importer les catégories Dolibarr':'Range les produits dans les catégories exportées de Dolibarr (familles et sous-catégories)',
+'Journal des ventes pour le comptable':'Télécharge le journal des ventes à transmettre à la comptable',
+'Journal en partie double':'Affiche les écritures en débit / crédit',
+'Lire le ticket':'Fait lire la photo du ticket par Claude : fournisseur, date, montants et TVA',
+'Livrée':'Marque la commande comme livrée',
+"M'envoyer un test":'Vous envoie la campagne pour la vérifier avant envoi',
+'Marquer les pièces reçues comme envoyées':'Indique que les pièces ont été transmises à la comptable',
+'Mettre en sommeil':"Cache la fiche des listes et des saisies sans la supprimer (réactivable)",
+'Mettre en vente':'Publie les produits choisis sur la boutique, pour tout le monde',
+'Mobile':"Aperçu sur téléphone",
+'Ordinateur':'Aperçu sur ordinateur',
+'Modifier':'Ouvre en modification',
+'Modifier la fiche':'Ouvre la fiche en modification',
+'Modèle : catalogue fournisseur':"Télécharge le modèle Excel d'import des produits",
+"Modèle : contacts pour l'e-mailing":"Télécharge le modèle Excel d'import des contacts e-mailing",
+'Modèle : lignes de devis, commande ou facture':'Télécharge le modèle Excel pour coller des lignes de document',
+'Modèle : lignes de facture fournisseur':'Télécharge le modèle Excel des lignes de facture fournisseur',
+'Modèle : relevé bancaire':"Télécharge le modèle Excel d'import de relevé bancaire",
+'Modèle Excel':"Télécharge le fichier Excel à remplir pour cet import, avec un exemple",
+'Modèle Excel contacts':"Télécharge le modèle Excel d'import des contacts",
+'Télécharger le modèle Excel':'Télécharge le fichier Excel à remplir, avec un exemple',
+'Noir et blanc':'Affiche le document en noir et blanc pour impression',
+'Nouveau code':'Crée un nouveau code provisoire de connexion',
+'Nouveau contact':'Crée une nouvelle personne',
+'Nouveau fournisseur':'Crée une nouvelle entreprise fournisseur',
+'Nouveau produit':'Crée un produit à la main',
+'Nouveau prospect':'Crée un futur client à suivre',
+'Nouvelle campagne':'Prépare un nouvel e-mailing ou SMS',
+'Nouvelle demande':'Crée une nouvelle demande',
+'Nouvelle entreprise':'Crée une entreprise, cliente et/ou fournisseur',
+'Nouvelle facture récurrente':'Crée une facture qui revient chaque mois ou chaque année',
+'Nouvelle opportunité':'Ajoute une affaire à suivre dans le pipeline',
+'Nouvelle écriture':'Saisit une écriture comptable à la main',
+'Optimiser':'Améliore automatiquement le texte pour Google',
+'Ouvrir':'Ouvre le détail',
+'Ouvrir Utilisateurs & droits':"Ouvre la gestion des comptes de l'équipe",
+'PDF':'Télécharge le document en PDF',
+'Partager le fichier PDF (Mail, WhatsApp, Messages…)':'Ouvre le partage du téléphone pour envoyer le PDF',
+'Payée':'Marque comme payée',
+'Planifier un ordre':'Prévoit une fabrication ou un assemblage',
+'Plus tard':'Ferme ce rappel pour le moment',
+'Rapprocher':"Relie ce règlement à la ligne correspondante du relevé bancaire",
+'Rapprocher avec la banque':"Relie ce règlement à la ligne correspondante du relevé bancaire",
+'Rattacher':'Relie ce document à la fiche choisie',
+'Rattacher…':'Choisit la fiche à laquelle relier ce document',
+'Recadrer':'Ajuste le cadre de la photo',
+'Refuser':'Marque comme refusé',
+'Relier':'Crée le lien entre ces deux éléments',
+'Relire (précis)':'Fait relire le ticket par un modèle plus précis (un peu plus lent)',
+'Remplir avec les modèles':'Complète les champs vides avec les modèles',
+'Renvoyer un code quand même':'Renvoie un nouveau code de connexion par e-mail',
+'Reprendre les coins':'Replace les 4 coins de détourage de la photo',
+'Reprendre les totaux des lignes':'Recalcule les totaux à partir des lignes',
+'Retirer':'Enlève cet élément',
+"Retirer de l'accueil":"Enlève les produits choisis des produits phares de la page d'accueil",
+'Retirer de la vente':'Enlève les produits choisis de la boutique (ils restent dans la base)',
+'Retour aux lignes':'Revient à la liste des lignes',
+'← Retour à la liste':'Revient à la liste',
+'Réactiver':'Fait revenir la fiche en sommeil dans les listes',
+'Réceptionner':'Enregistre la livraison reçue et ajoute la quantité au stock',
+'Récupérer depuis Google Drive':'Va chercher les nouveaux fichiers déposés dans le Google Drive',
+'Rédiger avec Claude':'Fait écrire un brouillon de texte par Claude',
+'Réglages':'Ouvre les réglages de la société et de l\'appli',
+'Régler':'Enregistre le paiement de cette pièce (date et mode)',
+'SMS':'Prépare un SMS',
+'Sans retouche':'Garde la photo sans amélioration',
+'Se connecter':'Se connecte avec votre e-mail et mot de passe',
+'Se déconnecter':"Ferme votre session sur cet appareil",
+'Suivants ›':'Affiche les 100 suivants',
+'‹ Précédents':'Affiche les 100 précédents',
+'Supprimer':'Supprime définitivement (une confirmation est demandée)',
+'Supprimer la liste':'Supprime cette liste de contacts (les contacts restent)',
+'Terminer':"Termine l'étape en cours",
+'Tout valider':'Valide tous les rapprochements proposés en une fois',
+'Toute la photo':'Garde la photo entière, sans détourage',
+'Télécharger':'Télécharge le fichier',
+'Télécharger le FEC':'Télécharge le fichier des écritures comptables exigé par l\'administration fiscale',
+'Télécharger le PDF':'Télécharge le document en PDF',
+'Télécharger le PDF annoté':"Télécharge le relevé d'origine avec coche verte et n° de règlement sur chaque ligne rapprochée",
+'Utiliser':'Utilise cet élément',
+'Valider':'Valide ; un document validé reçoit son numéro définitif',
+'Valider et créer le PDF':'Donne le numéro définitif et crée le PDF',
+'Valider la réception':'Ajoute les quantités reçues au stock',
+'Valider le règlement':'Enregistre le règlement',
+'Version CSV':'Télécharge en CSV (texte, pour Excel ou un autre logiciel)',
+'Voir':'Ouvre le détail',
+'Voir dans la gestion':'Ouvre cet élément dans la gestion',
+"Voir l'exemple d'une fiche":'Montre une fiche remplie en exemple',
+'Voir la boutique':'Affiche la boutique comme un client la voit',
+'Voir la facture':'Ouvre la facture',
+'Voir la mise en route':'Montre les étapes de mise en route',
+'Voir la mise en service pas à pas':'Montre la mise en service, étape par étape',
+'Voir le fichier':'Ouvre le fichier joint',
+'Voir les choix à faire':'Liste ce qui reste à décider',
+'Voir robots.txt':'Affiche les consignes données aux moteurs de recherche',
+'Voir ses produits':'Affiche les produits de ce fournisseur dans Produits & stock',
+'Voir sitemap.xml':'Affiche le plan du site envoyé à Google',
+'Voir un exemple':'Montre un exemple',
+'Vérifier la connexion':'Teste la liaison avec le service',
+'WhatsApp':'Prépare un message WhatsApp',
+'XML':'Télécharge les données XML de la facture',
+'Émettre l\'avoir':"Valide l'avoir et lui donne son numéro définitif",
+'⭐ Mettre en avant':"Ajoute les produits choisis aux produits phares de la page d'accueil (8 au maximum)",
+'↑':'Monte cet élément','↓':'Descend cet élément','▶':'Suivant','◀':'Précédent',
+'Importer (Excel ou CSV)':'Importe ou met à jour des produits depuis un fichier Excel ou CSV',
+'Connexion':'Votre compte : mot de passe, déconnexion',
+'Boutique':'Affiche la boutique comme un client la voit'
+};
+const TABTIP={dash:"Chiffres du jour, alertes de stock et dernières commandes",users:"Comptes de l'équipe, rôles, journal des modifications et sauvegardes",soc:"Coordonnées de la société, numérotation, délais, apparence de la boutique",ent:"Clients et fournisseurs (entreprises)",ctc:"Personnes : interlocuteurs des entreprises et particuliers",vdev:"Devis envoyés aux clients",orders:"Commandes des clients, boutique et saisies",inv:"Factures et avoirs clients, paiements reçus",sales:"Affaires en cours, du premier contact à la signature",crm:"Relances et historique des échanges avec les clients",mkt:"Campagnes e-mail et SMS, contacts et automatiques",seo:"Titres et descriptions Google des produits et catégories",sav:"Demandes et réclamations des clients",adev:"Demandes de prix envoyées aux fournisseurs",buy:"Commandes passées aux fournisseurs et réceptions",afac:"Factures des fournisseurs et reste à payer",stock:"Catalogue, prix, stock, mise en vente sur la boutique",prod:"Fabrication et assemblage de kits",ship:"Préparation et expédition des commandes",fin:"Trésorerie, encaissements et décaissements à venir",cpt:"Pièces, écritures, banque et exports pour la comptable",efac:"Facture électronique et obligations de la réforme",rh:"Équipe, congés et éléments de paie"};
+const ACTTIP={client:'Ouvre le suivi commercial de ce client',eopen:'Ouvre la fiche de ce contact',uon:"Active ou désactive l'accès de cette personne",utmp:'Crée un code provisoire de connexion pour cette personne',rmg:'Autorise ou non ce rôle à voir les prix d\'achat et les marges',auto:'Active ou coupe la préparation automatique des commandes de réassort',reassort:'Prépare les commandes fournisseurs pour les produits sous le seuil de stock',sdall:'Coche tous les documents de la liste',sdsend:'Prépare un envoi groupé des documents cochés'};
+const SBTIP={'Liste':'Affiche la liste complète','Statistiques':'Chiffres par mois, par statut et meilleurs tiers','Lignes de commandes':'Toutes les lignes des commandes, produit par produit'};
+const FILTACT=/^(ctcf|entf|jrper|tf)$/,TABACT=/^(cv|efv|sv)$/;
+const TIPRX=[[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
+(function(){
+ const st=document.createElement('style');st.textContent=`.aotip{position:fixed;z-index:2147483000;max-width:270px;padding:8px 12px;border-radius:10px;background:var(--ink,#211d18);color:var(--bg,#faf6ef);font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;text-align:left}.aotip.on{opacity:1;transform:none}.aotip::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent}.aotip.up::after{top:100%;border-top-color:var(--ink,#211d18)}.aotip.dn::after{bottom:100%;border-bottom-color:var(--ink,#211d18)}body.adm #view button,body.adm #side button,body.adm #dlg button,body.adm label.tag{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
+ let tipEl=null,tm=null,cur=null,lp=null,lpT=0,sx=0,sy=0;
+ const inGestion=el=>S.mode!=='shop'&&!el.closest('#bq,#grid,#pp,#cats,#feat,.hero,#sfoot')&&!!el.closest('#view,#side,#dlg,header');
+ const tgt=e=>e.target&&e.target.closest&&e.target.closest('button,label.tag,[role=button]');
+ function text(el){if(el.dataset.tip)return el.dataset.tip;if(el.title){el.dataset.tip=el.title;el.removeAttribute('title');return el.dataset.tip}
+  if(el.dataset.act==='tab'&&TABTIP[el.dataset.v])return TABTIP[el.dataset.v];
+  const l=(el.getAttribute('aria-label')&&!el.textContent.trim()?el.getAttribute('aria-label'):el.textContent).trim().replace(/\s+/g,' ').replace(/\s*\(\d[\d\s]*\)$/,'');
+  if(el.dataset.sb!=null&&SBTIP[l])return SBTIP[l];if(el.dataset.act&&ACTTIP[el.dataset.act])return ACTTIP[el.dataset.act];
+  if(el.dataset.act&&FILTACT.test(el.dataset.act))return 'Affiche seulement : '+l.replace(/^[^\p{L}\d]+/u,'').replace(/\s+\d+$/,'');
+  if((el.dataset.act&&TABACT.test(el.dataset.act))||el.dataset.mt!=null)return 'Ouvre l\'onglet « '+l+' »';
+  if(TIPS[l])return TIPS[l];const lc=(el.textContent||'').trim().replace(/\s+/g,' ');if(TIPS[lc])return TIPS[lc];
+  for(const[r,t]of TIPRX)if(r.test(l))return t;const al=el.getAttribute('aria-label');return al&&al!==l?al:null}
+ function show(el){const t=text(el);if(!t)return;if(!tipEl){tipEl=document.createElement('div');tipEl.className='aotip';tipEl.setAttribute('role','tooltip');document.body.appendChild(tipEl)}
+  tipEl.textContent=t;tipEl.className='aotip';const r=el.getBoundingClientRect(),w=tipEl.offsetWidth,h=tipEl.offsetHeight,vw=innerWidth;
+  const up=r.top>h+14;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),vw-w-8);tipEl.style.left=x+'px';tipEl.style.top=(up?r.top-h-10:r.bottom+10)+'px';tipEl.style.setProperty('--ax',Math.min(Math.max(12,r.left+r.width/2-x),w-12)+'px');
+  tipEl.classList.add(up?'up':'dn');requestAnimationFrame(()=>tipEl&&tipEl.classList.add('on'));cur=el}
+ function hide(){clearTimeout(tm);tm=null;cur=null;if(tipEl)tipEl.classList.remove('on')}
+ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=tgt(e);if(!el||el===cur||!inGestion(el))return;hide();tm=setTimeout(()=>show(el),400)},true);
+ document.addEventListener('pointerout',e=>{if(e.pointerType!=='mouse')return;const el=tgt(e);if(el&&(!e.relatedTarget||!el.contains(e.relatedTarget)))hide()},true);
+ document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){hide();return}const el=tgt(e);hide();lp=null;if(!el||!inGestion(el))return;sx=e.clientX;sy=e.clientY;tm=setTimeout(()=>{if(!text(el))return;show(el);lp=el;lpT=Date.now();if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},500)},true);
+ document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'&&tm&&!cur&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(tm);tm=null}},true);
+ document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'&&!cur){clearTimeout(tm);tm=null}if(cur&&e.pointerType!=='mouse')setTimeout(hide,2500)},true);
+ document.addEventListener('pointercancel',()=>{if(!cur){clearTimeout(tm);tm=null}},true);
+ document.addEventListener('contextmenu',e=>{if(lp&&tgt(e)===lp)e.preventDefault()},true);
+ window.addEventListener('click',e=>{const el=tgt(e);if(lp&&el===lp&&Date.now()-lpT<3000){e.preventDefault();e.stopImmediatePropagation();lp=null;return}lp=null;hide()},true);
+ window.addEventListener('scroll',hide,true);window.addEventListener('keydown',hide,true);
+ const sync=()=>document.body.classList.toggle('adm',S.mode!=='shop');setInterval(sync,1000);sync();
+})();
+
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
    Remplace l'affichage de la boutique (renderShop). La gestion, le panier et les commandes ne changent pas.
