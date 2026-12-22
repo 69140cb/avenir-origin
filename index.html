@@ -622,6 +622,17 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li><b>Ignorer</b> : virement interne, doublon… La ligne est grisée ; « Rétablir » l'annule.</li>
  </ol>
 
+ <h2 id="h-comptes">Plusieurs comptes bancaires (Crédit Agricole, Qonto…)</h2>
+ <p>Comptabilité → Banque. En haut, un onglet par compte : <b>Tous</b>, <b>Crédit Agricole</b>, <b>Qonto</b>, avec le nombre de lignes à justifier de chacun.</p>
+ <ol>
+  <li><b>🏦 Mes comptes</b> : nom affiché, banque telle qu'écrite sur le relevé, 4 derniers chiffres du compte. « + Ajouter un compte » pour une nouvelle banque, « Enregistrer ».</li>
+  <li><b>Import d'un extrait PDF</b> : la banque est reconnue sur l'extrait et les lignes vont dans son compte. Sinon, elles vont dans l'onglet ouvert.</li>
+  <li><b>Import Excel ou CSV</b> : ouvrez d'abord l'onglet du compte, ou remplissez la colonne « compte » du Modèle Excel.</li>
+  <li><b>Lignes sans compte</b> : un bandeau orange propose de les ranger d'un clic dans le bon compte.</li>
+  <li><b>Virements entre vos comptes</b> (même montant, sens opposé, 4 jours max) : « Marquer comme virements internes ». Ils ne partent plus comme « à justifier » ; « Rétablir » annule.</li>
+  <li><b>📤 Envoyer au comptable</b> : choisissez un compte, ou « Tous les comptes » pour un ZIP avec un sous-dossier par compte, chacun avec son relevé annoté et ses factures.</li>
+ </ol>
+
  <h2 id="h-boite">Boîte à factures</h2>
  <p>Comptabilité → <b>Saisie & pièces</b>, encadré « 📥 Boîte à factures ». Pour traiter toutes les factures du mois d'un coup.</p>
  <div class="flow">
@@ -879,6 +890,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <h3>Temps par opération</h3>
  <div class="scroll"><table class="stack"><thead><tr><th>Opération</th><th>Avec l'appli</th><th>Avec 3 logiciels (Dolibarr + PrestaShop + Merlin)</th></tr></thead><tbody>
  <!--BOUTIQUE-TEMPS--><tr><td>Changer la photo d'accueil, d'un lieu ou d'une catégorie</td><td>1 min</td><td>10 à 20 min (module PrestaShop, recadrage à part)</td></tr><!--/BOUTIQUE-TEMPS-->
+  <tr><td>Séparer les lignes de deux banques et les virements entre elles</td><td>automatique, 1 clic pour valider</td><td>10 à 20 min par mois</td></tr>
   <tr><td>Justifier une ligne de banque avec sa facture (📎 Facture)</td><td>30 secondes</td><td>3 à 5 min</td></tr>
   <tr><td>Saisir 30 factures du mois (boîte à factures)</td><td>10 à 15 min</td><td>1 h 30 à 2 h</td></tr>
   <tr><td>Préparer et envoyer le dossier au comptable</td><td>2 min</td><td>30 à 45 min</td></tr>
@@ -953,6 +965,8 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>J'ai deux banques (Crédit Agricole et Qonto), comment les séparer ?</summary><p>Comptabilité → Banque : un onglet par compte. Les extraits PDF sont rangés tout seuls d'après la banque écrite dessus ; pour un fichier Excel ou CSV, ouvrez l'onglet du compte avant d'importer. « 🏦 Mes comptes » pour en ajouter un.</p></details>
+ <details><summary>Un virement de Qonto vers le Crédit Agricole apparaît deux fois, est-ce normal ?</summary><p>Oui : une sortie sur un compte, une entrée sur l'autre. L'appli les repère (même montant, 4 jours max) et propose « Marquer comme virements internes » : ils n'ont pas besoin de facture.</p></details>
  <details><summary>Comment justifier une ligne du relevé bancaire ?</summary><p>Comptabilité → Banque : sur la ligne, « 📎 Facture » (PDF ou photo) ou « 📷 Ticket ». Claude lit la pièce, crée l'écriture et la rapproche de la ligne. Sinon « Associer » une écriture existante, « Créer sans facture » ou « Ignorer ».</p></details>
  <details><summary>Comment traiter toutes les factures du mois d'un coup ?</summary><p>Comptabilité → Saisie & pièces → Boîte à factures : « 📥 Déposer des factures », puis « 🔍 Lire maintenant » et « ✅ Valider à la suite ». La lecture peut aussi se faire toute seule chaque jour ou chaque semaine.</p></details>
  <details><summary>Que reçoit le comptable ?</summary><p>Un ZIP : l'extrait de la banque annoté, le relevé annoté en PDF et en Excel (écriture, fournisseur, n° de facture, HT, TVA, n° de pièce), l'extrait original et toutes les factures numérotées P001, P002… comme sur le relevé. Les lignes sans pièce sont en orange.</p></details>
@@ -3068,7 +3082,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='rgauto')retur
  return h}}
 {const _lv=bankView;bankView=function(){const h=_lv.apply(this,arguments);return h.replace(/<span class="tag" style="color:var\(--ok\)">Rapproché<\/span>/g,'<span class="tag" style="color:var(--ok)">✓ Réglé et rapproché</span>')}}
 /* annotation : placée après coup sur les lignes (ordre d'affichage = tri par date décroissante) */
-const _rgAnnot=()=>{const L=[...S.mvts].sort((a,b)=>b.date-a.date);document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||!m.match||el.querySelector('.rgno'))return;const sp=el.querySelector('.mvp');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="rgno" style="font-weight:600">${m.rg?'N° '+esc(m.rg):''}${m.soc?' · '+esc(m.soc):''}</small>`)})};
+const _rgAnnot=()=>{const L=[...(typeof bkVis==='function'?bkVis():S.mvts)].sort((a,b)=>b.date-a.date);document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||!m.match||el.querySelector('.rgno'))return;const sp=el.querySelector('.mvp');if(sp)sp.insertAdjacentHTML('beforeend',`<br><small class="rgno" style="font-weight:600">${m.rg?'N° '+esc(m.rg):''}${m.soc?' · '+esc(m.soc):''}</small>`)})};
 {const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{if(document.querySelector('#view .mv'))_rgAnnot()}catch(e){}return r}}
 function rgRows(mo){return[...S.mvts].filter(m=>!mo||new Date(m.date).toISOString().slice(0,7)===mo).sort((a,b)=>a.date-b.date).map(m=>{const e=m.match&&m.match.k==='e'?S.ecr.find(x=>x.id===m.match.id):null,o=m.match&&m.match.k==='o'?S.orders.find(x=>x.id===m.match.id):null;
  return{date:new Date(m.date).toLocaleDateString('fr-FR'),lib:m.lib,amt:m.amt,ok:m.match?'✓':'',no:m.rg||(e&&e.rgNo)||'',soc:m.soc||(e?rgSoc(e):o?((C(o.client)||{}).name||''):''),ref:e?rgRef(e):o?invNum(o):'',mode:e?(e.pay||''):m.match?payGuess(m.lib):''}})}
@@ -3579,6 +3593,9 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+'🏦 Mes comptes':'Liste de vos comptes bancaires : nom, banque, 4 derniers chiffres ; ajouter ou supprimer un compte',
+'+ Ajouter un compte':'Ajoute une nouvelle banque ou un nouveau compte',
+'Marquer comme virements internes':'Classe les virements entre vos propres comptes : plus besoin de facture',
 '📎 Facture':'Joins la facture de ce paiement : Claude la lit, crée l’écriture et la rapproche de la ligne',
 '📷 Ticket':'Photographie le ticket : il est détouré, mis en PDF, lu et rapproché de cette ligne',
 'Associer':'Choisis l’écriture (ou la facture client) qui correspond à cette ligne de banque',
@@ -3803,7 +3820,7 @@ const TABTIP={dash:"Chiffres du jour, alertes de stock et dernières commandes",
 const ACTTIP={client:'Ouvre le suivi commercial de ce client',eopen:'Ouvre la fiche de ce contact',uon:"Active ou désactive l'accès de cette personne",utmp:'Crée un code provisoire de connexion pour cette personne',rmg:'Autorise ou non ce rôle à voir les prix d\'achat et les marges',auto:'Active ou coupe la préparation automatique des commandes de réassort',reassort:'Prépare les commandes fournisseurs pour les produits sous le seuil de stock',sdall:'Coche tous les documents de la liste',sdsend:'Prépare un envoi groupé des documents cochés'};
 const SBTIP={'Liste':'Affiche la liste complète','Statistiques':'Chiffres par mois, par statut et meilleurs tiers','Lignes de commandes':'Toutes les lignes des commandes, produit par produit'};
 const FILTACT=/^(ctcf|entf|jrper|tf)$/,TABACT=/^(cv|efv|sv)$/;
-const TIPRX=[[/^🔍 Lire les \d+ facture/,'Claude lit maintenant les factures en attente de la boîte, l’une après l’autre'],[/^✅ Valider à la suite/,'Ouvre les écritures lues l’une après l’autre : vérifier, enregistrer, la suivante s’ouvre'],[/^📤 Export \(envoyé/,'Prépare de nouveau le dossier comptable de cet extrait'],[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Créer les \d+ produits/,'Crée les produits cochés avec la référence préfixée, le prix d\'achat net et la vente × coefficient (non mis en vente)'],[/^✕ Marquer obsolètes/,'Met une croix rouge sur les références cochées : plus en achat ni en vente'],[/^Marquer l'ancien obsolète/,'Met une croix rouge sur l\'ancienne référence et crée son successeur s\'il manque'],[/^Mettre à jour les \d+ prix/,'Remplace le prix d\'achat de ce fournisseur par celui du fichier (et la vente si la case est cochée)'],[/^Tout cocher/,'Coche toutes les lignes de cet onglet'],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
+const TIPRX=[[/^Tous \d+ à justifier/,'Affiche les lignes de tous vos comptes'],[/^🔍 Lire les \d+ facture/,'Claude lit maintenant les factures en attente de la boîte, l’une après l’autre'],[/^✅ Valider à la suite/,'Ouvre les écritures lues l’une après l’autre : vérifier, enregistrer, la suivante s’ouvre'],[/^📤 Export \(envoyé/,'Prépare de nouveau le dossier comptable de cet extrait'],[/^Confirmer\b/,"Lance l'opération affichée juste au-dessus"],[/^Créer les \d+ produits/,'Crée les produits cochés avec la référence préfixée, le prix d\'achat net et la vente × coefficient (non mis en vente)'],[/^✕ Marquer obsolètes/,'Met une croix rouge sur les références cochées : plus en achat ni en vente'],[/^Marquer l'ancien obsolète/,'Met une croix rouge sur l\'ancienne référence et crée son successeur s\'il manque'],[/^Mettre à jour les \d+ prix/,'Remplace le prix d\'achat de ce fournisseur par celui du fichier (et la vente si la case est cochée)'],[/^Tout cocher/,'Coche toutes les lignes de cet onglet'],[/^Copier les photos manquantes/,'Copie depuis schift.fr la photo des produits en vente qui n\'en ont pas'],[/^Nouveau|^Nouvelle/,'Crée un nouvel élément'],[/^Voir /,'Ouvre le détail'],[/^Télécharger/,'Télécharge le fichier'],[/^Exporter/,'Télécharge en fichier'],[/^Importer/,'Importe un fichier'],[/^Modèle/,"Télécharge le modèle Excel à remplir"]];
 (function(){
  const st=document.createElement('style');st.textContent=`.aotip{position:fixed;z-index:2147483000;max-width:270px;padding:8px 12px;border-radius:10px;background:var(--ink,#211d18);color:var(--bg,#faf6ef);font:500 13px/1.4 'Instrument Sans',system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;text-align:left}.aotip.on{opacity:1;transform:none}.aotip::after{content:'';position:absolute;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent}.aotip.up::after{top:100%;border-top-color:var(--ink,#211d18)}.aotip.dn::after{bottom:100%;border-bottom-color:var(--ink,#211d18)}body.bulles-adm #view button,body.bulles-adm #side button,body.bulles-adm #dlg button,body.bulles-adm label.tag{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
  let tipEl=null,tm=null,cur=null,lp=null,lpT=0,sx=0,sy=0;
@@ -4005,7 +4022,7 @@ const HQ={
  prod:{t:'Production',s:['Opérations'],k:['production','kit','fabriqu']},
  ship:{t:'Logistique',s:['Opérations'],k:['expédi','logistique','livraison']},
  fin:{t:'Finance & trésorerie',s:['Finance & RH','#h-banque'],k:['trésorerie','banque','relevé','encaiss']},
- cpt:{t:'Comptabilité',s:['#h-boite','#h-banque-lignes','#h-envoi-compta','#h-ticket','#h-banque','Comptabilité : saisie des pièces','#h-drive'],k:['ticket','pièce','banque','relevé','rapproch','boîte','comptable','justifier','fec','comptab','drive']},
+ cpt:{t:'Comptabilité',s:['#h-boite','#h-banque-lignes','#h-comptes','#h-envoi-compta','#h-ticket','#h-banque','Comptabilité : saisie des pièces','#h-drive'],k:['ticket','pièce','banque','relevé','rapproch','boîte','qonto','crédit agricole','virement','comptable','justifier','fec','comptab','drive']},
  efac:{t:'Conformité & e-facturation',s:['Conformité comptable'],k:['factur-x','électronique','e-reporting','fec','plateforme']},
  rh:{t:'Ressources humaines',s:['Finance & RH'],k:['congé','paie','salari']},
  _fiche:{t:'Fiche produit',s:['#h-fiche','Mettre un produit à la une'],k:['fiche','à la une','obsolète','en achat','catégor','photo']},
@@ -4064,7 +4081,7 @@ const hqClose=()=>{clearTimeout(HQ._t);const p=document.getElementById('hqp');if
 S.boite=S.boite||[];const BXF={};let BXC=null,BKX=null;
 const mvById=id=>S.mvts.find(x=>String(x.id)===String(id));
 const getZip=()=>lib('jszip','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>window.JSZip);
-const bxSafe=s=>String(s||'').normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,70);
+const bxSafe=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,70);
 const isoD=d=>{const x=new Date(d);return isNaN(x)?'':x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const frD=d=>{const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('fr-FR')};
 const mvUsed=(k,id)=>S.mvts.some(x=>x.match&&x.match.k===k&&String(x.match.id)===String(id));
@@ -4077,7 +4094,7 @@ function bkLink(m,d){m.match={k:'e',id:d.id};m.ign=false;d.mv=m.id;d.paid=true;c
  if(d.ffId)S.ecr.filter(x=>x.ffId===d.ffId).forEach(x=>{x.paid=true;x.mv=m.id});if(d.po){const bc=S.purchases.find(x=>x.id===d.po);if(bc)bc.paid=true}}
 
 /* --- boutons sur chaque ligne de banque non rapprochée --- */
-function bkRowActs(){if(S.tab!=='cpt'||cv!=='bk')return;const L=[...S.mvts].sort((a,b)=>b.date-a.date);
+function bkRowActs(){if(S.tab!=='cpt'||cv!=='bk')return;const L=[...(typeof bkVis==='function'?bkVis():S.mvts)].sort((a,b)=>b.date-a.date);
  document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||el.dataset.bkx)return;el.dataset.bkx='1';const act=el.querySelector('span.row');if(!act||m.match)return;const v=esc(String(m.id));
   if(m.ign){el.style.opacity='.6';const p=el.querySelector('.mvp');if(p)p.innerHTML='<small style="color:var(--mute)">Ignorée : ne partira pas comme « à justifier »</small>';act.innerHTML=`<button data-bkr="${v}" style="min-height:36px">Rétablir</button>`;return}
   act.querySelectorAll('[data-act="mv2ecr"],[data-act="ign"]').forEach(b=>b.remove());act.style.flexWrap='wrap';
@@ -4179,7 +4196,7 @@ function bkxOpen(pre){const P=bkxPeriods();if(!P.length)return toast('Importez d
  <ol class="steps" style="margin-top:12px"><li><button type="button" class="pri" id="bkxGo">1. Préparer le dossier</button> <small id="bkxInfo" class="sub"></small></li>
  <li id="bkxSend" hidden><b>2. Envoyer</b><div class="row" style="flex-wrap:wrap;gap:8px;margin:6px 0 0"><button type="button" class="pri" id="bkxShareF" hidden>📤 Envoyer les fichiers (Mail, WhatsApp…)</button><button type="button" id="bkxShare" hidden>📤 Envoyer le ZIP</button><button type="button" class="pri" id="bkxDl">⬇️ Télécharger le ZIP</button><button type="button" id="bkxDlF">⬇️ Télécharger les fichiers un par un</button><a class="btn" id="bkxMailA" href="#" target="_blank" rel="noopener">✉️ Ouvrir Mail</a></div><small class="sub">Avec « Ouvrir Mail », joignez le ZIP téléchargé au message avant d’envoyer.</small></li></ol>`);bkxSum()}
 function bkxSum(){const R=bkxRows(BKX.sel),c=k=>R.filter(r=>r.etat===k).length,nj=c('Non justifiée'),pm=c('Pièce manquante'),box=$('#bkxSum');if(!box)return;
- box.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap"><div>Opérations <b>${R.length}</b></div><div>Justifiées <b>${c('Justifiée')+c('Facture client')}</b></div><div>Pièce manquante <b style="${pm?'color:var(--acc)':''}">${pm}</b></div><div>Non justifiées <b style="${nj?'color:var(--acc)':''}">${nj}</b></div></div>`+
+ box.innerHTML=`<div style="display:flex;gap:16px;flex-wrap:wrap"><div>Opérations <b>${R.length}</b></div><div>Justifiées <b>${c('Justifiée')+c('Facture client')+c('Virement interne')}</b></div><div>Pièce manquante <b style="${pm?'color:var(--acc)':''}">${pm}</b></div><div>Non justifiées <b style="${nj?'color:var(--acc)':''}">${nj}</b></div></div>`+
  (nj||pm?`<p class="est" style="margin:6px 0 0">⚠️ ${nj?nj+' ligne(s) sans écriture':''}${nj&&pm?' et ':''}${pm?pm+' écriture(s) sans facture':''} : elles partiront surlignées en orange. Vous pouvez les compléter avant (📎 Facture sur la ligne) ou envoyer tel quel.</p>`:'<p class="est" style="margin:6px 0 0">✅ Toutes les lignes ont leur pièce.</p>');
  BKX.blob=null;const s=$('#bkxSend');if(s)s.hidden=true;const i=$('#bkxInfo');if(i)i.textContent=''}
 async function bkxPDF(R,sel){const J=await getJsPDF(),d=new J({unit:'mm',format:'a4',orientation:'landscape'}),W=297,M=10;let y=14;
@@ -4188,12 +4205,12 @@ async function bkxPDF(R,sel){const J=await getJsPDF(),d=new J({unit:'mm',format:
  d.setFont('helvetica','bold');d.setFontSize(14);d.text(pT('Relevé bancaire annoté — '+(S.soc.nom||'Avenir Origin')),M,y);y+=6;d.setFont('helvetica','normal');d.setFontSize(9);
  const tot=k=>R.reduce((a,x)=>a+x[k],0),cnt=k=>R.filter(x=>x.etat===k).length;
  d.text(pT('Période : '+bkxLab(sel)+'   Édité le '+frD(new Date())),M,y);y+=5;
- d.text(pT(`${R.length} opérations · Débits ${eur(tot('debit'))} · Crédits ${eur(tot('credit'))} · Justifiées ${cnt('Justifiée')+cnt('Facture client')} · Pièce manquante ${cnt('Pièce manquante')} · Non justifiées ${cnt('Non justifiée')}`),M,y);y+=7;head();d.setFontSize(7.5);
+ d.text(pT(`${R.length} opérations · Débits ${eur(tot('debit'))} · Crédits ${eur(tot('credit'))} · Justifiées ${cnt('Justifiée')+cnt('Facture client')+cnt('Virement interne')} · Pièce manquante ${cnt('Pièce manquante')} · Non justifiées ${cnt('Non justifiée')}`),M,y);y+=7;head();d.setFontSize(7.5);
  R.forEach((x,i)=>{const e=x.e,o=x.o,lib2=d.splitTextToSize(pT(x.m.lib||''),cols[1][1]-2),ec=d.splitTextToSize(pT(e?(e.lib||''):o?'Facture '+invNum(o):''),cols[5][1]-2),ti=d.splitTextToSize(pT(e?(e.tiers||''):o?((C(o.client)||{}).name||''):''),cols[6][1]-2);
   const h=Math.max(lib2.length,ec.length,ti.length)*3.2+1.6;if(y+h>200){d.addPage();y=14;head();d.setFontSize(7.5)}
   if(x.etat==='Non justifiée'||x.etat==='Pièce manquante'){d.setFillColor(253,226,204);d.rect(M,y-3.2,W-2*M,h,'F')}else if(i%2){d.setFillColor(245,245,245);d.rect(M,y-3.2,W-2*M,h,'F')}
   let c=M+1;const put=(t,k,right)=>{const w=cols[k][1];if(right)d.text(t,c+w-3,y,{align:'right'});else d.text(t,c,y);c+=w};
-  put(frD(x.m.date),0);put(lib2,1);put(x.debit?pT(eur(x.debit)):'',2,1);put(x.credit?pT(eur(x.credit)):'',3,1);d.setFont('helvetica','bold');put(x.pz,4);d.setFont('helvetica','normal');put(ec,5);put(ti,6);put(pT(e?(e.ref||''):o?invNum(o):''),7);put(e?pT(eur(e.ht)):'',8,1);put(e?pT(eur(e.tva)):'',9,1);put(pT(x.etat==='Pièce manquante'?'Sans pièce':x.etat==='Non justifiée'?'À justifier':x.etat==='Facture client'?'Client':x.etat==='Ignorée'?'Ignorée':'OK'),10);y+=h});
+  put(frD(x.m.date),0);put(lib2,1);put(x.debit?pT(eur(x.debit)):'',2,1);put(x.credit?pT(eur(x.credit)):'',3,1);d.setFont('helvetica','bold');put(x.pz,4);d.setFont('helvetica','normal');put(ec,5);put(ti,6);put(pT(e?(e.ref||''):o?invNum(o):''),7);put(e?pT(eur(e.ht)):'',8,1);put(e?pT(eur(e.tva)):'',9,1);put(pT(x.etat==='Pièce manquante'?'Sans pièce':x.etat==='Non justifiée'?'À justifier':x.etat==='Facture client'?'Client':x.etat==='Ignorée'?'Ignorée':x.etat==='Virement interne'?'Interne':'OK'),10);y+=h});
  y+=3;if(y>195){d.addPage();y=14}d.setFontSize(8);d.text(pT('Colonne « Pièce » : n° du fichier dans le dossier Pieces du ZIP. Lignes en orange : sans écriture ou sans facture. Montants TTC sur le relevé ; HT et TVA repris de l’écriture.'),M,y);
  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(7);d.text(i+' / '+n,W-M,205,{align:'right'})}return d.output('blob')}
 async function bkxXLSX(R){const X=await getXLSX(),rows=[['Date','Libellé banque','Débit','Crédit','Pièce','Libellé écriture','Tiers','N° facture','Catégorie','HT','TVA','TTC écriture','État']];
@@ -4232,6 +4249,83 @@ document.addEventListener('click',async e=>{const t=e.target.closest&&e.target.c
   if(t.id==='bkxShare'){await navigator.share({files:[new File([BKX.blob],BKX.name,{type:'application/zip'})],title:BKX.name});bkxMark();return toast('Dossier envoyé')}
   if(t.id==='bkxMailA'){bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)));bkxMark()}}
  catch(x){if(x&&x.name!=='AbortError')toast('Envoi refusé : téléchargez le ZIP')}},true);
+
+/* ===== Plusieurs comptes bancaires (Crédit Agricole, Qonto…) — 22/12/2026 ===== */
+let BKACCT='all';
+function bkAccts(){if(!Array.isArray(S.soc.comptes)||!S.soc.comptes.length)S.soc.comptes=[{id:'ca',nom:'Crédit Agricole',banque:'Crédit Agricole',fin4:''},{id:'qonto',nom:'Qonto',banque:'Qonto',fin4:''}];return S.soc.comptes}
+const acctById=id=>bkAccts().find(a=>a.id===id);
+const acctName=id=>{const a=acctById(id);return a?a.nom:'Sans compte'};
+function acctOfBank(bank){if(!bank)return null;const n=norm(bank),A=bkAccts().filter(a=>norm(a.banque||a.nom).includes(n)||n.includes(norm(a.banque||a.nom)));return A.length===1?A[0].id:null}
+function bkVis(){return BKACCT==='all'?S.mvts:S.mvts.filter(m=>m.acct===BKACCT)}
+/* rangement automatique : lignes d'un extrait PDF → compte de la banque reconnue ; une seule banque → ce compte */
+function bkAutoAcct(){const A=bkAccts();let n=0;
+ S.releves.forEach(r=>{if(!r.acct){const a=acctOfBank(r.bank);if(a)r.acct=a}});
+ S.mvts.forEach(m=>{if(m.acct&&acctById(m.acct))return;let a=null;if(m.rv){const r=S.releves.find(x=>x.id===m.rv.id);a=r&&r.acct}if(!a&&A.length===1)a=A[0].id;if(a){m.acct=a;n++}});return n}
+/* virements entre vos comptes : même montant, sens opposé, comptes différents, 4 jours max */
+function bkTransfers(){const out=[],used=new Set(),free=S.mvts.filter(m=>!m.match&&!m.ign&&m.acct);
+ free.filter(m=>m.amt<0).forEach(d=>{const c=free.find(x=>x.amt>0&&!used.has(x.id)&&x.acct!==d.acct&&Math.abs(x.amt+d.amt)<.005&&Math.abs(new Date(x.date)-new Date(d.date))/864e5<=4);if(c){used.add(c.id);used.add(d.id);out.push([d,c])}});return out}
+function bkAcctBar(){const A=bkAccts(),todo=L=>L.filter(m=>!m.match&&!m.ign).length,un=S.mvts.filter(m=>!m.acct||!acctById(m.acct)),T=bkTransfers();
+ return`<div class="tools" style="margin:6px 0 10px;flex-wrap:wrap" role="tablist" aria-label="Comptes bancaires">${[['all','Tous',S.mvts],...A.map(a=>[a.id,a.nom+(a.fin4?' ···'+a.fin4:''),S.mvts.filter(m=>m.acct===a.id)])].map(([k,l,L])=>`<button class="chip ${BKACCT===k?'on':''}" role="tab" aria-selected="${BKACCT===k}" data-bkacct="${esc(k)}">${esc(l)} <small>${todo(L)} à justifier</small></button>`).join('')}<button data-bkcomptes="1">🏦 Mes comptes</button></div>`+
+ (un.length?`<div class="box" style="margin:0 0 10px;border-color:var(--acc)"><b>${un.length} ligne(s) sans compte bancaire.</b> <span class="sub">Rangez-les dans :</span> ${A.map(a=>`<button data-bkassign="${esc(a.id)}" style="min-height:36px">${esc(a.nom)}</button>`).join(' ')}</div>`:'')+
+ (T.length?`<div class="box" style="margin:0 0 10px"><b>${T.length} virement(s) entre vos comptes détecté(s)</b> <span class="sub">(${T.slice(0,3).map(([d,c])=>eur(-d.amt)+' '+esc(acctName(d.acct))+' → '+esc(acctName(c.acct))).join(' · ')}${T.length>3?'…':''})</span> <button class="pri" data-bkvint="1" style="min-height:36px">Marquer comme virements internes</button></div>`:'')}
+{const _bv=bankView;bankView=function(){bkAutoAcct();const M=S.mvts,R=S.releves;if(BKACCT!=='all'&&!acctById(BKACCT))BKACCT='all';
+ if(BKACCT!=='all'){S.mvts=M.filter(m=>m.acct===BKACCT);S.releves=R.filter(r=>r.acct===BKACCT||!r.acct)}
+ try{return bkAcctBar()+_bv.apply(this,arguments)}finally{S.mvts=M;S.releves=R}}}
+/* compte affiché sur chaque ligne (vue « Tous ») et virements internes */
+function bkRowAcct(){if(S.tab!=='cpt'||cv!=='bk')return;const L=[...bkVis()].sort((a,b)=>b.date-a.date);
+ document.querySelectorAll('#view .mv').forEach((el,i)=>{const m=L[i];if(!m||el.dataset.bka)return;el.dataset.bka='1';const sm=el.querySelector('small');
+  if(BKACCT==='all'&&sm)sm.insertAdjacentHTML('afterend',` <small class="tag" style="min-height:0;padding:0 6px">${esc(acctName(m.acct))}</small>`);
+  if(m.vint){const o=S.mvts.find(x=>x.id===m.vint),p=el.querySelector('.mvp');if(p)p.innerHTML=`<small style="color:var(--ok)">↔ Virement interne ${m.amt<0?'vers':'depuis'} ${esc(acctName(o&&o.acct))}</small>`}})}
+{const _ra=renderAdm;renderAdm=function(){const r=_ra.apply(this,arguments);try{bkRowAcct()}catch(e){console.error(e)}return r}}
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bkacct],[data-bkassign],[data-bkvint],[data-bkcomptes],[data-bkcadd],[data-bkcdel],[data-bkr]');if(!b)return;
+ if(b.dataset.bkr!=null){const m=mvById(b.dataset.bkr);if(m&&m.vint){const o=S.mvts.find(x=>x.id===m.vint);if(o){o.ign=false;delete o.vint}delete m.vint;m.ign=false;renderAdm()}return}
+ e.stopImmediatePropagation();
+ if(b.dataset.bkacct!=null){BKACCT=b.dataset.bkacct;return renderAdm()}
+ if(b.dataset.bkassign!=null){const a=b.dataset.bkassign;let n=0;S.mvts.forEach(m=>{if(!m.acct||!acctById(m.acct)){m.acct=a;n++;if(m.rv){const r=S.releves.find(x=>x.id===m.rv.id);if(r&&!r.acct)r.acct=a}}});renderAdm();return toast(n+' ligne(s) rangée(s) dans '+acctName(a))}
+ if(b.dataset.bkvint!=null){const T=bkTransfers();T.forEach(([d,c])=>{d.ign=true;c.ign=true;d.vint=c.id;c.vint=d.id});renderAdm();return toast(T.length+' virement(s) interne(s) marqué(s)')}
+ if(b.dataset.bkcomptes!=null)return bkComptesDlg();
+ if(b.dataset.bkcdel!=null){const id=b.dataset.bkcdel;if(S.mvts.some(m=>m.acct===id))return toast('Ce compte a des lignes : rangez-les ailleurs avant de le supprimer');S.soc.comptes=bkAccts().filter(a=>a.id!==id);if(BKACCT===id)BKACCT='all';renderAdm();return bkComptesDlg()}
+ if(b.dataset.bkcadd!=null){bkAccts().push({id:'c'+Date.now().toString(36),nom:'Nouveau compte',banque:'',fin4:''});renderAdm();return bkComptesDlg()}},true);
+function bkComptesDlg(){const A=bkAccts();
+ open(`<h2>🏦 Mes comptes bancaires</h2><p class="sub">Un relevé importé est rangé dans le compte dont la banque est reconnue sur l'extrait. Seuls les 4 derniers chiffres du compte sont gardés (jamais l'IBAN complet).</p>
+ <form id="bkcf"><div class="lines">${A.map(a=>`<div style="display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:8px;align-items:end"><div class="fld" style="margin:0"><label>Nom affiché</label><input data-bkc="${esc(a.id)}" data-f="nom" value="${esc(a.nom)}" required></div><div class="fld" style="margin:0"><label>Banque (telle qu'écrite sur le relevé)</label><input data-bkc="${esc(a.id)}" data-f="banque" value="${esc(a.banque||'')}" placeholder="ex. Crédit Agricole"></div><div class="fld" style="margin:0"><label>4 derniers chiffres</label><input data-bkc="${esc(a.id)}" data-f="fin4" value="${esc(a.fin4||'')}" inputmode="numeric" placeholder="ex. 4417"></div><button type="button" data-bkcdel="${esc(a.id)}" style="min-height:44px" aria-label="Supprimer ${esc(a.nom)}">🗑 <small>${S.mvts.filter(m=>m.acct===a.id).length} ligne(s)</small></button></div>`).join('')}</div>
+ <div class="row"><button type="button" data-bkcadd="1">+ Ajouter un compte</button><span style="flex:1"></span><button class="pri">Enregistrer</button></div></form>`)}
+window.addEventListener('submit',e=>{if(e.target.id!=='bkcf')return;e.preventDefault();e.stopImmediatePropagation();
+ document.querySelectorAll('[data-bkc]').forEach(i=>{const a=acctById(i.dataset.bkc);if(!a)return;let v=i.value.trim();if(i.dataset.f==='fin4')v=v.replace(/\D/g,'').slice(-4);a[i.dataset.f]=v||(i.dataset.f==='nom'?a.nom:'')});
+ S.releves.forEach(r=>{if(!r.acct){const a=acctOfBank(r.bank);if(a)r.acct=a}});close();renderAdm();toast('Comptes enregistrés')},true);
+/* import PDF : les nouvelles lignes vont dans le compte de la banque reconnue (ou de l'onglet ouvert) */
+{const _ri=rvImport;rvImport=async function(f){const before=new Set(S.mvts.map(m=>m.id)),nr=S.releves.length;const r=await _ri.apply(this,arguments);
+ const rec=S.releves.length>nr?S.releves[0]:null,a=(rec&&acctOfBank(rec.bank))||(BKACCT!=='all'?BKACCT:null)||(bkAccts().length===1?bkAccts()[0].id:null);
+ if(rec&&a)rec.acct=a;if(a)S.mvts.forEach(m=>{if(!before.has(m.id)&&!m.acct)m.acct=a});if(S.tab==='cpt'&&cv==='bk'&&!document.getElementById('ov').classList.contains('on'))renderAdm();
+ if(rec&&!a)toast('Banque non reconnue : rangez les lignes avec le bandeau orange');return r}}
+/* import Excel / CSV / collé : colonne « compte » facultative en fin de ligne */
+parseBank=function(text){let n=0,next=Math.max(0,...S.mvts.map(m=>m.id)),dup=0;const A=bkAccts(),key=m=>isoD(m.date)+'|'+m.amt+'|'+norm(m.lib),old=new Set(S.mvts.map(key)),def=BKACCT!=='all'?BKACCT:A.length===1?A[0].id:null;
+ const num=v=>{const x=parseFloat(String(v||'').replace(/\s/g,'').replace(/^\+/,'').replace(',','.'));return/^[+-]?[\d\s]+([.,]\d+)?$/.test(String(v||'').trim())?x:NaN};
+ text.split(/\r?\n/).forEach(line=>{let p=line.split(/;|\t/).map(s=>s.trim());if(p.length<3)return;let acct=null;
+  if(isNaN(num(p[p.length-1]))&&p.length>=4&&!isNaN(num(p[p.length-2]))){const c=norm(p.pop());const f=A.find(a=>norm(a.nom)===c||norm(a.banque||'')===c||(a.fin4&&c.endsWith(a.fin4)))||A.find(a=>c&&(norm(a.nom).includes(c)||c.includes(norm(a.nom))));acct=f?f.id:null}
+  const d=p[0];let dt=null;if(/^\d{2}\/\d{2}\/\d{4}$/.test(d))dt=new Date(d.slice(6)+'-'+d.slice(3,5)+'-'+d.slice(0,2)+'T12:00');else if(/^\d{4}-\d{2}-\d{2}$/.test(d))dt=new Date(d+'T12:00');
+  const a=num(p[p.length-1]);if(!dt||isNaN(a))return;const m={id:++next,date:dt,lib:p.slice(1,-1).join(' '),amt:a,match:null,acct:acct||def};if(old.has(key(m))){next--;dup++;return}old.add(key(m));if(!m.acct)delete m.acct;S.mvts.push(m);n++});
+ renderAdm();toast(n+' mouvement(s) importé(s)'+(dup?' · '+dup+' déjà présent(s)':'')+(n&&!def&&S.mvts.some(m=>!m.acct)?' · à ranger dans un compte':''))};
+if(EX.banque){EX.banque.cols.push(['compte','Nom du compte tel que dans « Mes comptes » (ex. Qonto). Vide : compte de l\'onglet ouvert','Qonto','Non']);EX.banque.widths=[14,40,14,18];const c0=EX.banque.csv;EX.banque.csv=()=>c0().split('\n').map((l,i)=>l+(i===0?';compte':i%2?';Crédit Agricole':';Qonto')).join('\n')}
+/* envoi au comptable : choix du compte, un sous-dossier par compte */
+{const _rows=bkxRows;bkxRows=function(sel){const R=_rows(sel),a=BKX&&BKX.acct;R.forEach(x=>{if(x.m.vint)x.etat='Virement interne'});return a&&a!=='all'?R.filter(x=>x.m.acct===a):R}}
+{const _lab=bkxLab;bkxLab=function(sel){const l=_lab(sel),a=BKX&&BKX.acct;return a&&a!=='all'?acctName(a)+' '+l:l}}
+{const _per=bkxPeriods;bkxPeriods=function(){return _per().map(p=>{if(p.v.startsWith('r:')){const r=S.releves.find(x=>String(x.id)===p.v.slice(2));if(r&&r.acct)p.l+=' · '+acctName(r.acct)}return p})}}
+{const _op=bkxOpen;bkxOpen=function(pre){const r=pre&&S.releves.find(x=>String(x.id)===String(pre));_op.apply(this,arguments);if(!BKX||!$('#bkxSel'))return;BKX.acct=r&&r.acct?r.acct:BKACCT;
+ const f=$('#bkxSel');if(f)f.closest('.fld').insertAdjacentHTML('beforebegin',`<div class="fld"><label for="bkxAcct">Compte</label><select id="bkxAcct"><option value="all">Tous les comptes (un sous-dossier par compte)</option>${bkAccts().map(a=>`<option value="${esc(a.id)}" ${BKX.acct===a.id?'selected':''}>${esc(a.nom)}</option>`).join('')}</select></div>`);bkxSum()}}
+document.addEventListener('change',e=>{if(e.target.id==='bkxAcct'&&BKX){BKX.acct=e.target.value;bkxSum()}},true);
+{const _b=bkxBuild;bkxBuild=async function(){const a=BKX.acct||'all',A=bkAccts().filter(x=>S.mvts.some(m=>m.acct===x.id));
+ if(a!=='all'||A.length<2)return _b.apply(this,arguments);
+ /* tous les comptes : on fabrique le dossier de chaque compte puis on les range chacun dans son sous-dossier */
+ const info=t=>{const e=$('#bkxInfo');if(e)e.textContent=t},btn=$('#bkxGo');btn.disabled=true;
+ try{const Z=await getZip(),z=new Z(),F=[],parts=[];
+  for(const ac of A){BKX.acct=ac.id;if(!bkxRows(BKX.sel).length)continue;info('Compte '+ac.nom+'…');await _b.apply(this,arguments);if(!BKX.blob)continue;
+   const sub=await Z.loadAsync(BKX.blob),dir=bxSafe(ac.nom)+'/';for(const [p,o] of Object.entries(sub.files)){if(o.dir)continue;const b=await o.async('blob');z.file(dir+p,b);F.push(new File([b],bxSafe(ac.nom)+' - '+p.split('/').pop(),{type:b.type}))}parts.push(ac.nom)}
+  BKX.acct='all';btn.disabled=true;info('Compression…');BKX.blob=await z.generateAsync({type:'blob'});BKX.files=F;BKX.name='Export comptable '+bxSafe(S.soc.nom||'Avenir Origin')+' '+bxSafe(bkxLab(BKX.sel))+'.zip';
+  info('Prêt : '+parts.length+' compte(s) ('+parts.join(', ')+'), chacun dans son sous-dossier avec son relevé annoté et ses factures.');
+  const sf=$('#bkxShareF'),sh=$('#bkxShare');try{sf.hidden=!(navigator.canShare&&navigator.canShare({files:F}))}catch(x){sf.hidden=true}try{sh.hidden=!(navigator.canShare&&navigator.canShare({files:[new File([BKX.blob],BKX.name,{type:'application/zip'})]}))}catch(x){sh.hidden=true}
+  bkxMailHref(bkxRows(BKX.sel),bxSafe(bkxLab(BKX.sel)));$('#bkxSend').hidden=false}
+ catch(x){console.error(x);info('Préparation impossible : réessayez.')}finally{BKX.acct=a;btn.disabled=false}}}
 
 /*BOUTIQUE-DEBUT*/
 /* ===== BOUTIQUE : design « lumière du soir » (22/12/2026) — build/boutique.js =====
