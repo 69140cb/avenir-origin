@@ -202,7 +202,7 @@ function syncFiches(){let n=0;const low=v=>String(v||'').trim().toLowerCase();
   if(m.role==='Client pro'&&c.type!=='Pro')c.type='Pro'});
  if(n)setTimeout(()=>toast(n+' nouveau(x) client(s) inscrit(s) sur la boutique'),900)}
 async function loadAccStatus(){try{const r=await sb.rpc('ao_account_status');if(r.error||!Array.isArray(r.data))return;const m={};r.data.forEach(x=>{if(x.email)m[x.email]={last:x.last_sign_in,mc:!!x.must_change,inv:x.invited_at}});S.acc=m}catch(e){}}
-async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id').limit(100);if(r.error||!r.data||!r.data.length)return;let n=0,bad=0;
+async function mergeInbox(){if(cloud.member&&window.AO_PAY){try{const z=await window.AO_PAY.call({action:'sync'});if(z&&z.added)console.log('Stripe : '+z.added+' paiement(s) rattrapé(s)')}catch(e){}}const r=await sb.from('ao_inbox').select('*').eq('handled',false).order('id').limit(100);if(r.error||!r.data||!r.data.length)return;let n=0,bad=0;
  const txt=(v,m)=>String(v==null?'':v).replace(/[<>]/g,'').trim().slice(0,m);
  for(const x of r.data){const p=x.payload||{},email=txt(p.email,120).toLowerCase();
   /* Une commande venue d'internet n'est jamais crue sur parole : prix repris du catalogue, quantités bornées, statut « À vérifier » */
@@ -212,7 +212,7 @@ async function mergeInbox(){const r=await sb.from('ao_inbox').select('*').eq('ha
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
   const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
-  const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:'À vérifier',paid:false,stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  const paidC=!!(p.paid&&p.sid);const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:paidC?'Payée':'À vérifier',paid:paidC,payRef:paidC?'Carte (Stripe) '+txt(p.sid,80)+' · '+(+p.amount||0).toFixed(2)+' € TTC':'',stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
   /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
@@ -355,6 +355,10 @@ async function cloudBoot(){if(!sb){render();return}
  const {data:{session}}=await sb.auth.getSession();
  if(session&&(S.space==='adm'||/type=(recovery|signup)/.test(location.hash))){S.space='adm';return afterSignIn(session)}
  render();loadPublic()}
+/* Paiement par carte (Stripe, fonction ao-pay) */
+if(sb)window.AO_PAY={ready:null,async call(body){const {data,error}=await sb.functions.invoke('ao-pay',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'paiement indisponible')}return data},
+ async ping(){try{const r=await this.call({action:'ping'});this.ready=!!(r&&r.ok);this.mode=r&&r.mode}catch(e){this.ready=false}return this.ready}};
+if(sb)setTimeout(()=>{window.AO_PAY.ping().catch(()=>{})},2500);
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}
