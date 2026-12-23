@@ -4711,7 +4711,7 @@ async function docPDF(d){window.DS_BOX=null;
  const socLines=[s.adresse||'',[s.cp,s.ville].filter(Boolean).join(' '),[s.tel,s.email].filter(Boolean).join(' · ')].filter(Boolean);
  const meta=dsMeta(d),mt=dsMentions(d),tax=docTax(d),multiTVA=tax.length>1||lines.some(l=>(l.taux??20)!==20);
  const BOT=276;let y=0,pageTop=20;
- function brand(x,y0){if(logo){const h=13,w=Math.min(48,logo.w/logo.h*h);pdf.addImage(logo.data,'JPEG',x,y0,w,h);return x+w+3}
+ function brand(x,y0,hm){if(logo){let h=hm||19,w=logo.w/logo.h*h;if(w>64){w=64;h=w*logo.h/logo.w}pdf.addImage(logo.data,'JPEG',x,y0,w,h);return x+w+3}
   drw(T);pdf.setLineWidth(.45);pdf.roundedRect(x,y0,12,12,2.2,2.2,'S');F('bold',10.5,T);tx(String(s.nom||'AO').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),x+6,y0+7.7,{align:'center'});
   F('bold',10.5,K);pdf.text(pT(String(s.nom||'').toUpperCase()),x+15,y0+5.2,{charSpace:.6});F('normal',7.6,G);tx(s.slogan||'Distribution de matériel d\'éclairage',x+15,y0+9.6);return x+15}
  function contHead(){F('bold',8,G);tx(word+' '+num+' (suite)',W-M,14,{align:'right'});if(!logo){F('bold',8,T);pdf.text(pT(String(s.nom||'').toUpperCase()),M,14,{charSpace:.5})}drw(L);pdf.setLineWidth(.3);pdf.line(M,17,W-M,17);return 24}
@@ -4759,13 +4759,13 @@ async function docPDF(d){window.DS_BOX=null;
   if(sign){ly+=2;window.DS_BOX={page:pdf.getCurrentPageInfo().pageNumber,x:M,y:ly,w:lw,h:22};drw([200,190,178]);pdf.setLineWidth(.35);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,ly,lw,22,2.5,2.5,'S');pdf.setLineDashPattern([],0);F('bold',6.6,G);pdf.text('BON POUR ACCORD',M+4,ly+5.5,{charSpace:.45});F('normal',8,G);tx('Date, signature et cachet',M+4,ly+10.5);ly+=24}
   y=Math.max(ly,y0+th)+4}
  /* ===== mise en page selon le modèle ===== */
- if(tpl==='classique'){F('bold',13.5,K);if(logo){brand(M,12);y=30}else{tx(s.nom||'',M,18);y=18}F('normal',8.6,[70,64,58]);[[s.forme,s.capital?'au capital de '+s.capital+' €':''].filter(Boolean).join(' '),...socLines.slice(0,2),[s.siren?'SIREN '+s.siren:'',s.rcs].filter(Boolean).join(' · '),s.tva?'N° TVA '+s.tva:'',socLines[2]||''].filter(Boolean).forEach((l,i)=>tx(l,M,y+5+i*4.2));
+ if(tpl==='classique'){F('bold',13.5,K);if(logo){brand(M,11,20);y=33}else{tx(s.nom||'',M,18);y=18}F('normal',8.6,[70,64,58]);[[s.forme,s.capital?'au capital de '+s.capital+' €':''].filter(Boolean).join(' '),...socLines.slice(0,2),[s.siren?'SIREN '+s.siren:'',s.rcs].filter(Boolean).join(' · '),s.tva?'N° TVA '+s.tva:'',socLines[2]||''].filter(Boolean).forEach((l,i)=>tx(l,M,y+5+i*4.2));
   y=Math.max(54,y+34);F('bold',16,K);{let fz=16;const tt=(word+' '+num).toUpperCase();while(fz>10&&pdf.getTextWidth(pT(tt))>98){fz-=.5;pdf.setFontSize(fz)}tx(tt,M,y)}F('normal',8.8,K);const mm=[d.objet?'Objet : '+d.objet:'',...meta].filter(Boolean);mm.forEach((l,i)=>tx(l,M,y+6+i*4.4));
   const bh=Math.max(30,cliLines.length*4.3+13);drw(L);pdf.setLineWidth(.35);pdf.roundedRect(118,y-5,76,bh,2,2,'S');lab(d.supplier?'Fournisseur':'Client',122,y-.5);F('bold',9.6,K);tx(c.name,122,y+4.6);F('normal',8.6,K);cliLines.forEach((l,i)=>tx(l,122,y+9.6+i*4.3));
   y=Math.max(y+6+mm.length*4.4,y-5+bh)+9;table('classique');y+=4;bottom('classique')}
  else if(tpl==='elegant'){brand(M,13);F('normal',27,K,'times');tx(word,W-M,23,{align:'right'});const nw=(F('bold',8.4,T),pdf.getTextWidth(pT(num))+8);fil(B);pdf.roundedRect(W-M-nw,27,nw,6.4,3.2,3.2,'F');F('bold',8.4,T);tx(num,W-M-nw/2,31.3,{align:'center'});
   y=boxes(41)+8;if(d.objet){F('normal',10.5,G,'times');tx('Objet - ',M,y);const ow=pdf.getTextWidth('Objet - ');F('normal',10.5,K,'times');tx(d.objet,M+ow,y);y+=8}else y+=2;table('elegant');y+=3;bottom('elegant')}
- else{brand(M,12);const big=d.kind==='devis'&&!d.supplier?'Votre projet lumière':word;F('normal',24,K,'times');tx(big,M,36);F('normal',9.6,G);tx(big===word?(d.objet||''):word+(d.objet?' - '+d.objet:''),M,42);
+ else{brand(M,10,logo?16:0);const big=d.kind==='devis'&&!d.supplier?'Votre projet lumière':word;F('normal',24,K,'times');tx(big,M,36);F('normal',9.6,G);tx(big===word?(d.objet||''):word+(d.objet?' - '+d.objet:''),M,42);
   const mr=[[d.kind==='facture'?'Facture n°':word+' n°',d.num||num],['Émis le',d.date?d.date.toLocaleDateString('fr-FR'):''],d.due?[d.kind==='devis'?'Valable jusqu\'au':d.kind==='commande'?'Livraison prévue':'Échéance',d.due.toLocaleDateString('fr-FR')]:null].filter(Boolean);
   let mx=M;mr.forEach(([a,b])=>{F('normal',7.6,G);const aw=pdf.getTextWidth(pT(a));tx(a,mx,49);F('bold',9.6,K);tx(b,mx,53.6);mx+=Math.max(30,aw+10,pdf.getTextWidth(pT(b))+10)});
   const extra=meta.filter(m=>!/^(Date|Valable|Échéance|Livraison prévue) /.test(m));y=58;if(extra.length){F('normal',7.4,G);const el=wr(extra.join(' · '),W-2*M);pdf.text(el,M,y);y+=el.length*3.6+1}
