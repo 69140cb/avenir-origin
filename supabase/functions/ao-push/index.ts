@@ -59,7 +59,15 @@ Deno.serve(async (req) => {
   if (a === "send") { // alertes pas encore envoyées (la plus récente demandée, plus les éventuels oublis des 2 dernières heures)
     await vapid(admin);
     const since = new Date(Date.now() - 2 * 3600e3).toISOString();
-    const { data: ev } = await admin.from("ao_events").select("*").eq("pushed", false).gte("at", since).order("id").limit(20);
+    // la base appelle pendant l'enregistrement de l'alerte : on attend qu'elle soit visible (jusqu'à 6 s)
+    // deno-lint-ignore no-explicit-any
+    let ev: any[] | null = null;
+    for (let i = 0; i < 6; i++) {
+      const r = await admin.from("ao_events").select("*").eq("pushed", false).gte("at", since).order("id").limit(20);
+      ev = r.data;
+      if (ev && ev.length && (!b.id || ev.some((x: { id: number }) => x.id === +b.id))) break;
+      await new Promise((z) => setTimeout(z, 1000));
+    }
     if (!ev || !ev.length) return out({ ok: true, sent: 0 });
     await admin.from("ao_events").update({ pushed: true }).in("id", ev.map((x: { id: number }) => x.id));
     const { data: subs } = await admin.from("ao_push_subs").select("*");

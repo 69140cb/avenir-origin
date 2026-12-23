@@ -16,7 +16,7 @@ revoke all on public.ao_kv from anon, authenticated;
 -- chaque nouvelle alerte part tout de suite vers les téléphones (fonction ao-push)
 create or replace function public.ao_events_push() returns trigger language plpgsql security definer set search_path = public as $$
 begin
-  perform net.http_post(url := 'https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-push?a=send', body := jsonb_build_object('id', new.id), headers := '{"Content-Type":"application/json"}'::jsonb);
+  perform net.http_post(url := 'https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-push?a=send', body := jsonb_build_object('id', new.id), headers := '{"Content-Type":"application/json"}'::jsonb, timeout_milliseconds := 15000);
   return new;
 exception when others then return new;
 end $$;
