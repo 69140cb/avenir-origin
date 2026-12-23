@@ -440,6 +440,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 #bq .bpp+.bsec h2{font-size:22px}
 #bq .bpp+.bsec .bgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 }
+
+.logo img{display:block;max-height:34px;max-width:170px;width:auto;height:auto}
+@media(min-width:900px){.logo img{max-height:50px;max-width:260px}}@media(min-width:1080px){body.vshop:not(.space-adm) .logo img{max-height:60px;max-width:320px}}
 /*BOUTIQUE-FIN*/</style>
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
@@ -1386,7 +1389,7 @@ function renderShop(){
  const pp=S.pp&&S.products.find(p=>p.url===S.pp);
  $('.hero').hidden=!!pp||S.cat!=='Tout';$('#pp').hidden=!pp;$('#cats').hidden=!!pp;$('#grid').hidden=!!pp;
  $('#cartN').textContent=S.cart.reduce((s,l)=>s+l.qty,0);
- $('#sfoot').innerHTML=`<span><b>${esc(S.soc.nom)}</b>${S.soc.siren?' · SIREN '+esc(S.soc.siren):''}</span><span>${esc(S.soc.email)}${S.soc.tel?' · '+esc(S.soc.tel):''}</span><span>Mentions légales · CGV · Données personnelles</span>`;$('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" style="max-height:34px">`:`<i></i>${esc(S.soc.nom)}`;
+ $('#sfoot').innerHTML=`<span><b>${esc(S.soc.nom)}</b>${S.soc.siren?' · SIREN '+esc(S.soc.siren):''}</span><span>${esc(S.soc.email)}${S.soc.tel?' · '+esc(S.soc.tel):''}</span><span>Mentions légales · CGV · Données personnelles</span>`;$('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" >`:`<i></i>${esc(S.soc.nom)}`;
  if(pp){
   $('#crumbs').innerHTML=`<a href="#">Accueil</a> › <a href="#categorie-${slugify(pp.cat)}">${esc(pp.cat)}</a> › ${esc(pp.name)}`;$('#cathead').innerHTML='';
   const paras=(pp.desc||'').split('\n').filter(Boolean);
@@ -5131,7 +5134,7 @@ function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.le
 renderShop=function(){
  document.body.classList.add('vshop');const A=S.products.filter(shopOK),root=$('#shop');let bq=document.getElementById('bq');if(!bq){bq=document.createElement('div');bq.id='bq';bq.innerHTML='<div id="bprev"></div><nav id="bnavM" class="bnav" aria-label="Catégories"></nav><div id="bbody"></div><footer class="bfoot"></footer>';root.appendChild(bq)}
  $('#cartN').textContent=S.cart.reduce((s,l)=>s+l.qty,0);
- $('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" style="max-height:34px">`:`${S.space==='adm'?'<i></i>':''}${esc(S.soc.nom)}`;
+ $('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" >`:`${S.space==='adm'?'<i></i>':''}${esc(S.soc.nom)}`;
  bNav(A);const pp=S.pp&&A.find(p=>p.url===S.pp),home=!pp&&S.cat==='Tout'&&!S.q&&!bLieu();
  if(pp&&BF.pp!==pp.id){BF.pp=pp.id;BF.g=0}
  $('#bprev').innerHTML=VITP?'<div class="bprev"><span>Aperçu : les visiteurs ne voient pas encore ces changements.</span><button data-bpv="ok">Mettre en ligne</button><button data-bpv="no">Revenir aux réglages</button></div>':'';
@@ -5421,7 +5424,7 @@ async function mergeInbox(){if(cloud.member&&window.AO_PAY){try{const z=await wi
   /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
-async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const all=dec(r.data.data),z=all.find(p=>p._vit);if(z){S.vit=z._vit;if(z._vit._logo&&!S.soc.logo){S.soc.logo=z._vit._logo;S.soc.logoMark=z._vit._logoMark||'';try{lgFavicon()}catch(e){}}}S.products=all.filter(p=>!p._vit);if(S.mode==='shop')renderShop()}}
+async function loadPublic(){if(!sb)return;const r=await sb.from('ao_docs').select('data').eq('key','public_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const all=dec(r.data.data),z=all.find(p=>p._vit);if(z){S.vit=z._vit;if(z._vit._logo&&!S.soc.logo){S.soc.logo=z._vit._logo;S.soc.logoMark=z._vit._logoMark||'';try{lgFavicon()}catch(e){}}}if(!S.soc.logo){S.soc.logo='img/logo-avenir-origin.png';S.soc.logoMark='img/logo-symbole.png'}S.products=all.filter(p=>!p._vit);if(S.mode==='shop')renderShop()}}
 async function loadProCatalog(){if(!sb||!window.AO_PRO())return;const r=await sb.from('ao_docs').select('data').eq('key','pro_catalog').maybeSingle();if(!r.error&&r.data&&Array.isArray(r.data.data)){const add=dec(r.data.data).filter(p=>!S.products.some(q=>q.id===p.id));if(add.length){if(proApplied){const k=1-proApplied/100;add.forEach(p=>p.price=Math.round(p.price*k*100)/100)}S.products.push(...add);if(S.mode==='shop')renderShop()}}}
 window.AO_SYNCM=()=>syncMembers();
 async function syncMembers(){if(!cloud.member||!sb||!rightOf('users'))return;for(const u of S.users){const m=cloud.members.find(x=>x.id===u.id);

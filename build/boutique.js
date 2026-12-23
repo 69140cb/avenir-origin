@@ -82,7 +82,7 @@ function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.le
 renderShop=function(){
  document.body.classList.add('vshop');const A=S.products.filter(shopOK),root=$('#shop');let bq=document.getElementById('bq');if(!bq){bq=document.createElement('div');bq.id='bq';bq.innerHTML='<div id="bprev"></div><nav id="bnavM" class="bnav" aria-label="Catégories"></nav><div id="bbody"></div><footer class="bfoot"></footer>';root.appendChild(bq)}
  $('#cartN').textContent=S.cart.reduce((s,l)=>s+l.qty,0);
- $('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" style="max-height:34px">`:`${S.space==='adm'?'<i></i>':''}${esc(S.soc.nom)}`;
+ $('.logo').innerHTML=S.soc.logo?`<img src="${esc(S.soc.logo)}" alt="${esc(S.soc.nom)}" >`:`${S.space==='adm'?'<i></i>':''}${esc(S.soc.nom)}`;
  bNav(A);const pp=S.pp&&A.find(p=>p.url===S.pp),home=!pp&&S.cat==='Tout'&&!S.q&&!bLieu();
  if(pp&&BF.pp!==pp.id){BF.pp=pp.id;BF.g=0}
  $('#bprev').innerHTML=VITP?'<div class="bprev"><span>Aperçu : les visiteurs ne voient pas encore ces changements.</span><button data-bpv="ok">Mettre en ligne</button><button data-bpv="no">Revenir aux réglages</button></div>':'';
