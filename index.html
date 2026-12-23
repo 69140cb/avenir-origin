@@ -1010,10 +1010,23 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <p class="est">Les sections suivent le devis quand il devient commande puis facture. Les totaux, la TVA et la facture électronique ne comptent que les articles. Les pièces fournisseurs n'ont pas de sections.</p>
 
+ <h2 id="h-logo">Logo et identité</h2>
+ <p>Réglages → Ma société → encadré <b>« Logo et identité »</b> → <b>« Changer le logo »</b>.</p>
+ <ol>
+  <li><b>📁 Choisir une image</b> (PNG, JPG, SVG), depuis l'ordinateur ou le téléphone.</li>
+  <li>Les bords vides sont coupés automatiquement. Ajustez le cadre orange avec les 4 poignées, ou déplacez-le en le faisant glisser. <b>« ✂ Recadrer automatiquement »</b> refait le calcul.</li>
+  <li><b>Fond transparent</b> (coché par défaut) : retire la couleur de fond autour du logo. Le curseur <b>Finesse</b> règle la limite si des bords restent ou si le logo s'abîme.</li>
+  <li>Onglet <b>« Symbole (icône) »</b> : cadrez seulement le signe (ex. le « A ») ; il sert d'icône de l'appli et d'onglet du navigateur.</li>
+  <li>Vérifiez les <b>aperçus</b> (en-tête de devis, boutique, icône), puis <b>« Enregistrer le logo »</b>.</li>
+ </ol>
+ <p class="est">Le logo est repris tout seul sur les pièces PDF (3 modèles), la boutique, les e-mails et la page de signature. Les anciens logos restent dans « Logos précédents » → « Remettre ». Sur iPhone, l'icône de l'écran d'accueil se met à jour quand on l'ajoute de nouveau (Partager → Sur l'écran d'accueil).</p>
+
  <h2 id="h-faq">FAQ</h2>
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Comment changer le logo de la société ?</summary><p>Réglages → Ma société → « Logo et identité » → « Changer le logo ». Recadrez, laissez « Fond transparent » coché, vérifiez les aperçus, puis « Enregistrer le logo ».</p></details>
+ <details><summary>Mon logo apparaît dans un rectangle de couleur sur les factures.</summary><p>Son fichier a un fond coloré. Rouvrez « Changer le logo » → « Retoucher le logo actuel », cochez « Fond transparent » et ajustez « Finesse ».</p></details>
  <details><summary>Comment faire des blocs « Cuisine », « Salon » avec sous-total sur un devis ?</summary><p>Fenêtre du devis → « 🏷 + Titre de section », tapez « Cuisine », ajoutez les articles, puis « Σ + Sous-total ». Recommencez pour chaque pièce. Glissez ⋮⋮ pour réordonner.</p></details>
  <details><summary>Je ne reçois pas les notifications sur mon iPhone.</summary><p>Vérifiez : appli ouverte depuis l'icône de l'écran d'accueil (pas depuis Safari), iOS 16.4 ou plus récent, et Réglages de l'iPhone → Notifications → Avenir Origin → Autoriser. Puis « Envoyer une notification d'essai ».</p></details>
  <details><summary>Comment arrêter les notifications ?</summary><p>Réglages → Ma société → « Notifications sur le téléphone » → « Désactiver sur cet appareil », ou décochez seulement certains événements.</p></details>
@@ -3392,7 +3405,7 @@ document.addEventListener('click',e=>{
  if(a==='sdsend'){return sdShare(S.sdocs.filter(d=>sdSel.has(d.id)))}
  if(a==='sdshare'){return sdShare(S.sdocs.filter(d=>d.id===v))}
  if(a==='sdopen'){return sdOpen(v)}
- if(a==='socnologo'){S.soc.logo=null;renderAdm();return}
+ if(a==='socnologo'){if(S.soc.logo){S.soc.logoHist=[{logo:S.soc.logo,mark:S.soc.logoMark||'',at:new Date().toISOString()},...(S.soc.logoHist||[])].slice(0,6)}S.soc.logo=null;S.soc.logoMark='';renderAdm();return}
  if(a==='login'){const u=S.users.find(x=>x.id===n);S.me=n;u.last=new Date();S.cur={u:n,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);S.mode='adm';S.dd=null;render();scrollTo(0,0);return toast('Connecté : '+u.name+' ('+u.role+')')}
  if(a==='utile'){const u=me();if(!u){S.mode='adm';return render()}return open(`<h2>${esc(u.name)}</h2><p>${esc(u.email)}<br>Rôle : <b>${esc(RL(u.role))}</b> · ${esc((S.roles[u.role]||{}).desc||'')}</p><div class="row"><button data-act="mypw">Changer mon mot de passe</button><button class="pri" data-act="logout">Se déconnecter</button></div>`)}
  if(a==='logout'){jrTouch();S.cur=null;S.me=null;S.pwChange=false;close();S.mode='adm';render();return toast('Déconnecté')}
@@ -3660,6 +3673,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+ 'Changer le logo':'Nouveau logo : recadrage, fond transparent, symbole pour l’icône, aperçus',
+ '✂ Recadrer automatiquement':'Coupe les bords vides autour du logo',
  '🏷 + Titre de section':'Ligne seule, sans quantité ni prix (ex. Cuisine), pour faire des blocs',
  'Σ + Sous-total':'Somme automatique des articles depuis le titre de section précédent',
  '🔔 Activer les notifications sur cet appareil':'Le téléphone ou l’ordinateur sonne à chaque devis signé, commande, paiement…',
@@ -4088,7 +4103,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 const HQ={
  dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
  users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
- soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces','#h-push'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
+ soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-logo','#h-pieces','#h-push'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
  ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
  ctc:{t:'Contacts',s:['#h-tiers','#h-acces'],k:['contact','invit','compte','particulier']},
  vdev:{t:'Devis clients',s:['#h-sections','#h-signature','#h-pieces','#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
@@ -4582,6 +4597,76 @@ window.addEventListener('change',async e=>{const t=e.target;if(!t.matches)return
  if(t.matches('[data-refup]')&&t.files[0]){e.stopImmediatePropagation();const k=t.dataset.refup,f=t.files[0],n=(($('#refN')||{}).value||'').trim()||f.name.replace(/\.[^.]+$/,'');t.value='';if(!window.AO_VPUT)return toast('Disponible sur le site en ligne, connecté');
   try{const url=await window.AO_VPUT(f,'logo-'+n);const V=vitCfg();if(!Array.isArray(V[k]))V[k]=logoList(k).map(r=>({...r}));V[k].push({n,img:url});if(typeof saveSoon==='function')saveSoon();toast('Logo ajouté');refsDlg(k)}catch(x){toast('Envoi impossible : '+(x.message||''))}}},true);
 
+/* ===== LOGO ET IDENTITÉ : changer le logo, recadrage auto + manuel, fond transparent, logo complet + symbole, aperçus, historique ===== */
+const LG={src:null,proc:null,W:0,H:0,mode:'full',crop:{full:null,mark:null},transp:true,tol:14,name:'logo',busy:false};
+const lgBG=c=>{const x=c.getContext('2d'),W=c.width,H=c.height,P=[[2,2],[W-3,2],[2,H-3],[W-3,H-3]].map(([a,b])=>x.getImageData(a,b,1,1).data);const m=k=>P.map(p=>p[k]).sort((a,b)=>a-b)[1];return[m(0),m(1),m(2),Math.min(...P.map(p=>p[3]))]};
+function lgProcess(){const s=LG.src,c=document.createElement('canvas');c.width=s.width;c.height=s.height;const x=c.getContext('2d');x.drawImage(s,0,0);
+ if(LG.transp){const bg=lgBG(s);if(bg[3]>200){const im=x.getImageData(0,0,c.width,c.height),d=im.data,lo=LG.tol,hi=LG.tol+28;
+  for(let i=0;i<d.length;i+=4){const dr=d[i]-bg[0],dg=d[i+1]-bg[1],db=d[i+2]-bg[2],dist=Math.sqrt(dr*dr+dg*dg+db*db);let a=dist<=lo?0:dist>=hi?1:(dist-lo)/(hi-lo);a*=d[i+3]/255;
+   if(a<1&&a>0.01){d[i]=Math.max(0,Math.min(255,(d[i]-bg[0]*(1-a))/a));d[i+1]=Math.max(0,Math.min(255,(d[i+1]-bg[1]*(1-a))/a));d[i+2]=Math.max(0,Math.min(255,(d[i+2]-bg[2]*(1-a))/a))}d[i+3]=Math.round(a*255)}x.putImageData(im,0,0)}}
+ LG.proc=c}
+function lgTrim(area){const c=LG.proc,x=c.getContext('2d'),A=area||{x:0,y:0,w:c.width,h:c.height},d=x.getImageData(A.x,A.y,A.w,A.h).data,bg=LG.transp?null:lgBG(LG.src);let x0=A.w,y0=A.h,x1=-1,y1=-1;
+ for(let y=0;y<A.h;y+=2)for(let i=0;i<A.w;i+=2){const k=(y*A.w+i)*4;let on;if(bg){const dr=d[k]-bg[0],dg=d[k+1]-bg[1],db=d[k+2]-bg[2];on=dr*dr+dg*dg+db*db>LG.tol*LG.tol*2.2}else on=d[k+3]>20;if(on){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(x1<0)return{...A};const p=Math.round(Math.max(x1-x0,y1-y0)*.025),bx0=Math.max(0,A.x+x0-p),by0=Math.max(0,A.y+y0-p),bx1=Math.min(c.width,A.x+x1+p+2),by1=Math.min(c.height,A.y+y1+p+2);return{x:bx0,y:by0,w:bx1-bx0,h:by1-by0}}
+function lgOut(mode,maxW){const r=LG.crop[mode],c=document.createElement('canvas');if(mode==='mark'){const z=maxW||512,s=Math.max(r.w,r.h),k=z*.94/s;c.width=c.height=z;c.getContext('2d').drawImage(LG.proc,r.x,r.y,r.w,r.h,(z-r.w*k)/2,(z-r.h*k)/2,r.w*k,r.h*k)}
+ else{const k=Math.min(1,(maxW||1400)/r.w);c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);c.getContext('2d').drawImage(LG.proc,r.x,r.y,r.w,r.h,0,0,c.width,c.height)}return c}
+const lgBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function lgLoad(src){let bm;if(src instanceof Blob)bm=await createImageBitmap(src);else{const im=new Image();im.crossOrigin='anonymous';im.src=src;await im.decode();bm=im}
+ const W0=bm.width||bm.naturalWidth,H0=bm.height||bm.naturalHeight,k=Math.min(1,2000/Math.max(W0,H0)),c=document.createElement('canvas');c.width=Math.round(W0*k);c.height=Math.round(H0*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);LG.src=c;LG.W=c.width;LG.H=c.height;lgProcess();
+ LG.crop.full=lgTrim();const top=lgTrim({x:0,y:0,w:c.width,h:Math.round(c.height*.57)});LG.crop.mark=top}
+function lgOpen(){open(`<h2>Logo et identité</h2><p class="sub">Choisissez une image (PNG, JPG ou SVG). Les bords vides sont coupés automatiquement ; ajustez le cadre avec les poignées si besoin.</p>
+ <div class="row" style="flex-wrap:wrap;gap:8px;margin:0 0 10px"><label class="btn pri">📁 Choisir une image<input type="file" id="lgFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="vh"></label>${S.soc.logo?'<button data-lg="cur">Retoucher le logo actuel</button>':''}</div>
+ <div id="lgEd"><p class="est">Aucune image choisie.</p></div>`);$('#dlg').classList.add('wide')}
+function lgDraw(){const e=document.getElementById('lgEd');if(!e||!LG.src)return;const r=LG.crop[LG.mode];
+ e.innerHTML=`<div class="row" style="gap:6px;margin:0 0 8px;flex-wrap:wrap">${[['full','Logo complet'],['mark','Symbole (icône)']].map(([k,v])=>`<button data-lgm="${k}" class="${LG.mode===k?'pri':''}" style="min-height:38px">${v}</button>`).join('')}<button data-lg="auto" style="min-height:38px">✂ Recadrer automatiquement</button></div>
+ <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start"><div style="flex:1 1 420px;min-width:280px"><div id="lgStage" style="position:relative;width:100%;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/18px 18px;touch-action:none"><canvas id="lgCv" style="display:block;width:100%;height:auto"></canvas><div id="lgBox" style="position:absolute;border:2px solid var(--acc);box-shadow:0 0 0 9999px rgba(0,0,0,.35);cursor:move">${['nw','ne','sw','se'].map(h=>`<span data-lgh="${h}" style="position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--acc);${h[0]==='n'?'top':'bottom'}:-12px;${h[1]==='w'?'left':'right'}:-12px;cursor:${h==='nw'||h==='se'?'nwse':'nesw'}-resize"></span>`).join('')}</div></div>
+ <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="lgTr" style="width:20px;height:20px;flex:none;margin:0" ${LG.transp?'checked':''}><span>Fond transparent (retire la couleur de fond autour du logo)</span></label>
+ ${LG.transp?`<label style="display:flex;gap:10px;align-items:center;margin:6px 0 0"><span class="est">Finesse</span><input type="range" id="lgTol" min="4" max="60" value="${LG.tol}" style="flex:1"></label>`:''}</div>
+ <div style="flex:0 1 300px;min-width:240px"><p class="est" style="margin:0 0 6px">Aperçus</p><div class="lines" id="lgPrev"></div></div></div>
+ <div class="row" style="margin-top:14px"><button class="pri" data-lg="save">Enregistrer le logo</button><button data-act="close">Annuler</button><span class="est" id="lgMsg"></span></div>`;
+ const cv=document.getElementById('lgCv');cv.width=LG.proc.width;cv.height=LG.proc.height;cv.getContext('2d').drawImage(LG.proc,0,0);lgBoxPos();lgPrev()}
+function lgBoxPos(){const b=document.getElementById('lgBox'),cv=document.getElementById('lgCv');if(!b||!cv)return;const k=cv.clientWidth/LG.W,r=LG.crop[LG.mode];Object.assign(b.style,{left:r.x*k+'px',top:r.y*k+'px',width:r.w*k+'px',height:r.h*k+'px'})}
+let LGP=null;function lgPrev(){clearTimeout(LGP);LGP=setTimeout(()=>{const P=document.getElementById('lgPrev');if(!P)return;const f=lgOut('full',600).toDataURL('image/png'),m=lgOut('mark',192).toDataURL('image/png');
+ P.innerHTML=`<div style="display:block;padding:10px"><small class="est">En-tête de devis</small><div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:4px"><img src="${f}" alt="" style="height:38px;max-width:150px;object-fit:contain"><span style="font-family:Georgia,serif;font-size:22px">Devis</span></div></div>
+ <div style="display:block;padding:10px"><small class="est">Haut de la boutique</small><div style="background:#FAF6EF;border-radius:8px;padding:8px 10px;margin-top:4px"><img src="${f}" alt="" style="height:30px;max-width:150px;object-fit:contain"></div></div>
+ <div style="display:block;padding:10px"><small class="est">Icône de l'appli · onglet</small><div style="display:flex;gap:12px;align-items:center;margin-top:4px"><span style="width:60px;height:60px;border-radius:14px;background:#FAF6EF;border:1px solid var(--line);display:flex;align-items:center;justify-content:center"><img src="${m}" alt="" style="width:50px;height:50px"></span><span style="width:60px;height:60px;border-radius:14px;background:#2b2622;display:flex;align-items:center;justify-content:center"><img src="${m}" alt="" style="width:50px;height:50px"></span><img src="${m}" alt="" style="width:18px;height:18px;border:1px solid var(--line);border-radius:4px;background:#fff"></div></div>`},120)}
+window.addEventListener('change',async e=>{const t=e.target;if(!t)return;
+ if(t.id==='lgFile'&&t.files[0]){e.stopImmediatePropagation();const f=t.files[0];LG.name=f.name.replace(/\.[^.]+$/,'');t.value='';try{await lgLoad(f);LG.mode='full';lgDraw()}catch(x){toast('Image illisible')}}
+ if(t.id==='lgTr'){LG.transp=t.checked;lgProcess();lgDraw()}
+ if(t.id==='soclogo'&&t.files&&t.files[0]){e.stopImmediatePropagation();const f=t.files[0];t.value='';lgOpen();LG.name=f.name.replace(/\.[^.]+$/,'');try{await lgLoad(f);LG.mode='full';lgDraw()}catch(x){toast('Image illisible')}}},true);
+window.addEventListener('input',e=>{if(e.target&&e.target.id==='lgTol'){LG.tol=+e.target.value;clearTimeout(LG.tt);LG.tt=setTimeout(()=>{lgProcess();const cv=document.getElementById('lgCv');if(cv)cv.getContext('2d').clearRect(0,0,cv.width,cv.height),cv.getContext('2d').drawImage(LG.proc,0,0);lgPrev()},150)}},true);
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-lg],[data-lgm]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(b.dataset.lgm){LG.mode=b.dataset.lgm;return lgDraw()}const a=b.dataset.lg;
+ if(a==='open')return lgOpen();
+ if(a==='cur'){try{await lgLoad(S.soc.logo);LG.mode='full';lgDraw()}catch(x){toast('Logo actuel illisible ici : choisissez le fichier')}return}
+ if(a==='auto'){LG.crop[LG.mode]=LG.mode==='mark'?lgTrim(LG.crop.mark):lgTrim();lgBoxPos();return lgPrev()}
+ if(a==='undo'){const h=(S.soc.logoHist||[])[+b.dataset.v];if(!h)return;S.soc.logoHist.splice(+b.dataset.v,1);S.soc.logoHist.unshift({logo:S.soc.logo,mark:S.soc.logoMark,at:new Date().toISOString()});S.soc.logo=h.logo;S.soc.logoMark=h.mark||'';saveSoon();lgFavicon();renderAdm();return toast('Logo précédent remis')}
+ if(a==='save'){if(LG.busy)return;const m=document.getElementById('lgMsg');if(!window.AO_VPUT){m.textContent='Disponible sur le site en ligne, connecté.';return}LG.busy=true;b.disabled=true;m.textContent='Enregistrement…';
+  try{const st=Date.now().toString(36),u1=await window.AO_VPUT(await lgBlob(lgOut('full',1400)),'logo-'+st+'.png'),u2=await window.AO_VPUT(await lgBlob(lgOut('mark',512)),'logo-symbole-'+st+'.png');
+   const H=S.soc.logoHist||(S.soc.logoHist=[]);if(S.soc.logo)H.unshift({logo:S.soc.logo,mark:S.soc.logoMark||'',at:new Date().toISOString()});S.soc.logoHist=H.slice(0,6);
+   S.soc.logo=u1;S.soc.logoMark=u2;saveSoon();lgFavicon();close();renderAdm();toast('Nouveau logo enregistré : il est repris sur les pièces, la boutique et les e-mails')}
+  catch(x){m.textContent='Envoi impossible : '+(x.message||x);b.disabled=false}finally{LG.busy=false}}},true);
+/* poignées et déplacement du cadre */
+let LGD=null;
+document.addEventListener('pointerdown',e=>{const box=e.target.closest&&e.target.closest('#lgBox');if(!box)return;e.preventDefault();const cv=document.getElementById('lgCv'),k=cv.clientWidth/LG.W;LGD={h:e.target.dataset.lgh||'move',sx:e.clientX,sy:e.clientY,r:{...LG.crop[LG.mode]},k};try{box.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!LGD)return;e.preventDefault();const dx=(e.clientX-LGD.sx)/LGD.k,dy=(e.clientY-LGD.sy)/LGD.k,o=LGD.r,r={...o},mn=20;
+ if(LGD.h==='move'){r.x=Math.min(Math.max(0,o.x+dx),LG.W-o.w);r.y=Math.min(Math.max(0,o.y+dy),LG.H-o.h)}
+ else{if(LGD.h.includes('w')){r.x=Math.min(Math.max(0,o.x+dx),o.x+o.w-mn);r.w=o.x+o.w-r.x}if(LGD.h.includes('e'))r.w=Math.min(Math.max(mn,o.w+dx),LG.W-o.x);if(LGD.h.includes('n')){r.y=Math.min(Math.max(0,o.y+dy),o.y+o.h-mn);r.h=o.y+o.h-r.y}if(LGD.h.includes('s'))r.h=Math.min(Math.max(mn,o.h+dy),LG.H-o.y)}
+ LG.crop[LG.mode]={x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.w),h:Math.round(r.h)};lgBoxPos();lgPrev()});
+document.addEventListener('pointerup',()=>{LGD=null});
+window.addEventListener('resize',()=>lgBoxPos());
+/* icône de l'onglet et de l'écran d'accueil = symbole */
+function lgFavicon(){const m=S.soc.logoMark;if(!m)return;[['icon','image/png'],['apple-touch-icon','']].forEach(([rel,ty])=>{let l=document.querySelector(`link[rel="${rel}"]`);if(!l){l=document.createElement('link');l.rel=rel;document.head.appendChild(l)}if(ty)l.type=ty;l.href=m})}
+setTimeout(lgFavicon,1500);
+/* encadré dans Réglages → Ma société */
+function lgBoxHtml(){const s=S.soc,H=s.logoHist||[];return`<h3 style="font-size:18px;margin:16px 0 6px">Logo et identité</h3><div class="box" id="lgSoc" style="margin:0 0 8px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+ ${s.logo?`<img src="${esc(s.logo)}" alt="Logo actuel" style="max-height:70px;max-width:220px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px">`:'<span class="est">Aucun logo : un monogramme aux initiales est utilisé.</span>'}
+ ${s.logoMark?`<img src="${esc(s.logoMark)}" alt="Symbole" style="width:54px;height:54px;border-radius:12px;background:#FAF6EF;border:1px solid var(--line);padding:4px">`:''}
+ <span class="row" style="margin:0;gap:8px;flex-wrap:wrap"><button class="pri" data-lg="open">${s.logo?'Changer le logo':'Ajouter le logo'}</button>${s.logo?'<button data-act="socnologo">Retirer</button>':''}</span></div>
+ <p class="est" style="margin:8px 0 0">Repris partout : pièces PDF, boutique, e-mails, page de signature, icône de l'appli et onglet du navigateur.</p>
+ ${H.length?`<details style="margin-top:8px"><summary>Logos précédents (${H.length})</summary><div class="row" style="flex-wrap:wrap;gap:10px;margin-top:8px">${H.map((h,i)=>`<span style="display:flex;flex-direction:column;gap:4px;align-items:center"><img src="${esc(h.logo)}" alt="" style="max-height:40px;max-width:120px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px;padding:3px"><button data-lg="undo" data-v="${i}" style="min-height:32px">Remettre</button></span>`).join('')}</div></details>`:''}</div>`}
+{const _ra5=renderAdm;renderAdm=function(){const r=_ra5.apply(this,arguments);try{const inp=document.getElementById('soclogo');if(inp&&!document.getElementById('lgSoc')){const row=inp.closest('.row'),h3=row&&row.previousElementSibling;if(row){row.insertAdjacentHTML('afterend',lgBoxHtml());row.remove();if(h3&&/^Logo$/.test(h3.textContent.trim()))h3.remove()}}}catch(e){console.warn(e)}return r}}
+
 /* ===== CHARTE GRAPHIQUE DES PIÈCES : 3 modèles (Classique, Élégant, Catalogue), photos des produits, économe en encre (aucun aplat sombre) ===== */
 const DS_TPL={classique:'Classique',elegant:'Élégant',catalogue:'Catalogue'};
 const DS_KIND={devis:'Devis',commande:'Bons de commande',facture:'Factures et avoirs',achat:'Demandes de prix et commandes fournisseurs'};
@@ -4596,7 +4681,7 @@ const dsPhOf=d=>typeof d.ph==='boolean'?d.ph:!!dsCfg().ph[dsKey(d)];
 {const _ao=aDocOut;aDocOut=function(d){const o=_ao(d);o.tpl=d.tpl||'';if(typeof d.ph==='boolean')o.ph=d.ph;return o}}
 /* images : réduites (240 px, JPEG) pour garder des PDF légers */
 const DS_IMG=new Map();
-function dsImg(url,sq){if(!url)return Promise.resolve(null);const k=(sq?'s:':'l:')+url;if(DS_IMG.has(k))return DS_IMG.get(k);
+function dsImg(url,sq){if(!url)return Promise.resolve(null);try{const u=new URL(url,location.href);if(/(^|\.)avenir-origin\.com$/.test(u.hostname)&&u.hostname!==location.hostname)url=u.pathname.replace(/^\//,'')}catch(e){}const k=(sq?'s:':'l:')+url;if(DS_IMG.has(k))return DS_IMG.get(k);
  const pr=(async()=>{try{let bm;if(/^data:/.test(url)){const im=new Image();im.src=url;await im.decode();bm=im}else{const r=await fetch(url,{mode:'cors'});if(!r.ok)return null;bm=await createImageBitmap(await r.blob())}
   const W0=bm.width||bm.naturalWidth,H0=bm.height||bm.naturalHeight;if(!W0||!H0)return null;const c=document.createElement('canvas'),x=c.getContext('2d');
   if(sq){const z=240;c.width=c.height=z;x.fillStyle='#fff';x.fillRect(0,0,z,z);const f=Math.min(z/W0,z/H0)*.9,w=W0*f,h=H0*f;x.drawImage(bm,(z-w)/2,(z-h)/2,w,h)}
