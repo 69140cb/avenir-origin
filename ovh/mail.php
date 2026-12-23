@@ -8,7 +8,7 @@ header('X-Robots-Tag: noindex');
 function out($a, $c = 200) { http_response_code($c); echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(['ok' => false, 'error' => 'POST attendu'], 405);
 @include __DIR__ . '/ao-config.php';
-if (!defined('AO_RELAY_SECRET') || strlen(AO_RELAY_SECRET) < 24) out(['ok' => false, 'error' => 'relais non configuré'], 503);
+if (!defined('AO_RELAY_SECRET') || strlen(AO_RELAY_SECRET) < 16) out(['ok' => false, 'error' => 'relais non configuré'], 503);
 $raw = file_get_contents('php://input');
 if (strlen($raw) > 900000) out(['ok' => false, 'error' => 'trop lourd'], 413);
 $sig = isset($_SERVER['HTTP_X_AO_SIGN']) ? $_SERVER['HTTP_X_AO_SIGN'] : '';
