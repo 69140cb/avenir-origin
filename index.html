@@ -276,7 +276,7 @@ details{border:0;background:var(--bg);box-shadow:var(--sh);border-radius:12px}
 .low{white-space:nowrap}
 @media(min-width:601px){.hero svg{max-height:300px}}
 body:not(.space-adm) .sw,body:not(.space-adm) #rgLink,body:not(.space-adm) #uTile{display:none!important}
-body.space-adm .logo::after{content:"Gestion";font-size:12px;font-weight:600;color:var(--mute);background:var(--panel);border-radius:6px;padding:2px 8px;margin-left:2px}
+
 .lgbox{max-width:420px;margin:7vh auto 0;background:var(--bg);border-radius:20px;box-shadow:var(--sh2);padding:30px 28px}
 .lgbox h2{font-size:24px;margin:10px 0 4px}.lgbox .row{margin-top:10px}.lgbox .ic{width:22px;height:22px}
 .lgk{width:44px;height:44px;border-radius:12px;background:var(--panel);display:grid;place-items:center}
@@ -825,7 +825,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li>Les <b>Réglages</b> (ma société, facturation, numérotation, mots-clés des tickets…) s'ouvrent tout repliés : cliquez sur le titre d'une section pour la déplier, à nouveau pour la replier. Ils sont dans le menu de gauche, groupe <span class="kbd">Pilotage</span>, juste sous <span class="kbd">Utilisateurs & droits</span> (et toujours via le bouton en haut à droite).</li>
   <li>À plusieurs en même temps : travaillez normalement. Le badge en haut indique « Enregistré » (ou « fusionné avec un collègue ») ; les modifications des autres arrivent seules en 15 secondes. Pour l'historique : <span class="kbd">Utilisateurs & droits</span> → <span class="kbd">Ouvrir le journal</span>.</li>
   <li>Sauvegardes : automatiques chaque nuit vers 3 h. <span class="kbd">Utilisateurs & droits</span> → <span class="kbd">Ouvrir les sauvegardes</span> pour en faire une à la main, la télécharger en Excel ou restaurer une rubrique (Président).</li>
-  <li><b>Une seule porte d'entrée</b> : tout le monde se connecte par le bouton <span class="kbd">Se connecter</span> de la boutique. Un client arrive dans <span class="kbd">Mon compte</span> ; un membre de l'équipe voit en plus les boutons <span class="kbd">Gestion</span> et <span class="kbd">Aide</span>. Accès direct à la gestion : l'adresse de la boutique suivie de <span class="kbd">#gestion</span>.</li>
+  <li><b>Une seule porte d'entrée</b> : tout le monde se connecte par le bouton <span class="kbd">Se connecter</span> de la boutique. Un client arrive dans <span class="kbd">Mon compte</span> ; un membre de l'équipe voit en plus les boutons <span class="kbd">Gestion</span> et <span class="kbd">Aide</span> ; un clic sur le logo ramène toujours au tableau de bord de la gestion. Accès direct à la gestion : l'adresse de la boutique suivie de <span class="kbd">#gestion</span>.</li>
   <li>Écran de connexion : <b>e-mail + mot de passe</b>. Première ouverture : le dirigeant crée son mot de passe. Ensuite il crée l'accès de chaque personne avec un <b>mot de passe provisoire</b>, que la personne remplace à sa première connexion (12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial). Après 5 erreurs, le compte est bloqué 15 minutes ; déconnexion automatique après 30 minutes sans activité.</li>
   <li>Une fois connecté, seuls vos modules apparaissent dans le menu de gauche. Un module en <b>lecture</b> affiche un bandeau « Lecture seule » et ses boutons de modification sont grisés.</li>
   <li>Les rôles sans le droit « prix d'achat et marges » ne voient ni les prix d'achat, ni les marges (catalogue, tableau de bord).</li>
@@ -3803,7 +3803,7 @@ const TIPS={
 'Fiche client':'Ouvre la fiche complète du client',
 'Garder comme modèle':'Enregistre ce contenu comme modèle réutilisable',
 "Garder la photo d'origine":'Garde la photo telle quelle, sans recadrage',
-'Gestion':'Ouvre la gestion (ventes, achats, stock, compta)',
+'Gestion':'Ouvre la gestion (ventes, achats, stock, compta). Le logo y ramène aussi.',
 'Générer les bons de commande':'Prépare un bon de commande par fournisseur pour les produits sous le seuil de stock',
 'Ignorer':"Laisse cet élément de côté sans l'importer",
 'Importer':'Importe le fichier choisi',
@@ -3969,7 +3969,7 @@ const TIPRX=[[/^Tous \d+ à justifier/,'Affiche les lignes de tous vos comptes']
 (function(){const st=document.createElement('style');st.textContent='.logo{cursor:pointer}';document.head.appendChild(st);
  const lg=()=>{const l=document.querySelector('.logo');if(l&&!l.dataset.home){l.dataset.home='1';l.setAttribute('role','link');l.tabIndex=0;l.title=''}};lg();setInterval(lg,1500);
  const go=e=>{const l=e.target.closest&&e.target.closest('.logo');if(!l)return;if(e.type==='keydown'&&e.key!=='Enter')return;e.preventDefault();
-  if(S.mode==='shop'){S.pp=null;S.cat='Tout';S.q='';if(location.hash)history.pushState(null,'',location.pathname+location.search);render()}else{S.tab='dash';render()}scrollTo(0,0)};
+  if(S.space==='adm'&&S.mode!=='adm'){S.mode='adm';S.tab='dash';close();render();scrollTo(0,0);return}if(S.mode==='shop'){S.pp=null;S.cat='Tout';S.q='';if(location.hash)history.pushState(null,'',location.pathname+location.search);render()}else{S.tab='dash';render()}scrollTo(0,0)};
  document.addEventListener('click',go);document.addEventListener('keydown',go)})();
 /* Fiche produit façon PrestaShop : 5 onglets + cases En vente / En achat / À la une */
 const PSH={id:null,tab:'ess',d:null};
