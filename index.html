@@ -4630,31 +4630,31 @@ async function docPDF(d){window.DS_BOX=null;
   drw(T);pdf.setLineWidth(.45);pdf.roundedRect(x,y0,12,12,2.2,2.2,'S');F('bold',10.5,T);tx(String(s.nom||'AO').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),x+6,y0+7.7,{align:'center'});
   F('bold',10.5,K);pdf.text(pT(String(s.nom||'').toUpperCase()),x+15,y0+5.2,{charSpace:.6});F('normal',7.6,G);tx(s.slogan||'Distribution de matériel d\'éclairage',x+15,y0+9.6);return x+15}
  function contHead(){F('bold',8,G);tx(word+' '+num+' (suite)',W-M,14,{align:'right'});if(!logo){F('bold',8,T);pdf.text(pT(String(s.nom||'').toUpperCase()),M,14,{charSpace:.5})}drw(L);pdf.setLineWidth(.3);pdf.line(M,17,W-M,17);return 24}
- function need(h,onNew,lim){if(y+h<=(lim||BOT))return false;pdf.addPage();y=contHead();if(onNew)onNew();return true}
+ const PGTOP={};function need(h,onNew,lim){if(y+h<=(lim||BOT))return false;pdf.addPage();y=contHead();if(onNew)onNew();PGTOP[pdf.getCurrentPageInfo().pageNumber]=y-4;return true}
  function boxes(y0){const cw=(W-2*M-8)/3,data=[[clientLab,c.name,cliLines],['De',(s.nom||'')+(s.forme?' '+s.forme:''),socLines],['Détails','',meta]];
   const hs=data.map(([,n,ls])=>(n?5:0)+ls.reduce((a,l)=>a+wr(l,cw-8).length*4.2,0)+10),h=Math.max(...hs,26);
   data.forEach(([l,n,ls],i)=>{const x=M+i*(cw+4);fil(B);pdf.roundedRect(x,y0,cw,h,2.5,2.5,'F');lab(l,x+4,y0+5.5);let yy=y0+10.5;if(n){F('bold',9,K);const nl=wr(n,cw-8);pdf.text(nl,x+4,yy);yy+=nl.length*4.3}F('normal',8.4,K);ls.forEach(q=>{const ql=wr(q,cw-8);pdf.text(ql,x+4,yy);yy+=ql.length*4.2})});return y0+h}
  /* sections : titres et sous-totaux (devis, commandes, factures clients) */
  const dsSeq=()=>Array.isArray(d.blocks)&&d.blocks.some(b=>b.kind)?d.blocks:lines.map((l,i)=>({li:i}));
  let FR=null;const pgNo=()=>pdf.getCurrentPageInfo().pageNumber;
- function closeFrame(){if(!FR)return;const p2=pgNo();for(let pp=FR.p;pp<=p2;pp++){pdf.setPage(pp);const y0=pp===FR.p?FR.y:20,y1=pp===p2?y-1:BOT+3;drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M-3,y0,W-2*M+6,Math.max(6,y1-y0),3,3,'S')}pdf.setPage(p2);FR=null;y+=4}
- function secTitle(b,head){closeFrame();need(26,head);FR={p:pgNo(),y:y-1};y+=3.5;F('bold',7.4,T);spc(String(b.name||'').toUpperCase(),M,y+1.2,.9);const tw=pdf.getTextWidth(pT(String(b.name||'').toUpperCase()))+.9*Math.max(0,String(b.name||'').length-1);drw(L);pdf.setLineWidth(.15);pdf.line(M+tw+3,y+.2,W-M,y+.2);y+=7}
+ function closeFrame(){if(!FR)return;const p2=pgNo();for(let pp=FR.p;pp<=p2;pp++){pdf.setPage(pp);const y0=pp===FR.p?FR.y:(PGTOP[pp]||20),y1=pp===p2?y-1:BOT+3;drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M-3,y0,W-2*M+6,Math.max(6,y1-y0),3,3,'S')}pdf.setPage(p2);FR=null;y+=4}
+ function secTitle(b,head,min){closeFrame();need(min||26,head);FR={p:pgNo(),y:y-1};y+=3.5;F('bold',7.4,T);spc(String(b.name||'').toUpperCase(),M,y+1.2,.9);const tw=pdf.getTextWidth(pT(String(b.name||'').toUpperCase()))+.9*Math.max(0,String(b.name||'').length-1);drw(L);pdf.setLineWidth(.15);pdf.line(M+tw+3,y+.2,W-M,y+.2);y+=7}
  function subLine(b){need(10);y+=2.2;F('italic',8.6,G);tx(b.name||'Sous-total',W-M-36,y,{align:'right'});F('bold',9.2,K);tx(pM(b.amount)+' HT',W-M,y,{align:'right'});y+=4.5;closeFrame()}
  /* tableau des lignes (Classique et Élégant) */
- function table(style){const pw=ph?(style==='elegant'?22:17):0,x0=M+(pw?pw+4:1.5),cq=W-M-62,cp=W-M-36,ct=W-M-24,cT=W-M,dw=cq-x0-12;
+ function table(style){const pw=ph?(style==='elegant'?16:14):0,x0=M+(pw?pw+4:1.5),cq=W-M-62,cp=W-M-36,ct=W-M-24,cT=W-M,dw=cq-x0-12;
   const head=()=>{if(style==='elegant'){F('normal',6.6,G);[['Produit',x0,'left'],['Qté',cq,'right'],['Prix HT',cp,'right'],multiTVA?['TVA',ct,'right']:null,['Total HT',cT,'right']].filter(Boolean).forEach(([a,xx,al])=>spc(a.toUpperCase(),xx,y,.4,{align:al}));drw(D);pdf.setLineWidth(.5);pdf.line(M,y+2.2,W-M,y+2.2);y+=7}
    else{F('bold',8,G);[['Désignation',x0,'left'],['Qté',cq,'right'],['PU HT',cp,'right'],['TVA',ct,'right'],['Total HT',cT,'right']].forEach(([a,xx,al])=>tx(a,xx,y,{align:al}));drw(D);pdf.setLineWidth(.45);pdf.line(M,y+2,W-M,y+2);y+=7}};
   head();
-  const row=(l,i)=>{F('bold',style==='elegant'?9.2:9,K);const nl=wr(l.name,dw);const sub=l.ref?(style==='elegant'?'Réf. '+l.ref:l.ref):'';const th=nl.length*4.2+(sub?4:0),hp=pw&&imgs[i]?pw:0,rh=Math.max(th,hp)+(style==='elegant'?5:3.2);
-   need(rh,head);const yc=y+(hp>th?(hp-th)/2:0)+1;
+  const row=(l,i,tail)=>{F('bold',style==='elegant'?9.2:9,K);const nl=wr(l.name,dw);const sub=l.ref?(style==='elegant'?'Réf. '+l.ref:l.ref):'';const th=nl.length*4.2+(sub?4:0),hp=pw&&imgs[i]?pw:0,rh=Math.max(th,hp)+(style==='elegant'?5:3.2);
+   need(rh+(tail||0),head);const yc=y+(hp>th?(hp-th)/2:0)+1;
    if(hp){pdf.addImage(imgs[i].data,'JPEG',M,y-1.5,pw,pw);drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M,y-1.5,pw,pw,2,2,'S')}
    F(style==='elegant'?'bold':'normal',style==='elegant'?9.2:9,K);pdf.text(nl,x0,yc+1.5);if(sub){F('normal',7.4,G);tx(sub,x0,yc+1.5+nl.length*4.2)}
    const ym=y+(hp?hp/2:th/2)+0.5;F('normal',9,K);tx(String(l.qty).replace('.',','),cq,ym,{align:'right'});tx(pM(l.pu),cp,ym,{align:'right'});if(style!=='elegant'||multiTVA)tx(String(l.taux??20).replace('.',',')+' %',ct,ym,{align:'right'});F(style==='elegant'?'bold':'normal',9,K);tx(pM(l.qty*l.pu),cT,ym,{align:'right'});
    y+=rh;drw(L);pdf.setLineWidth(.25);pdf.line(M,y-2,W-M,y-2)};
-  dsSeq().forEach(b=>{if(b.li!=null)return row(lines[b.li],b.li);if(b.kind==='sec')return secTitle(b,head);if(b.kind==='sub')return subLine(b)});closeFrame()}
+  const SQ=dsSeq();SQ.forEach((b,k)=>{if(b.li!=null)return row(lines[b.li],b.li,SQ[k+1]&&SQ[k+1].kind==='sub'?12:0);if(b.kind==='sec')return secTitle(b,head);if(b.kind==='sub')return subLine(b)});closeFrame()}
  /* cartes produits (Catalogue) */
  function cards(){const seq=dsSeq();if(!seq.some(b=>b.kind))return cardsFor(lines.map((l,i)=>i));let cur=[];const flush=()=>{if(cur.length)cardsFor(cur);cur=[]};
-  seq.forEach(b=>{if(b.li!=null)cur.push(b.li);else{flush();if(b.kind==='sec')secTitle(b);else subLine(b)}});flush();closeFrame()}
+  seq.forEach(b=>{if(b.li!=null)cur.push(b.li);else{flush();if(b.kind==='sec')secTitle(b,null,ph?72:26);else subLine(b)}});flush();closeFrame()}
  function cardsFor(ids){const all=ids.map(i=>[lines[i],i]),withPh=ph?all.filter(([l,i])=>imgs[i]):[],rest=all.filter(([l,i])=>!withPh.some(z=>z[1]===i)),cw=(W-2*M-5)/2,ch=53;
   for(let k=0;k<withPh.length;k+=2){need(ch+5);[withPh[k],withPh[k+1]].forEach((it,j)=>{if(!it)return;const[l,i]=it,x=M+j*(cw+5);drw(L);pdf.setLineWidth(.3);pdf.roundedRect(x,y,cw,ch,3,3,'S');fil(B);pdf.rect(x+.2,y+.2,cw-.4,26,'F');
     const iz=23;pdf.addImage(imgs[i].data,'JPEG',x+(cw-iz)/2,y+1.5,iz,iz);const q='× '+String(l.qty).replace('.',',');F('bold',8,T);const qw=pdf.getTextWidth(q)+5;fil([255,255,255]);drw(T);pdf.roundedRect(x+cw-qw-3,y+3,qw,5.6,2.8,2.8,'FD');tx(q,x+cw-3-qw/2,y+6.9,{align:'center'});
