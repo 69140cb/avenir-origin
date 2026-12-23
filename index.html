@@ -507,7 +507,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Quand</td><td>Client ou fournisseur qui ne travaille plus avec vous</td><td>Fiche créée par erreur ou en double, sans aucun document</td></tr>
   <tr><td>Listes Entreprises / Contacts</td><td>Masquée · case « Afficher les fiches en sommeil » · étiquette grise</td><td>Effacée</td></tr>
   <tr><td>Nouveaux devis, commandes, factures, demandes de prix</td><td>Plus proposée</td><td>—</td></tr>
-  <tr><td>E-mailing & SMS</td><td>Exclue des envois</td><td>—</td></tr>
+  <tr><td>E-mailing</td><td>Exclue des envois</td><td>—</td></tr>
   <tr><td>Compte boutique</td><td>Bloqué (réactivé avec la fiche)</td><td>Impossible tant qu'un compte existe</td></tr>
   <tr><td>Historique</td><td>Tout est gardé</td><td>Refusée s'il y a un document (factures à garder 10 ans)</td></tr>
   <tr><td>Retour en arrière</td><td>« Réactiver », un clic</td><td>Par une sauvegarde (Utilisateurs & droits)</td></tr>
@@ -720,13 +720,13 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <p class="est">Sur téléphone, le menu en grille reste simple : les sous-menus n'y apparaissent pas, le bouton « Nouveau… » est en haut de chaque liste.</p>
  <p class="est">Les bons de réassort automatiques (BC-…) restent dans Commandes fournisseurs. Les pièces enregistrées en Comptabilité (tickets photographiés, factures reçues) apparaissent aussi dans Factures fournisseurs, pour avoir tout le reste à payer au même endroit. Modèle Excel pour importer des lignes : bouton « Modèle Excel » dans la saisie (le même que pour les ventes ; le PU HT est alors le prix d'achat).</p>
 
- <h2 id="h-mail">E-mailing & SMS (façon Brevo)</h2>
- <p>Campagnes vers vos clients et contacts, e-mails automatiques et SMS. L'envoi réel passe par Brevo (gratuit jusqu'à 300 e-mails par jour) ; vous ne travaillez jamais dans Brevo.</p>
+ <h2 id="h-mail">E-mailing</h2>
+ <p>Campagnes vers vos clients et contacts, et e-mails automatiques. Les e-mails partent de votre hébergement OVH, depuis contact@avenir-origin.com : aucun service extérieur, rien à payer en plus. Les SMS ne sont pas activés pour le moment.</p>
  <div class="flow">
   <div class="st"><b>Destinataires</b><span>Type, étape, ville, achats, liste importée · seulement les personnes autorisées (RGPD)</span></div>
   <div class="st"><b>Message</b><span>Modèle ou page blanche · blocs Titre, Texte, Produit (prix pro auto), Image, Bouton · aperçu ordinateur / mobile</span></div>
   <div class="st"><b>Test</b><span>« M'envoyer un test » dans votre boîte</span></div>
-  <div class="st auto"><b>File d'envoi</b><span>Tout de suite ou programmé · 300 par jour max, la suite part le lendemain</span></div>
+  <div class="st auto"><b>File d'envoi</b><span>Tout de suite ou programmé · environ 190 par heure et 4 000 par jour au maximum (limite d'OVH) : une grosse campagne part toute seule en quelques heures</span></div>
   <div class="st auto"><b>Suivi</b><span>Ouvertures, clics, désinscriptions, erreurs, commandes et CA à 14 jours</span></div>
  </div>
  <div class="scroll"><table class="stack"><thead><tr><th>Qui peut recevoir ?</th><th>Règle appliquée</th></tr></thead><tbody>
@@ -735,14 +735,11 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>⚪ Particulier sans accord</td><td>Non : cochez « Oui » seulement s'il a donné son accord</td></tr>
   <tr><td>🔴 Refus ou désinscrit</td><td>Jamais (le lien « Se désinscrire » est dans chaque e-mail)</td></tr>
  </tbody></table></div>
- <h3>Mise en service (une seule fois, ≈ 15 min)</h3>
+ <h3>Vérifier que l'envoi marche</h3>
  <ol class="steps">
-  <li>Créez un compte gratuit sur <b>brevo.com</b> avec votre adresse professionnelle.</li>
-  <li>Dans Brevo : <span class="kbd">Paramètres</span> → <span class="kbd">Expéditeurs, domaines et IP dédiées</span> → <span class="kbd">Domaines</span> → <span class="kbd">Ajouter un domaine</span> : avenir-origin.com. Brevo affiche 3 ou 4 lignes (code Brevo, DKIM, DMARC).</li>
-  <li>Dans l'espace client OVH : <span class="kbd">Web Cloud</span> → <span class="kbd">Noms de domaine</span> → avenir-origin.com → <span class="kbd">Zone DNS</span> → <span class="kbd">Ajouter une entrée</span> pour chacune des lignes de Brevo. Revenez dans Brevo et cliquez sur <span class="kbd">Authentifier</span>.</li>
-  <li>Dans Brevo : <span class="kbd">SMTP et API</span> → <span class="kbd">Clés API</span> → <span class="kbd">Générer une nouvelle clé</span>, nommée « avenir-origin ». Copiez-la.</li>
-  <li>Dans Supabase : <span class="kbd">Edge Functions</span> → <span class="kbd">Secrets</span> → nom <b>BREVO_API_KEY</b>, collez la clé dans « Value » → <span class="kbd">Save</span>.</li>
-  <li>Dans la gestion : <span class="kbd">E-mailing & SMS</span> → <span class="kbd">Réglages</span> → <span class="kbd">Vérifier la connexion</span> : pastille verte « Connecté ». Pour les SMS, achetez des crédits dans Brevo (<span class="kbd">SMS</span> → <span class="kbd">Acheter des crédits</span>).</li>
+  <li><span class="kbd">E-mailing</span> → <span class="kbd">Réglages</span> → <span class="kbd">Vérifier la connexion</span> : pastille verte « Connecté ».</li>
+  <li>Toujours dans Réglages, l'encart indique les e-mails envoyés aujourd'hui. <span class="kbd">Envoyer la file maintenant</span> fait partir tout de suite ce qui attend.</li>
+  <li>Avant une vraie campagne : <span class="kbd">M'envoyer un test</span> et regardez le résultat dans votre boîte (et dans les indésirables la première fois).</li>
  </ol>
 
  <h2 id="h-notice">Notice pas à pas</h2>
@@ -770,9 +767,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li><span class="kbd">Achats fournisseurs</span> : <span class="kbd">Générer le réassort</span>, puis <span class="kbd">Réceptionner</span> quand la marchandise arrive.</li>
   <li><span class="kbd">Factures</span> : la liste complète avec HT et TTC ; cliquez sur une facture puis <span class="kbd">Copier le texte</span>.</li>
  </ol>
- <h3>E-mailing & SMS</h3>
+ <h3>E-mailing</h3>
  <ol class="steps">
-  <li><span class="kbd">E-mailing & SMS</span> → <span class="kbd">Modèles</span> → <span class="kbd">Utiliser</span> sur un modèle, ou <span class="kbd">Campagnes</span> → <span class="kbd">Nouvelle campagne</span>.</li>
+  <li><span class="kbd">E-mailing</span> → <span class="kbd">Modèles</span> → <span class="kbd">Utiliser</span> sur un modèle, ou <span class="kbd">Campagnes</span> → <span class="kbd">Nouvelle campagne</span>.</li>
   <li><b>1. Destinataires</b> : choisissez type, étape, ville, catégorie achetée ou liste. Le nombre de personnes se met à jour ; laissez cochée « Seulement les personnes autorisées ».</li>
   <li><b>2. Message</b> : nom interne, objet (avec {prenom} si vous voulez), texte d'aperçu. Ajoutez des blocs (<span class="kbd">+ Titre</span>, <span class="kbd">+ Texte</span>, <span class="kbd">+ Produit</span>…), réordonnez-les avec ↑ ↓. L'aperçu à droite se met à jour ; <span class="kbd">Mobile</span> pour voir sur téléphone.</li>
   <li><b>3. Envoi</b> : <span class="kbd">M'envoyer un test</span>, vérifiez dans votre boîte, puis <span class="kbd">Envoyer à … personne(s)</span> et confirmez. Pour plus tard : remplissez « Programmer » avant d'envoyer.</li>
@@ -920,7 +917,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Saisir un devis de 5 lignes (catalogue + prestation) et l'envoyer</td><td>2 à 3 min</td><td>8 à 12 min (Dolibarr, PDF, e-mail)</td></tr>
   <tr><td>Facture d'acompte puis facture de solde</td><td>30 s chacune</td><td>5 à 10 min (calcul du solde à la main)</td></tr>
   <tr><td>Enregistrer un paiement client</td><td>15 s</td><td>1 à 2 min</td></tr>
-  <tr><td>Préparer et envoyer une campagne e-mail ciblée</td><td>10 à 15 min</td><td>30 à 45 min (export Dolibarr, import Brevo, mise en page)</td></tr>
+  <tr><td>Préparer et envoyer une campagne e-mail ciblée</td><td>10 à 15 min</td><td>30 à 45 min (export Dolibarr, import dans un outil d'e-mailing, mise en page)</td></tr>
   <tr><td>Relancer les devis sans réponse</td><td>Automatique</td><td>5 min par devis</td></tr>
   <tr><td>Sauvegarder toutes les données et les sortir en Excel</td><td>Automatique chaque nuit, 2 clics pour l'Excel</td><td>Export manuel module par module</td></tr>
   <tr><td>Préparer une campagne e-mail ciblée</td><td>5 à 10 min</td><td>30 à 60 min (export, outil d'e-mailing)</td></tr>
@@ -1054,7 +1051,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Comment changer les logos de l'accueil (clients et marques partenaires) ?</summary><p>Réglages → « Vente en ligne et livraison » → « Gérer les logos », puis choisissez « Ils nous font confiance » (clients) ou « Nos marques partenaires » (fournisseurs). Monter (↑), masquer ou supprimer un logo, en ajouter un (nom + image), ou masquer tout un bandeau. Les 27 logos de l'ancien site avenir-origin.com ont été copiés dans votre stockage en ligne pour ne pas disparaître avec lui.</p></details>
  <details><summary>Comment classer d'un coup les produits sans catégorie ?</summary><p>Produits & stock → « 🗂 Classer les produits sans catégorie ». L'appli apprend sur les produits déjà classés (mots du nom, fournisseur, début de référence) et propose une catégorie aux autres, avec un pourcentage de confiance. Ouvrez un lot pour voir ses produits, puis « Valider ce lot », ou « Valider les propositions sûres ». « ⬇️ Tout voir dans Excel » donne la liste complète. Rien n'est enregistré sans votre validation.</p></details>
  <details><summary>Comment fonctionne le paiement par carte ?</summary><p>Par Stripe. Le bouton « 💳 Payer par carte » apparaît dans le panier dès que la clé Stripe est enregistrée dans Supabase (Edge Functions → Secrets → STRIPE_SECRET_KEY, collée par vous). Les prix, la remise pro et la livraison sont recalculés par le serveur ; le client paie sur la page sécurisée de Stripe, puis la commande arrive en gestion avec le statut « Payée ». Un paiement dont le client n'est pas revenu sur la boutique est rattrapé à l'ouverture de la gestion. Commencez par la clé de test (sk_test_…) : aucune carte réelle n'est débitée.</p></details>
- <details><summary>Quels e-mails les clients reçoivent-ils automatiquement ?</summary><p>Pour une commande passée sur la boutique : « Commande bien reçue » (avec le détail) dès qu'elle arrive en gestion, puis « Votre commande est expédiée » quand vous passez son statut à « Expédiée » (avec le transporteur et le lien de suivi si vous les avez saisis). Les e-mails partent par Brevo, comme l'e-mailing ; les réponses arrivent sur contact@avenir-origin.com. Réglages → « Vente en ligne et livraison » pour les couper.</p></details>
+ <details><summary>Quels e-mails les clients reçoivent-ils automatiquement ?</summary><p>Pour une commande passée sur la boutique : « Commande bien reçue » (avec le détail) dès qu'elle arrive en gestion, puis « Votre commande est expédiée » quand vous passez son statut à « Expédiée » (avec le transporteur et le lien de suivi si vous les avez saisis). Les e-mails partent de votre hébergement OVH, comme l'e-mailing ; les réponses arrivent sur contact@avenir-origin.com. Réglages → « Vente en ligne et livraison » pour les couper.</p></details>
  <details><summary>Pourquoi les clients ne voient pas de panier ?</summary><p>La boutique est en vitrine jusqu'à la date d'ouverture de la vente (Réglages → « Vente en ligne et livraison », 1er avril 2027 par défaut). Le public voit les produits et « Demander un devis » (sa messagerie s'ouvre avec la demande rédigée pour contact@avenir-origin.com). Vous et l'équipe connectée voyez le panier pour tester.</p></details>
  <details><summary>Comment sont calculés les frais de livraison ?</summary><p>Un forfait (12 € HT par défaut), offert au-delà d'un montant de commande (300 € HT par défaut). Les deux se changent dans Réglages → « Vente en ligne et livraison ». La ligne « Frais de livraison » s'affiche dans le panier et s'ajoute à la commande reçue en gestion.</p></details>
  <details><summary>Pourquoi certains produits n'ont pas de photo dans la gestion ?</summary><p>Les photos viennent de schift.fr. Produits & stock → « 📷 Copier toutes les photos de schift.fr » copie d'un coup toutes celles qui correspondent à vos références (≈ 13 000), en 800 × 800 px. Laissez la page ouverte pendant la copie ; vous pouvez arrêter et reprendre, rien n'est copié deux fois. Pour un produit absent de schift.fr, ajoutez la photo dans sa fiche.</p></details>
@@ -1091,10 +1088,10 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Où voir combien de devis j'ai transformés ?</summary><p>Ventes (clients) → Devis clients → Statistiques : le taux d'acceptation compte les devis acceptés parmi ceux qui ont eu une réponse (acceptés, refusés, expirés). Changez l'année en haut de la page.</p></details>
  <details><summary>Le fournisseur m'a livré moins que commandé, je fais comment ?</summary><p>« Réceptionner » et saisissez la quantité reçue : seul ce qui est arrivé entre en stock, la commande passe « Reçue en partie ». Réceptionnez le reste quand il arrive.</p></details>
  <details><summary>Une facture fournisseur est-elle aussi en comptabilité ?</summary><p>Oui. Dès l'enregistrement, l'écriture est créée (une par taux de TVA), avec la catégorie choisie (Achats de marchandises par défaut). Le paiement la passe « payée ». Inutile de la ressaisir en Comptabilité.</p></details>
- <details><summary>Combien d'e-mails puis-je envoyer gratuitement ?</summary><p>300 par jour avec Brevo gratuit (campagnes, tests et automatiques confondus). Au-delà, l'appli étale l'envoi : la suite part automatiquement le lendemain, toutes les 10 minutes. Pour plus de volume, un forfait Brevo payant lève la limite sans rien changer dans l'appli.</p></details>
+ <details><summary>Combien d'e-mails puis-je envoyer ?</summary><p>Environ 190 par heure et 4 000 par jour au maximum (campagnes, tests et automatiques confondus), sans frais en plus : c'est inclus dans votre hébergement OVH. Au-delà, l'appli étale l'envoi et la suite part toute seule.</p></details>
  <details><summary>Pourquoi « Ouverts » paraît bas ?</summary><p>Une ouverture est comptée quand la messagerie affiche les images de l'e-mail. Certaines les bloquent (ou les chargent toutes d'avance, comme Apple Mail) : le chiffre est indicatif. Les clics et les commandes à 14 jours sont plus fiables.</p></details>
  <details><summary>Ai-je le droit d'écrire à tous mes contacts ?</summary><p>Aux professionnels, oui, pour des offres liées à leur activité, tant qu'ils n'ont pas refusé. Aux particuliers, seulement avec leur accord, sauf s'ils sont déjà clients et que l'offre porte sur des produits similaires. L'appli applique ces règles quand « Seulement les personnes autorisées » est coché, et chaque e-mail contient un lien de désinscription.</p></details>
- <details><summary>Combien coûtent les SMS ?</summary><p>Environ 4,5 centimes le SMS en France chez Brevo, crédits achetés à l'avance sans abonnement. Un SMS fait 160 caractères ; au-delà, il compte double. Un SMS commercial doit contenir « STOP 36173 » (ajouté automatiquement) et partir en journée.</p></details>
+ <details><summary>Peut-on envoyer des SMS ?</summary><p>Pas pour le moment : l'onglet SMS est masqué. Il pourra être réactivé plus tard avec des crédits SMS OVH (environ 6 centimes HT le SMS, sans abonnement).</p></details>
  <details><summary>Pourquoi une commande de la boutique est « À vérifier » ?</summary><p>Par sécurité, une commande arrivée d'internet n'est jamais acceptée telle quelle : les prix sont recalculés depuis votre catalogue (impossible d'imposer un faux prix), les quantités sont limitées, et la commande arrive en « À vérifier ». Ouvrez-la (Commandes), vérifiez le client et le paiement, puis passez-la en « Payée » : le stock est retiré à ce moment-là et la facture apparaît. Si c'est une fausse commande : « Annulée ». Le client voit « Reçue, en cours de traitement ».</p></details>
  <details><summary>Mes données sont-elles sauvegardées ?</summary><p>Oui, dans la version en ligne : une copie complète de toutes les rubriques (tiers, ventes, comptabilité, produits, réglages…) est faite chaque nuit vers 3 h, et les 35 dernières sont gardées (environ un mois). Utilisateurs & droits → « Ouvrir les sauvegardes » : « Sauvegarder maintenant » avant une grosse modification, « Excel » pour télécharger une sauvegarde (un onglet par rubrique, plus un sommaire), « Fichier complet » pour l'archiver. Conseil : téléchargez une sauvegarde Excel une fois par mois et rangez-la avec vos documents comptables.</p></details>
  <details><summary>Comment revenir en arrière après une erreur ?</summary><p>Utilisateurs & droits → « Ouvrir les sauvegardes » → « Restaurer… » sur la sauvegarde voulue (réservé au Président). Cochez seulement les rubriques à remettre (par exemple « Ventes »), puis confirmez. L'état actuel est sauvegardé juste avant : on peut annuler la restauration de la même façon. La restauration est notée dans le journal des modifications.</p></details>
@@ -1118,7 +1115,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>L'appli fait-elle les fiches de paie ?</summary><p>Non. Elle suit les salariés, les congés et prépare les variables du mois (brut, congés pris). Les bulletins et la DSN demandent un logiciel de paie ou l'expert-comptable, à cause des conventions collectives et des taux qui changent.</p></details>
  <details><summary>Le « coût employeur » est-il exact ?</summary><p>Non, c'est une estimation (brut × 1,45) pour la trésorerie. Le vrai montant dépend des allègements, de la mutuelle et du statut : il vient du logiciel de paie.</p></details>
  <details><summary>Pourquoi un module production pour un distributeur ?</summary><p>Pour assembler vos propres kits (par exemple une dalle LED + 6 ampoules GU10) à partir du stock. Si vous ne faites que revendre, laissez ce module de côté.</p></details>
- <details><summary>Les e-mails marketing partent-ils vraiment ?</summary><p>Oui, sur le site en ligne : ils passent par un service d'envoi d'e-mails (Brevo), avec lien de désinscription et consentement des particuliers (RGPD).</p></details>
+ <details><summary>Les e-mails marketing partent-ils vraiment ?</summary><p>Oui, sur le site en ligne : ils partent de votre hébergement OVH (contact@avenir-origin.com), avec lien de désinscription et consentement des particuliers (RGPD).</p></details>
  <details><summary>Le réassort automatique peut-il commander trop ?</summary><p>Il crée au plus un bon en cours par produit, pour remonter à environ trois fois le seuil.</p></details>
  <details><summary>Où modifier le nom, le SIREN ou l'adresse de la société ?</summary><p>Réglages (en haut à droite) → Ma société, puis « Enregistrer ». Les factures, les devis, le pied de page de la boutique et les données Google utilisent aussitôt les nouvelles informations.</p></details>
  <details><summary>Qui peut voir et modifier les Réglages ?</summary><p>Le dirigeant modifie tout. Par défaut, le commercial et le comptable consultent en lecture seule ; les autres rôles ne voient pas le lien. Ajustable dans Utilisateurs & droits (ligne « Réglages société »).</p></details>
@@ -1434,7 +1431,7 @@ function checkout(e){
 }
 
 /* ---------- GESTION ---------- */
-const TABS=[['Pilotage'],['dash','Tableau de bord'],['users','Utilisateurs & droits'],['soc','Réglages'],['Tiers'],['ent','Entreprises'],['ctc','Contacts'],['Ventes (clients)'],['vdev','Devis clients'],['orders','Commandes clients'],['inv','Factures clients'],['sales','Opportunités'],['crm','Suivi commercial'],['mkt','E-mailing & SMS'],['seo','SEO & référencement'],['sav','Service client'],['Achats (fournisseurs)'],['adev','Demandes de prix'],['buy','Commandes fournisseurs'],['afac','Factures fournisseurs'],['Opérations'],['stock','Produits & stock'],['prod','Production'],['ship','Logistique'],['Finance & RH'],['fin','Finance & trésorerie'],['cpt','Comptabilité'],['efac','Conformité & e-facturation'],['rh','Ressources humaines']];
+const TABS=[['Pilotage'],['dash','Tableau de bord'],['users','Utilisateurs & droits'],['soc','Réglages'],['Tiers'],['ent','Entreprises'],['ctc','Contacts'],['Ventes (clients)'],['vdev','Devis clients'],['orders','Commandes clients'],['inv','Factures clients'],['sales','Opportunités'],['crm','Suivi commercial'],['mkt','E-mailing'],['seo','SEO & référencement'],['sav','Service client'],['Achats (fournisseurs)'],['adev','Demandes de prix'],['buy','Commandes fournisseurs'],['afac','Factures fournisseurs'],['Opérations'],['stock','Produits & stock'],['prod','Production'],['ship','Logistique'],['Finance & RH'],['fin','Finance & trésorerie'],['cpt','Comptabilité'],['efac','Conformité & e-facturation'],['rh','Ressources humaines']];
 /* ---------- INFORMATIONS SOCIÉTÉ (façon Dolibarr : Configuration › Société) ---------- */
 S.soc={nom:'Avenir Origin',forme:'SAS',capital:'',siren:'',siret:'',tva:'',rcs:'',ape:'',activite:'Distribution de matériel d\'éclairage',dirigeant:'Cyril Badagee',qualite:'Président',adresse:'',cp:'',ville:'',pays:'France',tel:'',email:'contact@avenir-origin.com',web:'https://www.avenir-origin.com',banque:'',iban:'',bic:'',regime:'',exercice:'',delai:'30 jours fin de mois',penalites:'Pénalités de retard : trois fois le taux d\'intérêt légal',escompte:'Pas d\'escompte pour paiement anticipé',logo:null};
 const luhn=s=>{let t=0;for(let i=0;i<s.length;i++){let d=+s[s.length-1-i];if(i%2){d*=2;if(d>9)d-=9}t+=d}return t%10===0};
@@ -2718,11 +2715,11 @@ ${(c.blocks||[]).map(b=>mBlock(b,p,col)).join('')}
 </table></td></tr></table></body></html>`}
 const mPreview=c=>mHtml(c,{prenom:'Claire',nom:'Duval',societe:'Hôtel Les Pins',pro:true}).replace(/\{\{DESINSCRIPTION\}\}/g,'#');
 /* --- Écrans --- */
-const MTABS=[['camp','Campagnes'],['ctc','Contacts & accord'],['tpl','Modèles'],['auto','Automatiques'],['sms','SMS'],['set','Réglages']];
+const MTABS=[['camp','Campagnes'],['ctc','Contacts & accord'],['tpl','Modèles'],['auto','Automatiques'],['set','Réglages']];
 mkt=function(){const w=rightOf('mkt')==='w';if(MED)return mEditor();
- const head=`<h2>E-mailing</h2><p class="sub">Campagnes e-mail et SMS à vos clients et contacts, avec désinscription en un clic et statistiques. ${window.AO_MAIL?'Envoi réel par Brevo (300 e-mails par jour en gratuit).':'Envois disponibles sur le site en ligne.'}</p>
+ const head=`<h2>E-mailing</h2><p class="sub">Campagnes e-mail à vos clients et contacts, avec désinscription en un clic et statistiques. ${window.AO_MAIL?'Envoi par votre hébergement OVH (environ 190 par heure, 4 000 par jour).':'Envois disponibles sur le site en ligne.'}</p>
  <div class="tools" role="tablist">${MTABS.map(([k,l])=>`<button data-mt="${k}" class="${MT===k?'pri':''}" role="tab" aria-selected="${MT===k}">${l}</button>`).join('')}</div>`;
- return head+({camp:mCampView,ctc:mCtcView,tpl:mTplView,auto:mAutoView,sms:mSmsView,set:mSetView}[MT]||mCampView)(w)};
+ return head+({camp:mCampView,ctc:mCtcView,tpl:mTplView,auto:mAutoView,set:mSetView}[MT]||mCampView)(w)};
 function mCampView(w){const L=[...S.mcamps].sort((a,b)=>new Date(b.created)-new Date(a.created));
  const st=c=>MST[c.id]||{},pc=(n,d)=>d?Math.round(n/d*100)+' %':'—';
  return`${w?'<div class="row"><button class="pri" data-mx="new">Nouvelle campagne</button><button data-mx="stats">Actualiser les statistiques</button></div>':''}
@@ -2773,10 +2770,10 @@ function mSmsView(w){const g=MSMS.seg||(MSMS.seg=mSegDef()),L=mSeg(g).filter(p=>
   <div class="row">${w?`<button class="acc" data-mx="sms">Envoyer ${MSMS.one?'au numéro':'à '+L.length+' personne(s)'}</button>`:''}</div><p class="est" id="msms_msg"></p></div></div>`}
 let MSMS={};
 function mSetView(w){const s=S.msets,d=w?'':'disabled',st=MPING;
- return`<div class="g2" style="align-items:start"><div class="box"><h3>Expéditeur</h3><div class="fld"><label>Nom affiché</label><input data-mz="fromName" value="${esc(s.fromName)}" ${d}></div><div class="fld"><label>Adresse d'envoi</label><input data-mz="fromEmail" value="${esc(s.fromEmail)}" ${d}></div><div class="fld"><label>Réponses envoyées à</label><input data-mz="replyTo" value="${esc(s.replyTo)}" ${d}></div><div class="fld"><label>Couleur des e-mails</label><input type="color" data-mz="color" value="${esc(s.color)}" ${d}></div><div class="fld"><label>Ligne de pied de page (facultatif)</label><input data-mz="footer" value="${esc(s.footer||'')}" placeholder="ex. Showroom ouvert du lundi au vendredi, 8 h – 18 h" ${d}></div><div class="fld"><label>Nom d'expéditeur des SMS (11 lettres ou chiffres)</label><input data-mz="smsSender" maxlength="11" value="${esc(s.smsSender)}" ${d}></div></div>
- <div class="box"><h3>Connexion Brevo</h3>${!window.AO_MAIL?'<p class="est">Disponible dans la version en ligne.</p>':st?(st.ok?`<p>${vDot('Accepté').replace('Accepté','Connecté')} ${esc(st.company||st.email||'')}</p><p class="est">E-mails envoyés aujourd'hui : <b>${st.sentToday}</b> / ${st.daily} · ${(st.plans||[]).map(p=>esc(p.type)+' : '+esc(p.credits)+' '+esc(p.creditsType||'')).join(' · ')}</p>`:`<p>${vDot('Refusé').replace('Refusé','Non connecté')}</p><p class="est">${esc(st.error||'')}</p>`):'<p class="est">Vérification…</p>'}
+ return`<div class="g2" style="align-items:start"><div class="box"><h3>Expéditeur</h3><div class="fld"><label>Nom affiché</label><input data-mz="fromName" value="${esc(s.fromName)}" ${d}></div><div class="fld"><label>Adresse d'envoi</label><input data-mz="fromEmail" value="${esc(s.fromEmail)}" ${d}></div><div class="fld"><label>Réponses envoyées à</label><input data-mz="replyTo" value="${esc(s.replyTo)}" ${d}></div><div class="fld"><label>Couleur des e-mails</label><input type="color" data-mz="color" value="${esc(s.color)}" ${d}></div><div class="fld"><label>Ligne de pied de page (facultatif)</label><input data-mz="footer" value="${esc(s.footer||'')}" placeholder="ex. Showroom ouvert du lundi au vendredi, 8 h – 18 h" ${d}></div></div>
+ <div class="box"><h3>Envoi des e-mails (OVH)</h3>${!window.AO_MAIL?'<p class="est">Disponible dans la version en ligne.</p>':st?(st.ok?`<p>${vDot('Accepté').replace('Accepté','Connecté')} ${esc(st.company||st.email||'')}</p><p class="est">E-mails envoyés aujourd'hui : <b>${st.sentToday}</b> / ${st.daily} · </p>`:`<p>${vDot('Refusé').replace('Refusé','Non connecté')}</p><p class="est">${esc(st.error||'')}</p>`):'<p class="est">Vérification…</p>'}
  <button data-mx="ping">Vérifier la connexion</button><button data-mx="runq">Envoyer la file maintenant</button>
- <p class="est">L'adresse d'envoi doit appartenir au domaine déclaré dans Brevo (avenir-origin.com). Voir l'Aide → E-mailing pour la mise en service pas à pas.</p></div></div>`}
+ <p class="est">Les e-mails partent de votre hébergement OVH. L'adresse d'envoi doit être une adresse @avenir-origin.com.</p></div></div>`}
 /* --- Actions --- */
 const mNew=o=>Object.assign({id:'c'+Date.now().toString(36),name:'',subject:'',pre:'',blocks:[MB('titre',{v:''}),MB('texte',{v:'Bonjour {prenom},\n\n'})],seg:mSegDef(),status:'Brouillon',created:new Date(),count:0},o||{});
 function mOpen(c){MED=JSON.parse(JSON.stringify(c));$('#view').innerHTML=mEditor();window.scrollTo(0,0)}
@@ -2868,13 +2865,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-agr]');if(!b)return;e.stopImmediatePropagation();
  if(b.dataset.agr==='done'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer : masquer ce rappel';return}S.soc.agentsDone=true;typeof saveSoon==='function'&&saveSoon();renderAdm();return}
  open(`<h2>Agents IA : les choix à faire au lancement</h2><p class="sub">À voir avec Claude, qui pose les questions, donne le temps et attend votre go.</p><ol class="steps"><li><b>Quand</b> : chaque matin vers 7 h sur le serveur (même appli fermée), à l'ouverture de la gestion, ou seulement sur demande.</li><li><b>Autonomie</b> : ils préparent et vous validez tout, ou le 1er rappel poli part seul.</li><li><b>Quoi relancer</b> : devis clients, factures clients en retard, commandes fournisseurs en retard, demandes de prix sans réponse (proposé : tout).</li><li><b>Rythme</b> : J+7, J+15, J+30 proposé (ou J+10/20/45, ou J+3/10/20).</li><li><b>Achats</b> : sur quelle période de ventes calculer les quantités, quel stock de sécurité, quel délai par fournisseur.</li></ol><p class="est">Coût : via votre compte Claude Console, de l'ordre de quelques euros par mois.</p>`)},true);
-/* --- Rappel au lancement : mise en service e-mail et SMS (disparaît dès que Brevo est connecté) --- */
-{const _dash=dash;dash=function(){const ok=MPING&&MPING.ok,show=!ok&&rightOf('mkt');
- return(show?`<details class="lrem" data-lr="br" ${LRO.br?'open':''}><summary>Mise en service des e-mails et SMS</summary><div class="lrb">
- <p class="sub" style="margin-bottom:8px">Le module E-mailing & SMS est prêt mais n'envoie rien tant que Brevo n'est pas connecté (≈ 15 min, une seule fois).${MPING&&MPING.error?' État : '+esc(MPING.error)+'.':''}</p>
- <ol class="steps" style="margin:0 0 10px"><li>Créer le compte gratuit sur brevo.com</li><li>Déclarer le domaine avenir-origin.com dans Brevo (lignes à ajouter dans la zone DNS OVH)</li><li>Coller la clé API Brevo dans Supabase sous le nom BREVO_API_KEY</li></ol>
- <div class="row"><button class="pri" data-mrem="help">Voir la mise en service pas à pas</button>${window.AO_MAIL?'<button data-mrem="check">Vérifier la connexion</button>':''}</div>
- <p class="est">Cet encart disparaît tout seul dès que la connexion Brevo est verte.</p></div></details><!--lr-->`:'')+_dash.apply(this,arguments)}}
+/* --- Ancien rappel « mise en service Brevo » retiré : les e-mails partent par OVH --- */
 /* --- Les rappels « À faire au lancement » regroupés dans une seule ligne qui se déplie (accordéon) --- */
 {const _d2=dash;dash=function(){const h=_d2.apply(this,arguments),m=h.match(/^(?:<details class="lrem"[\s\S]*?<\/details><!--lr-->)+/);if(!m)return h;const n=(m[0].match(/<!--lr-->/g)||[]).length;
  return`<details class="lrall" data-lr="all" ${LRO.all?'open':''}><summary>À faire au lancement <span class="lrn">${n}</span></summary><div style="padding:4px 0 2px">${m[0]}</div></details>`+h.slice(m[0].length)}}
@@ -4126,7 +4117,7 @@ const HQ={
  inv:{t:'Factures clients',s:['#h-sections','#h-ventes','#h-pieces','Ventes saisies'],k:['facture','avoir','paiement','factur-x','acompte']},
  sales:{t:'Opportunités',s:['Ventes & CRM'],k:['opportun','pipeline','affaire']},
  crm:{t:'Suivi commercial',s:['Ventes & CRM'],k:['relance','commercial','suivi']},
- mkt:{t:'E-mailing & SMS',s:['#h-mail','E-mailing & SMS'],k:['e-mail','sms','brevo','campagne','désinscri']},
+ mkt:{t:'E-mailing',s:['#h-mail','E-mailing'],k:['e-mail','campagne','désinscri','automatique']},
  seo:{t:'SEO & référencement',s:['SEO & référencement'],k:['google','seo','référencement','sitemap']},
  sav:{t:'Service client',s:['Ventes & CRM'],k:['service client','réclamation','sav']},
  adev:{t:'Demandes de prix',s:['#h-achats','#h-pieces'],k:['demande de prix','fournisseur']},
