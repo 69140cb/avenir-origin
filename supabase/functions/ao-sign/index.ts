@@ -28,8 +28,10 @@ async function getAdmin() {
   }
   return null;
 }
+// Logo de « Ma société » (ao_docs soc), relu à chaque appel : le même que sur les pièces et la boutique
+let LOGO = "";
 const mailBox = (inner: string) => `<!doctype html><html><body style="margin:0;background:#f6f1ea;font-family:Helvetica,Arial,sans-serif;color:#1d1a17"><div style="max-width:560px;margin:0 auto;padding:24px"><div style="background:#fff;border-radius:14px;padding:26px 28px;border:1px solid #ebe5dc">
-<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px"><span style="display:inline-block;width:30px;height:30px;line-height:30px;text-align:center;border:1.5px solid #B4532A;border-radius:8px;color:#B4532A;font-weight:700;font-size:13px">AO</span> <b style="letter-spacing:.12em;font-size:13px">AVENIR ORIGIN</b></div>${inner}</div>
+<div style="margin-bottom:18px;padding-bottom:12px;border-bottom:3px solid #8a6d3b"><img src="${esc(LOGO || SITE() + "img/logo-avenir-origin.png")}" alt="Avenir Origin" height="44" style="display:block;height:44px;width:auto;border:0"></div>${inner}</div>
 <p style="font-size:11px;color:#8a8178;text-align:center;margin:14px 0 0">Avenir Origin · contact@avenir-origin.com</p></div></body></html>`;
 const btn = (href: string, t: string) => `<p style="margin:22px 0"><a href="${esc(href)}" style="background:#B4532A;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:13px 22px;display:inline-block">${esc(t)}</a></p>`;
 const kv = (rows: [string, string][]) => `<table style="width:100%;background:#f6f1ea;border-radius:10px;padding:10px 14px;font-size:13px;margin:12px 0">${rows.map(([a, b]) => `<tr><td style="color:#8a8178;padding:3px 10px 3px 0;width:130px">${esc(a)}</td><td>${b}</td></tr>`).join("")}</table>`;
@@ -40,6 +42,7 @@ Deno.serve(async (req) => {
   try { b = await req.json(); } catch { return out({ error: "Requête illisible" }, 400); }
   const admin = await getAdmin();
   if (!admin) return out({ error: "Clé serveur Supabase indisponible" }, 500);
+  try { const { data: so } = await admin.from("ao_docs").select("data").eq("key", "soc").maybeSingle(); const lg = String((so?.data as Record<string, unknown>)?.logo || ""); LOGO = /^https?:\/\//.test(lg) ? lg : ""; } catch { LOGO = ""; }
   const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim(), ua = (req.headers.get("user-agent") || "").slice(0, 300);
   const queue = (to: string, name: string, subject: string, html: string, campaign: string) => admin.from("ao_mail_queue").insert({ kind: "auto", campaign, to_email: to, to_name: name, from_name: "Avenir Origin", from_email: FROM(), reply_to: FROM(), subject, html, by_who: "signature" });
   const event = (kind: string, title: string, body: string, ref: string) => admin.from("ao_events").insert({ kind, title, body, ref, link: "#gestion" });
