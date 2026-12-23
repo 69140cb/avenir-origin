@@ -5,7 +5,7 @@ const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','m
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
-const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:S[k];
+const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:(S[k]===undefined?(k==='mtun'?(S.mtun={}):null):S[k]);
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
 /* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
 const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
