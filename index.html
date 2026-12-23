@@ -4636,7 +4636,7 @@ async function docPDF(d){window.DS_BOX=null;
   data.forEach(([l,n,ls],i)=>{const x=M+i*(cw+4);fil(B);pdf.roundedRect(x,y0,cw,h,2.5,2.5,'F');lab(l,x+4,y0+5.5);let yy=y0+10.5;if(n){F('bold',9,K);const nl=wr(n,cw-8);pdf.text(nl,x+4,yy);yy+=nl.length*4.3}F('normal',8.4,K);ls.forEach(q=>{const ql=wr(q,cw-8);pdf.text(ql,x+4,yy);yy+=ql.length*4.2})});return y0+h}
  /* sections : titres et sous-totaux (devis, commandes, factures clients) */
  const dsSeq=()=>Array.isArray(d.blocks)&&d.blocks.some(b=>b.kind)?d.blocks:lines.map((l,i)=>({li:i}));
- function secTitle(b,head){if(need(22,head)){}y+=2;F('normal',12.5,K,'times');tx(b.name||'',M,y+1.5);drw(T);pdf.setLineWidth(.4);pdf.line(M,y+3.6,W-M,y+3.6);y+=9}
+ function secTitle(b,head){need(20,head);y+=2.5;F('bold',7.4,T);spc(String(b.name||'').toUpperCase(),M,y+1.2,.9);const tw=pdf.getTextWidth(pT(String(b.name||'').toUpperCase()))+.9*Math.max(0,String(b.name||'').length-1);drw(L);pdf.setLineWidth(.15);pdf.line(M+tw+3,y+.2,W-M,y+.2);y+=7}
  function subLine(b){need(10);y+=2.2;F('italic',8.6,G);tx(b.name||'Sous-total',W-M-36,y,{align:'right'});F('bold',9.2,K);tx(pM(b.amount)+' HT',W-M,y,{align:'right'});y+=8}
  /* tableau des lignes (Classique et Élégant) */
  function table(style){const pw=ph?(style==='elegant'?22:17):0,x0=M+(pw?pw+4:1.5),cq=W-M-62,cp=W-M-36,ct=W-M-24,cT=W-M,dw=cq-x0-12;
