@@ -973,10 +973,29 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <p class="est">Les mentions obligatoires des factures (SIREN, TVA, échéance, pénalités, indemnité de 40 €, catégorie d'opération, adresse de livraison) sont présentes dans les trois modèles. Les prix d'achat n'apparaissent jamais sur une pièce client.</p>
 
+ <h2 id="h-signature">Signature électronique des devis</h2>
+ <p>Le client accepte le devis en ligne, sans créer de compte : il signe au doigt ou à la souris et confirme avec un code reçu par e-mail. Vous êtes prévenu dès qu'il l'ouvre, le signe ou le refuse.</p>
+ <div class="flow">
+  <div class="st"><b>Envoyer</b><span>Devis → « Envoyer » → encadré « ✍️ Faire signer ce devis en ligne » → vérifiez l'e-mail du client → « ✍️ Envoyer pour signature »</span></div>
+  <div class="st auto"><b>Le client ouvre</b><span>E-mail depuis contact@avenir-origin.com, lien « Consulter et signer » : devis avec photos, total, conditions, PDF complet</span></div>
+  <div class="st auto"><b>Il signe</b><span>Nom, fonction, signature, case « J'accepte », puis code à 6 chiffres reçu par e-mail (valable 15 min)</span></div>
+  <div class="st"><b>Vous êtes prévenu</b><span>🔔 Alertes dans la gestion, e-mail sur cyril.badagee@avenir-origin.com, notification sur le téléphone ; le devis passe à « Accepté »</span></div>
+ </div>
+ <ol>
+  <li><b>Suivi</b> : dans la fenêtre « Envoyer » du devis, l'encadré affiche « Envoyé », « Ouvert par le client », « Signé » ou « Refusé ». Boutons « Relancer » (nouvel e-mail avec le même lien), « Copier le lien » (à coller dans un SMS ou WhatsApp), « Annuler le lien ».</li>
+  <li><b>Devis signé</b> : « 📄 Télécharger le devis signé ». Le PDF contient la signature dans le cadre « Bon pour accord » et une dernière page « Certificat de signature » : nom, e-mail vérifié, date et heure, adresse IP, appareil, empreinte SHA-256 du devis.</li>
+  <li><b>Devis modifié après l'envoi</b> : renvoyez-le (« Renvoyer (nouveau lien) ») ; l'ancien lien est annulé automatiquement.</li>
+  <li><b>🔔 Alertes</b> : bouton rond en bas à droite de la gestion, avec le nombre d'alertes non lues. « Ouvrir » affiche le devis concerné.</li>
+ </ol>
+ <p class="est">Signature électronique « simple » (règlement eIDAS, articles 1366 et 1367 du Code civil), admise pour un devis. Pour un contrat à fort enjeu, une signature « qualifiée » par un prestataire certifié reste plus solide.</p>
+
  <h2 id="h-faq">FAQ</h2>
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Le client n'a pas reçu l'e-mail de signature, que faire ?</summary><p>Vérifiez son adresse dans l'encadré, puis « Relancer ». Vous pouvez aussi « Copier le lien » et le lui envoyer par SMS ou WhatsApp : le code de confirmation part toujours sur son e-mail.</p></details>
+ <details><summary>La signature électronique a-t-elle une valeur ?</summary><p>Oui, c'est une signature électronique simple : le certificat (code reçu par e-mail, date et heure, adresse IP, empreinte du document) permet de prouver qui a signé et que le devis n'a pas changé. Elle convient aux devis ; pour un contrat important, demandez conseil à un juriste.</p></details>
+ <details><summary>Le client peut-il signer depuis son téléphone ?</summary><p>Oui, la page est faite pour le téléphone : il signe avec le doigt. Sur ordinateur, avec la souris.</p></details>
  <details><summary>Comment choisir la présentation de mes devis et factures ?</summary><p>Réglages → Ma société → « Mise en page des pièces » : un modèle par type de pièce (Classique, Élégant, Catalogue) et la case Photos. Vous pouvez changer sur une pièce précise dans sa fenêtre, ligne « Mise en page ».</p></details>
  <details><summary>Pourquoi un produit n'a pas de photo sur mon devis ?</summary><p>La fiche produit n'a pas encore de photo, ou la ligne a été tapée à la main sans choisir le produit. Ajoutez la photo dans la fiche produit, ou choisissez le produit dans la liste de la ligne.</p></details>
  <details><summary>Les pièces consomment-elles beaucoup d'encre ?</summary><p>Non : fond blanc, traits et contours fins, beige très clair. Seuls les textes et les photos des produits utilisent de l'encre. Décochez « Photos » pour imprimer encore moins.</p></details>
@@ -3616,6 +3635,10 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+ '✍️ Envoyer pour signature':'Envoie au client un lien pour signer le devis en ligne, avec un code de confirmation par e-mail',
+ 'Relancer':'Renvoie au client l’e-mail avec son lien de signature',
+ 'Copier le lien':'Copie le lien de signature pour l’envoyer par SMS ou WhatsApp',
+ '📄 Télécharger le devis signé':'PDF avec la signature et le certificat de signature',
  'Voir un exemple':'Ouvre un PDF d’exemple avec ce modèle et vos produits',
  '👁 Aperçu PDF':'Montre la pièce telle qu’elle sera imprimée ou envoyée, avec le modèle et les photos choisis',
 'Gérer les logos':'Ajouter, masquer, ordonner les logos du bandeau « Ils nous font confiance »',
@@ -4037,19 +4060,19 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 const HQ={
  dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
  users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
- soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces','Mise en page des pièces'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
+ soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
  ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
  ctc:{t:'Contacts',s:['#h-tiers','#h-acces'],k:['contact','invit','compte','particulier']},
- vdev:{t:'Devis clients',s:['#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
- orders:{t:'Commandes clients',s:['#h-visuel','#h-ventes'],k:['commande','statut','expédi','boutique']},
- inv:{t:'Factures clients',s:['#h-ventes','Ventes saisies'],k:['facture','avoir','paiement','factur-x','acompte']},
+ vdev:{t:'Devis clients',s:['#h-signature','#h-pieces','#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
+ orders:{t:'Commandes clients',s:['#h-visuel','#h-ventes','#h-pieces'],k:['commande','statut','expédi','boutique']},
+ inv:{t:'Factures clients',s:['#h-ventes','#h-pieces','Ventes saisies'],k:['facture','avoir','paiement','factur-x','acompte']},
  sales:{t:'Opportunités',s:['Ventes & CRM'],k:['opportun','pipeline','affaire']},
  crm:{t:'Suivi commercial',s:['Ventes & CRM'],k:['relance','commercial','suivi']},
  mkt:{t:'E-mailing & SMS',s:['#h-mail','E-mailing & SMS'],k:['e-mail','sms','brevo','campagne','désinscri']},
  seo:{t:'SEO & référencement',s:['SEO & référencement'],k:['google','seo','référencement','sitemap']},
  sav:{t:'Service client',s:['Ventes & CRM'],k:['service client','réclamation','sav']},
- adev:{t:'Demandes de prix',s:['#h-achats'],k:['demande de prix','fournisseur']},
- buy:{t:'Commandes fournisseurs',s:['#h-achats'],k:['réassort','commande fournisseur','réception','bon de commande']},
+ adev:{t:'Demandes de prix',s:['#h-achats','#h-pieces'],k:['demande de prix','fournisseur']},
+ buy:{t:'Commandes fournisseurs',s:['#h-achats','#h-pieces'],k:['réassort','commande fournisseur','réception','bon de commande']},
  afac:{t:'Factures fournisseurs',s:['#h-achats','#h-ticket'],k:['facture fournisseur','reste à payer','pièce']},
  stock:{t:'Produits & stock',s:['#h-fiche','#h-envente','Mettre un produit à la une','#h-fabdis','#h-dolimp','#h-catimp'],k:['produit','stock','catégor','à la une','obsolète','fab-dis','dolibarr','photo','en vente','en achat']},
  prod:{t:'Production',s:['Opérations'],k:['production','kit','fabriqu']},
@@ -4559,7 +4582,7 @@ function dsMeta(d){const f=x=>x?x.toLocaleDateString('fr-FR'):'';
   :['Date : '+f(d.date),d.due?'Échéance : '+f(d.due):'','Catégorie de l\'opération : livraison de biens','Date de livraison : '+f(d.date),'Adresse de livraison : identique à l\'adresse du client',d.origine?'Avoir sur la facture '+d.origine+(d.origineDate?' du '+f(d.origineDate):''):'',d.orderRef?'Commande : '+d.orderRef:'']).filter(Boolean)}
 const dsWord=d=>d.title?(/DEMANDE/i.test(d.title)?'Demande de prix':/FOURNISSEUR/i.test(d.title)?'Commande fournisseur':d.title):d.kind==='devis'?'Devis':d.kind==='commande'?'Bon de commande':d.type===381?'Avoir':d.type===386?'Facture d\'acompte':'Facture';
 const dsNum=d=>d.num?'N° '+d.num:(d.kind==='facture'?'Brouillon':'Projet');
-async function docPDF(d){
+async function docPDF(d){window.DS_BOX=null;
  const J=await getJsPDF(),pdf=new J({unit:'mm',format:'a4'}),s=S.soc,c=d.client||{name:''},W=210,M=16,t=docTot(d),tpl=dsTplOf(d),ph=dsPhOf(d);
  const T=[180,83,42],D=[43,38,34],B=[248,244,238],G=[128,120,112],L=[228,221,211],K=[29,26,23];
  const col=a=>pdf.setTextColor(a[0],a[1],a[2]),drw=a=>pdf.setDrawColor(a[0],a[1],a[2]),fil=a=>pdf.setFillColor(a[0],a[1],a[2]);
@@ -4606,11 +4629,11 @@ async function docPDF(d){
  function bottom(style){const tl=[['Total HT',pM(t.ht)],...tax.map(x=>['TVA '+String(x.taux).replace('.',',')+' %'+(tax.length>1?' sur '+pM(x.base):''),pM(x.tva)])],ttcL=d.type===381?'Total de l\'avoir TTC':'Total TTC';
   const sign=d.kind==='devis'&&!d.supplier,lw=style==='classique'?W-2*M:W-2*M-80;F('normal',8.3,K);F('normal',8.4,K);const ml=mt.map(m=>wr(m,lw));const mh=ml.reduce((a,x)=>a+x.length*4+1.5,0)+(style==='classique'?0:6)+(sign?26:0);
   const th=tl.length*5.6+16;if(style==='classique'){need(th+2);let yy=y+2;tl.forEach(([a,b])=>{F('normal',9,K);tx(a,W-M-72,yy);tx(b,W-M,yy,{align:'right'});yy+=5.5});drw(D);pdf.setLineWidth(.4);pdf.line(W-M-72,yy-3.2,W-M,yy-3.2);F('bold',11,K);tx(ttcL,W-M-72,yy+2);tx(pM(t.ttc),W-M,yy+2,{align:'right'});y=yy+10;
-   need(mh);ml.forEach(x=>{F('normal',8.4,[70,64,58]);pdf.text(x,M,y);y+=x.length*4+1.5});if(sign){y+=2;drw(L);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,y,80,22,2,2,'S');pdf.setLineDashPattern([],0);lab('Bon pour accord',M+4,y+5.5);F('normal',8,G);tx('Date, signature et cachet',M+4,y+10.5);y+=26}return}
+   need(mh);ml.forEach(x=>{F('normal',8.4,[70,64,58]);pdf.text(x,M,y);y+=x.length*4+1.5});if(sign){y+=2;window.DS_BOX={page:pdf.getCurrentPageInfo().pageNumber,x:M,y,w:80,h:22};drw(L);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,y,80,22,2,2,'S');pdf.setLineDashPattern([],0);lab('Bon pour accord',M+4,y+5.5);F('normal',8,G);tx('Date, signature et cachet',M+4,y+10.5);y+=26}return}
   need(Math.max(mh,th)+4,null,282);const y0=y+2,bx=W-M-72;drw(T);pdf.setLineWidth(.45);fil(style==='catalogue'?B:[255,255,255]);pdf.roundedRect(bx,y0,72,th,3,3,style==='catalogue'?'FD':'S');let yy=y0+7.5;
   tl.forEach(([a,b])=>{F('normal',8.8,[80,73,66]);tx(a,bx+5,yy);tx(b,bx+67,yy,{align:'right'});yy+=5.6});drw(L);pdf.setLineWidth(.3);pdf.line(bx+5,yy-2.6,bx+67,yy-2.6);F('normal',9,K);tx(ttcL,bx+5,yy+4.2);F('bold',15,T);tx(pM(t.ttc),bx+67,yy+4.6,{align:'right'});
   let ly=y0+3;if(mt.length){lab('Conditions',M,ly+1);ly+=6;ml.forEach(x=>{F('normal',8.3,[80,73,66]);pdf.text(x,M,ly);ly+=x.length*4+1.5})}
-  if(sign){ly+=2;drw([200,190,178]);pdf.setLineWidth(.35);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,ly,lw,22,2.5,2.5,'S');pdf.setLineDashPattern([],0);F('bold',6.6,G);pdf.text('BON POUR ACCORD',M+4,ly+5.5,{charSpace:.45});F('normal',8,G);tx('Date, signature et cachet',M+4,ly+10.5);ly+=24}
+  if(sign){ly+=2;window.DS_BOX={page:pdf.getCurrentPageInfo().pageNumber,x:M,y:ly,w:lw,h:22};drw([200,190,178]);pdf.setLineWidth(.35);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,ly,lw,22,2.5,2.5,'S');pdf.setLineDashPattern([],0);F('bold',6.6,G);pdf.text('BON POUR ACCORD',M+4,ly+5.5,{charSpace:.45});F('normal',8,G);tx('Date, signature et cachet',M+4,ly+10.5);ly+=24}
   y=Math.max(ly,y0+th)+4}
  /* ===== mise en page selon le modèle ===== */
  if(tpl==='classique'){F('bold',13.5,K);if(logo){brand(M,12);y=30}else{tx(s.nom||'',M,18);y=18}F('normal',8.6,[70,64,58]);[[s.forme,s.capital?'au capital de '+s.capital+' €':''].filter(Boolean).join(' '),...socLines.slice(0,2),[s.siren?'SIREN '+s.siren:'',s.rcs].filter(Boolean).join(' · '),s.tva?'N° TVA '+s.tva:'',socLines[2]||''].filter(Boolean).forEach((l,i)=>tx(l,M,y+5+i*4.2));
@@ -4653,6 +4676,118 @@ function dsSample(k){const p=(S.products||[]).filter(x=>x.img&&!x.obs).slice(0,3
  if(k==='facture')return Object.assign(base,{kind:'facture',type:380,due:plus(now,30)});return Object.assign(base,{kind:k,type:0,due:plus(now,30)})}
 window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-dstry]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const w=window.open('','_blank');
  try{const u=URL.createObjectURL(new Blob([await docPDF(dsSample(b.dataset.dstry))],{type:'application/pdf'}));if(w)w.location=u;else location.assign(u)}catch(x){if(w)w.close();toast('Exemple impossible : '+(x.message||x))}},true);
+
+/* ===== SIGNATURE ÉLECTRONIQUE DES DEVIS : envoi (équipe), page de signature (client, sans compte), suivi et alertes ===== */
+const SG_ST={envoye:'Envoyé pour signature',ouvert:'Ouvert par le client',signe:'Signé',refuse:'Refusé',annule:'Lien annulé'};
+const sgFr=x=>x?new Date(x).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+function sgPayload(d,out){const T=docTot(out),tax=docTax(out);return{num:out.num,objet:out.objet||'',client:(out.client||{}).name||'',contact:out.contact||'',valid:out.due?out.due.toISOString().slice(0,10):'',
+ lines:(out.lines||[]).map(l=>{const p=l.pid&&typeof P==='function'?P(l.pid):null;return{name:l.name,ref:l.ref||'',qty:l.qty,pu:l.pu,taux:l.taux??20,img:p&&p.img&&!/^data:/.test(p.img)?p.img:''}}),
+ ht:T.ht,tva:T.tva,ttc:T.ttc,tax:tax.map(x=>({taux:x.taux,base:x.base,tva:x.tva})),cond:dsMentions(out).filter(m=>!/Pour l'accepter/.test(m)),box:window.DS_BOX||null,soc:{nom:S.soc.nom||'',email:S.soc.email||'',tel:S.soc.tel||'',logo:S.soc.logo&&!/^data:/.test(S.soc.logo)?S.soc.logo:''}}}
+function sgBlock(d){const g=d.sign||null,ok=!!window.AO_SIGN;
+ if(!ok)return`<div class="box" id="sgBox" style="margin:0 0 12px;border-color:var(--acc)"><b>✍️ Signature électronique</b><p class="est" style="margin:4px 0 0">Disponible sur le site en ligne, connecté.</p></div>`;
+ if(!d.num)return`<div class="box" id="sgBox" style="margin:0 0 12px"><b>✍️ Signature électronique</b><p class="est" style="margin:4px 0 0">Enregistrez d'abord le devis pour qu'il reçoive son numéro.</p></div>`;
+ const st=g&&g.st,live=g&&(st==='envoye'||st==='ouvert');
+ return`<div class="box" id="sgBox" style="margin:0 0 12px;border:1.5px solid var(--acc)"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>✍️ Faire signer ce devis en ligne</b>${st?`<span class="pill" style="font-weight:700">${esc(SG_ST[st]||st)}</span>`:''}</div>
+ ${st==='signe'?`<p style="margin:6px 0">Signé par <b>${esc(g.signer||'')}</b> le ${esc(sgFr(g.signed))}.</p><div class="row"><button class="pri" data-sg="dl" data-v="${d.id}">📄 Télécharger le devis signé</button></div>`
+ :st==='refuse'?`<p style="margin:6px 0">Refusé le ${esc(sgFr(g.refused))}${g.reason?' : « '+esc(g.reason)+' »':''}.</p><div class="row"><button class="pri" data-sg="send" data-v="${d.id}">Renvoyer une nouvelle version</button></div>`
+ :`<p class="est" style="margin:6px 0">Le client reçoit un e-mail depuis ${esc(S.soc.email||'contact@avenir-origin.com')} avec un lien : il consulte le devis avec les photos, signe au doigt ou à la souris et confirme avec un code reçu par e-mail. Vous êtes prévenu à l'ouverture, à la signature ou au refus.</p>
+ ${live?`<p style="margin:4px 0">Envoyé le ${esc(sgFr(g.at))}${g.opened?' · ouvert le '+esc(sgFr(g.opened)):' · pas encore ouvert'}</p>`:''}
+ <div class="row" style="flex-wrap:wrap"><button class="pri" data-sg="send" data-v="${d.id}">${live?'Renvoyer (nouveau lien)':'✍️ Envoyer pour signature'}</button>${live?`<button data-sg="remind" data-v="${d.id}">Relancer</button><button data-sg="copy" data-v="${d.id}">Copier le lien</button><button data-sg="cancel" data-v="${d.id}">Annuler le lien</button>`:''}</div>`}
+ <p class="est" id="sgMsg" style="margin:6px 0 0"></p></div>`}
+{const _vs=vSend;vSend=async function(id){const r=await _vs.apply(this,arguments);try{const d=VD(id);if(d&&d.t==='D'){const h=document.querySelector('#dlg h2');if(h&&!document.getElementById('sgBox'))h.insertAdjacentHTML('afterend',sgBlock(d))}}catch(e){console.warn(e)}return r}}
+const sgRefresh=d=>{const b=document.getElementById('sgBox');if(b)b.outerHTML=sgBlock(d)};
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-sg]');if(!b||b.closest('#sgPage'))return;e.preventDefault();e.stopImmediatePropagation();const d=VD(+b.dataset.v),a=b.dataset.sg,msg=document.getElementById('sgMsg'),say=t=>{if(msg)msg.textContent=t};if(!d)return;
+ try{if(a==='dl'){const u=await window.AO_SIGN.url(d.sign.path);window.open(u,'_blank');return}
+  if(a==='copy'){const l=d.sign&&d.sign.link;if(l){try{await navigator.clipboard.writeText(l);say('Lien copié : collez-le dans un message.')}catch(x){say(l)}}return}
+  if(a==='cancel'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer l\'annulation';return}await window.AO_SIGN.call({action:'cancel',token:d.sign.token});d.sign.st='annule';saveSoon();sgRefresh(d);toast('Lien annulé : le client ne peut plus signer');return}
+  if(a==='remind'){b.disabled=true;await window.AO_SIGN.call({action:'resend',token:d.sign.token});say('Relance envoyée au client.');b.disabled=false;return}
+  if(a==='send'){const mail=((document.getElementById('sdMail')||{}).value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){say('Indiquez l\'e-mail du client dans le champ « E-mail du destinataire ».');const m=document.getElementById('sdMail');if(m)m.focus();return}
+   b.disabled=true;b.textContent='Préparation du PDF…';const out=vDocOut(d);const ab=await docPDF(Object.assign({},out,{tpl:out.tpl}));const pay=sgPayload(d,out);let bin='';const u8=new Uint8Array(ab);for(let i=0;i<u8.length;i+=8192)bin+=String.fromCharCode.apply(null,u8.subarray(i,i+8192));
+   b.textContent='Envoi…';const r=await window.AO_SIGN.call({action:'create',doc_id:d.id,num:d.num,client_name:pay.client,contact:(d.contact||'').split(' ')[0]||'',email:mail,ttc:pay.ttc,valid_until:pay.valid||null,payload:pay,pdf:btoa(bin)});
+   d.sign={token:r.token,link:r.link,st:'envoye',at:new Date().toISOString(),email:mail};if(d.st==='Brouillon'){d.st='Envoyé';d.sent=new Date()}saveSoon();sgRefresh(d);toast('Devis envoyé pour signature à '+mail);try{renderAdm()}catch(x){}}}
+ catch(x){say('Impossible : '+(x.message||x));b.disabled=false}},true);
+/* ----- Suivi : statut des signatures et alertes (toutes les 90 s quand la gestion est ouverte) ----- */
+let SG_EV=[],SG_BUSY=false;
+async function sgSync(){if(SG_BUSY||!window.AO_SIGN||typeof isTeamU!=='function'||!isTeamU())return;SG_BUSY=true;
+ try{const L=await window.AO_SIGN.list(),seen=new Set();let ch=false;
+  L.forEach(r=>{if(!r.doc_id||seen.has(r.doc_id))return;seen.add(r.doc_id);const d=VD(+r.doc_id);if(!d)return;const g=d.sign||{};if(g.token&&g.token!==r.token&&r.status==='annule')return;
+   const n={token:r.token,link:g.token===r.token?g.link:(location.origin+location.pathname+'?signer='+r.token),st:r.status,at:r.created_at,opened:r.opened_at,signed:r.signed_at,refused:r.refused_at,signer:[r.signer_name,r.signer_role].filter(Boolean).join(', '),reason:r.refuse_reason||'',path:r.signed_path||'',email:r.client_email};
+   if(JSON.stringify(n)!==JSON.stringify(g)){d.sign=n;ch=true}
+   if(r.status==='signe'&&d.st!=='Accepté'&&d.st!=='Transformé'){d.st='Accepté';d.acc=r.signed_at;ch=true}
+   if(r.status==='refuse'&&d.st!=='Refusé'){d.st='Refusé';ch=true}});
+  if(ch){saveSoon();try{renderAdm()}catch(x){}}
+  const E=await window.AO_SIGN.events(),fresh=E.filter(x=>!x.seen&&!SG_EV.some(y=>y.id===x.id));SG_EV=E;if(fresh.length&&fresh.length<4)fresh.forEach(x=>toast(x.title));else if(fresh.length)toast(fresh.length+' nouvelles alertes');sgBell()}
+ catch(e){console.warn('signature',e)}finally{SG_BUSY=false}}
+setInterval(sgSync,90000);setTimeout(sgSync,6000);
+function sgBell(){let b=document.getElementById('sgBell');const n=SG_EV.filter(x=>!x.seen).length,show=S.space==='adm'&&typeof isTeamU==='function'&&isTeamU();
+ if(!show){if(b)b.remove();return}if(!b){document.body.insertAdjacentHTML('beforeend','<button type="button" id="sgBell" aria-label="Alertes" style="position:fixed;right:16px;bottom:16px;z-index:50;min-height:46px;border-radius:24px;padding:0 16px;background:#fff;border:1.5px solid var(--acc);box-shadow:0 4px 14px #0002;font-weight:700"></button>');b=document.getElementById('sgBell')}
+ b.innerHTML='🔔'+(n?` <span style="background:var(--acc);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px">${n}</span>`:'')}
+{const _ra3=renderAdm;renderAdm=function(){const r=_ra3.apply(this,arguments);try{sgBell()}catch(e){}return r}}
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#sgBell');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ open(`<h2>🔔 Alertes</h2><p class="sub">Devis ouverts, signés ou refusés, commandes et paiements. Elles arrivent aussi par e-mail${'PushManager' in window?' et sur votre téléphone si les notifications sont activées':''}.</p><div class="lines">${SG_EV.length?SG_EV.map(x=>`<div style="${x.seen?'opacity:.65':''}"><span><b>${esc(x.title)}</b><br><small class="est">${esc(x.body||'')} · ${esc(sgFr(x.at))}</small></span>${x.ref&&VD(+x.ref)?`<button data-sgopen="${esc(x.ref)}" style="min-height:36px">Ouvrir</button>`:''}</div>`).join(''):'<div><span class="est">Aucune alerte pour le moment.</span></div>'}</div>`);
+ const ids=SG_EV.filter(x=>!x.seen).map(x=>x.id);if(ids.length){try{await window.AO_SIGN.seen(ids);SG_EV.forEach(x=>x.seen=true);sgBell()}catch(x){}}},true);
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sgopen]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();close();vSend(+b.dataset.sgopen)},true);
+
+/* ----- Page de signature du client : ?signer=<lien> ----- */
+const SGQ=new URLSearchParams(location.search).get('signer');
+function sgPageCss(){if(document.getElementById('sgCss'))return;document.head.insertAdjacentHTML('beforeend',`<style id="sgCss">
+#sgPage{position:fixed;inset:0;z-index:9999;background:#f6f1ea;overflow:auto;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:#1d1a17}#sgPage *{box-sizing:border-box}
+#sgPage .w{max-width:560px;margin:0 auto;padding:16px 16px 40px}#sgPage .card{background:#fff;border:1px solid #ebe5dc;border-radius:16px;padding:18px}
+#sgPage .hd{display:flex;align-items:center;gap:10px;margin:4px 0 14px}#sgPage .mk{width:32px;height:32px;border:1.5px solid #B4532A;border-radius:8px;color:#B4532A;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#sgPage .lab{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:#B4532A;font-weight:700}#sgPage h1{font-family:Georgia,serif;font-weight:400;font-size:25px;margin:4px 0}#sgPage .mut{color:#8a8178}
+#sgPage .ln{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #ebe5dc}#sgPage .th{width:46px;height:46px;border-radius:8px;background:#f6f1ea;flex:none;object-fit:contain}#sgPage .ln b{display:block;font-size:14px}#sgPage .ln .p{margin-left:auto;font-weight:700;white-space:nowrap;padding-left:8px}
+#sgPage .tot{border:1.5px solid #B4532A;border-radius:12px;padding:10px 14px;margin:14px 0;display:flex;justify-content:space-between;align-items:baseline}#sgPage .tot b{color:#B4532A;font-size:21px}
+#sgPage button,#sgPage .btn{display:block;width:100%;text-align:center;border-radius:12px;padding:14px;font-weight:700;font-size:16px;margin-top:10px;border:1.5px solid #ebe5dc;background:#fff;color:#1d1a17;cursor:pointer;text-decoration:none}#sgPage .pri{background:#B4532A;border-color:#B4532A;color:#fff}#sgPage button:disabled{opacity:.55}
+#sgPage label.f{display:block;margin:12px 0 4px}#sgPage input[type=text],#sgPage textarea{width:100%;border:1.5px solid #ebe5dc;border-radius:10px;padding:12px;font-size:16px;font-family:inherit}
+#sgPage .pad{position:relative;border:1.5px dashed #cfc6ba;border-radius:12px;background:#fffdfa;touch-action:none}#sgPage canvas{display:block;width:100%;height:170px}#sgPage .pad small{position:absolute;left:12px;bottom:8px;color:#8a8178;pointer-events:none}#sgPage .pad a{position:absolute;right:12px;bottom:8px;color:#B4532A;font-size:13px}
+#sgPage .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0;line-height:1.4}#sgPage .chk input{width:22px;height:22px;flex:none;accent-color:#B4532A}
+#sgPage .code{font-size:30px;letter-spacing:12px;text-align:center;font-weight:700;width:100%;border:1.5px solid #B4532A;border-radius:12px;padding:12px}
+#sgPage .err{color:#b3261e;font-weight:600;margin:10px 0 0}#sgPage .big{width:76px;height:76px;border-radius:50%;border:3px solid #2e7d4f;color:#2e7d4f;font-size:38px;display:flex;align-items:center;justify-content:center;margin:20px auto 12px}
+#sgPage .cond{font-size:12.5px;color:#5a524b;line-height:1.5;margin-top:10px}</style>`)}
+const SGP={r:null,step:'view',sig:false,err:''};
+const sgE=n=>(Math.round((+n||0)*100)/100).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function sgHead(){const p=(SGP.r&&SGP.r.payload)||{},so=p.soc||{};return`<div class="hd">${so.logo?`<img src="${esc(so.logo)}" alt="" style="max-height:34px;max-width:140px">`:`<div class="mk">AO</div>`}<b style="letter-spacing:.12em;font-size:13px">${esc(String(so.nom||'Avenir Origin').toUpperCase())}</b></div>`}
+function sgDraw(){sgPageCss();let el=document.getElementById('sgPage');if(!el){document.body.insertAdjacentHTML('beforeend','<div id="sgPage" role="main"></div>');el=document.getElementById('sgPage')}
+ const r=SGP.r,p=(r&&r.payload)||{},err=SGP.err?`<p class="err" role="alert">${esc(SGP.err)}</p>`:'';let h='';
+ if(!r)h=`<div class="card">${err||'<p class="mut">Chargement du devis…</p>'}</div>`;
+ else if(r.status==='signe'||SGP.step==='done')h=`<div class="card" style="text-align:center"><div class="big">✓</div><h1>Devis signé</h1><p class="mut">Devis n° ${esc(r.num)} · ${esc(sgE(r.ttc))} TTC<br>signé${r.signer?' par '+esc(r.signer):''} le ${esc(sgFr(r.signed_at))}</p>${r.signedUrl?`<a class="btn pri" href="${esc(r.signedUrl)}" target="_blank" rel="noopener">📄 Télécharger le devis signé</a>`:''}<p class="mut" style="font-size:13px;margin-top:14px">Une copie vous a été envoyée par e-mail. ${esc((p.soc||{}).nom||'Avenir Origin')} a été prévenu.</p></div>`;
+ else if(r.status==='refuse')h=`<div class="card"><h1>Devis refusé</h1><p class="mut">Vous avez refusé ce devis. Pour en recevoir un nouveau, contactez-nous : ${esc((p.soc||{}).email||'contact@avenir-origin.com')}${(p.soc||{}).tel?' · '+esc(p.soc.tel):''}.</p></div>`;
+ else if(r.expired)h=`<div class="card"><h1>Devis expiré</h1><p class="mut">Ce devis n'est plus valable depuis le ${esc(new Date(r.valid_until).toLocaleDateString('fr-FR'))}. Contactez-nous pour un devis à jour : ${esc((p.soc||{}).email||'contact@avenir-origin.com')}.</p></div>`;
+ else if(SGP.step==='view')h=`<div class="card"><span class="lab">Devis n° ${esc(r.num)}</span><h1>${esc(p.objet||'Votre devis')}</h1><div class="mut">Pour ${esc(r.client||p.client||'')}${r.valid_until?' · valable jusqu\'au '+esc(new Date(r.valid_until).toLocaleDateString('fr-FR')):''}</div>
+  <div style="margin-top:10px">${(p.lines||[]).map(l=>`<div class="ln">${l.img?`<img class="th" src="${esc(l.img)}" alt="" loading="lazy">`:`<div class="th" style="background:none"></div>`}<div><b>${esc(l.name)}</b><span class="mut" style="font-size:13px">${esc(String(l.qty).replace('.',','))} × ${esc(sgE(l.pu))} HT${l.ref?' · '+esc(l.ref):''}</span></div><span class="p">${esc(sgE(l.qty*l.pu))}</span></div>`).join('')}</div>
+  <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:14px" class="mut"><span>Total HT</span><span>${esc(sgE(p.ht))}</span></div>${(p.tax||[]).map(x=>`<div style="display:flex;justify-content:space-between;font-size:14px" class="mut"><span>TVA ${esc(String(x.taux).replace('.',','))} %</span><span>${esc(sgE(x.tva))}</span></div>`).join('')}
+  <div class="tot"><span>Total TTC</span><b>${esc(sgE(r.ttc))}</b></div>${(p.cond||[]).length?`<div class="cond">${p.cond.map(esc).join('<br>')}</div>`:''}
+  ${r.pdfUrl?`<p style="margin:12px 0 0"><a href="${esc(r.pdfUrl)}" target="_blank" rel="noopener" style="color:#B4532A">📄 Voir le devis complet (PDF)</a></p>`:''}
+  <button class="pri" data-sgp="sign">✍️ Accepter et signer</button><button data-sgp="refuse">Refuser ou poser une question</button>${err}</div>`;
+ else if(SGP.step==='sign')h=`<div class="card"><span class="lab">Signer le devis n° ${esc(r.num)}</span>
+  <label class="f lab" for="sgN">Nom et prénom du signataire</label><input type="text" id="sgN" autocomplete="name" value="${esc(SGP.n||'')}">
+  <label class="f lab" for="sgR">Fonction (facultatif)</label><input type="text" id="sgR" autocomplete="organization-title" value="${esc(SGP.role||'')}">
+  <label class="f lab">Votre signature</label><div class="pad"><canvas id="sgC" aria-label="Zone de signature : signez avec le doigt ou la souris"></canvas><small>Signez avec le doigt ou la souris</small><a href="#" data-sgp="clear">Effacer</a></div>
+  <label class="chk"><input type="checkbox" id="sgA" ${SGP.acc?'checked':''}><span>J'accepte le devis n° ${esc(r.num)} d'un montant de <b>${esc(sgE(r.ttc))} TTC</b> et ses conditions.</span></label>
+  <button class="pri" data-sgp="code">Recevoir mon code par e-mail</button><p class="mut" style="font-size:12.5px;text-align:center">Un code à 6 chiffres est envoyé à ${esc(r.email)} pour confirmer que c'est bien vous.</p><button data-sgp="back">Retour au devis</button>${err}</div>`;
+ else if(SGP.step==='code')h=`<div class="card" style="text-align:center"><span class="lab">Confirmer la signature</span><p class="mut">Saisissez le code reçu à ${esc(r.email)}</p><input class="code" id="sgK" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code à 6 chiffres"><button class="pri" data-sgp="go">Signer le devis</button><button data-sgp="code">Renvoyer un code</button><button data-sgp="toSign">Modifier ma signature</button>${err}</div>`;
+ else if(SGP.step==='refuse')h=`<div class="card"><span class="lab">Refuser le devis n° ${esc(r.num)}</span><label class="f" for="sgW">Votre motif ou votre question (facultatif)</label><textarea id="sgW" rows="4" placeholder="ex. Je souhaite modifier les quantités"></textarea><button class="pri" data-sgp="refuseGo">Envoyer ma réponse</button><button data-sgp="back">Retour au devis</button>${err}</div>`;
+ el.innerHTML=`<div class="w">${sgHead()}${h}<p class="mut" style="text-align:center;font-size:11.5px;margin-top:16px">Signature électronique sécurisée · Avenir Origin</p></div>`;
+ if(SGP.step==='sign'&&r&&r.status!=='signe')sgPad();if(SGP.step==='code'){const k=document.getElementById('sgK');if(k)k.focus()}}
+let SG_SIG=null;
+function sgPad(){const c=document.getElementById('sgC');if(!c)return;const dpr=Math.max(1,window.devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.6;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1d1a17';
+ if(SG_SIG){const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=SG_SIG}let on=false,last=null,len=0;
+ const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+ c.onpointerdown=e=>{on=true;last=pt(e);c.setPointerCapture(e.pointerId);e.preventDefault()};
+ c.onpointermove=e=>{if(!on)return;const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();len+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;e.preventDefault()};
+ c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;if(len>25||SG_SIG){SGP.sig=true;SG_SIG=c.toDataURL('image/png')}}}
+async function sgCall(body){SGP.err='';try{return await window.AO_SIGN.call(Object.assign({token:SGQ},body))}catch(e){SGP.err=e.message||'Erreur, réessayez';if(e.data&&e.data.status){Object.assign(SGP.r||{},e.data);}return null}}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#sgPage [data-sgp]');if(!b)return;e.preventDefault();const a=b.dataset.sgp;
+ const keep=()=>{const n=document.getElementById('sgN'),ro=document.getElementById('sgR'),ac=document.getElementById('sgA');if(n)SGP.n=n.value;if(ro)SGP.role=ro.value;if(ac)SGP.acc=ac.checked};keep();SGP.err='';
+ if(a==='sign'||a==='toSign'){SGP.step='sign';return sgDraw()}if(a==='back'){SGP.step='view';return sgDraw()}if(a==='refuse'){SGP.step='refuse';return sgDraw()}
+ if(a==='clear'){SG_SIG=null;SGP.sig=false;return sgDraw()}
+ if(a==='code'){if(SGP.step==='sign'){if((SGP.n||'').trim().length<3){SGP.err='Indiquez votre nom et prénom.';return sgDraw()}if(!SG_SIG){SGP.err='Signez dans le cadre.';return sgDraw()}if(!SGP.acc){SGP.err='Cochez la case d\'accord.';return sgDraw()}}
+  b.disabled=true;const r=await sgCall({action:'code'});if(r){SGP.step='code';SGP.err=''}return sgDraw()}
+ if(a==='go'){const k=(document.getElementById('sgK')||{}).value||'';if(!/^\d{6}$/.test(k.replace(/\D/g,''))){SGP.err='Le code compte 6 chiffres.';return sgDraw()}b.disabled=true;b.textContent='Signature en cours…';
+  const r=await sgCall({action:'sign',code:k,name:SGP.n,role:SGP.role,accept:!!SGP.acc,sig:SG_SIG});if(r){SGP.r=r;SGP.step='done'}return sgDraw()}
+ if(a==='refuseGo'){b.disabled=true;const r=await sgCall({action:'refuse',reason:(document.getElementById('sgW')||{}).value||''});if(r)SGP.r.status='refuse';return sgDraw()}});
+async function sgStart(n){n=n||0;if(!window.AO_SIGN&&n<25)return setTimeout(()=>sgStart(n+1),200);sgDraw();if(!window.AO_SIGN){SGP.err='Ouvrez ce lien sur le site Avenir Origin.';return sgDraw()}const r=await sgCall({action:'get'});if(r)SGP.r=r;sgDraw()}
+if(SGQ&&/^[0-9a-f-]{36}$/i.test(SGQ)){document.title='Signature du devis · Avenir Origin';setTimeout(sgStart,300)}
 
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
@@ -5175,6 +5310,12 @@ async function cloudBoot(){if(!sb){render();return}
 if(sb)window.AO_PAY={ready:null,async call(body){const {data,error}=await sb.functions.invoke('ao-pay',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'paiement indisponible')}return data},
  async ping(){try{const r=await this.call({action:'ping'});this.ready=!!(r&&r.ok);this.mode=r&&r.mode}catch(e){this.ready=false}return this.ready}};
 if(sb)setTimeout(()=>{window.AO_PAY.ping().catch(()=>{})},2500);
+/* Signature électronique des devis (fonction ao-sign) et alertes de l'équipe (table ao_events) */
+if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.invoke('ao-sign',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}const e=new Error((b&&b.error)||'service de signature indisponible');e.data=b;throw e}return data},
+ async list(){const {data,error}=await sb.from('ao_sign').select('token,doc_id,num,status,created_at,opened_at,signed_at,refused_at,signer_name,signer_role,refuse_reason,signed_path,client_email').order('created_at',{ascending:false}).limit(500);if(error)throw error;return data||[]},
+ async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
+ async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
+ async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}

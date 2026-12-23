@@ -359,6 +359,12 @@ async function cloudBoot(){if(!sb){render();return}
 if(sb)window.AO_PAY={ready:null,async call(body){const {data,error}=await sb.functions.invoke('ao-pay',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'paiement indisponible')}return data},
  async ping(){try{const r=await this.call({action:'ping'});this.ready=!!(r&&r.ok);this.mode=r&&r.mode}catch(e){this.ready=false}return this.ready}};
 if(sb)setTimeout(()=>{window.AO_PAY.ping().catch(()=>{})},2500);
+/* Signature électronique des devis (fonction ao-sign) et alertes de l'équipe (table ao_events) */
+if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.invoke('ao-sign',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}const e=new Error((b&&b.error)||'service de signature indisponible');e.data=b;throw e}return data},
+ async list(){const {data,error}=await sb.from('ao_sign').select('token,doc_id,num,status,created_at,opened_at,signed_at,refused_at,signer_name,signer_role,refuse_reason,signed_path,client_email').order('created_at',{ascending:false}).limit(500);if(error)throw error;return data||[]},
+ async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
+ async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
+ async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}
