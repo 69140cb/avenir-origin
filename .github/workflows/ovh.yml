@@ -26,6 +26,7 @@ jobs:
           cp index.html manifest.webmanifest sw.js robots.txt favicon-32.png apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png dist/
           [ -f push-sw.js ] && cp push-sw.js dist/ || true
           cp -r data img dist/
+          [ -f guide-eclairage-avenir-origin.pdf ] && cp guide-eclairage-avenir-origin.pdf dist/ || true
           cp ovh/mail.php dist/api/mail.php
           printf '%s\n' 'Options -Indexes' '<Files "ao-config.php">' '  Require all denied' '</Files>' > dist/api/.htaccess
           if [ -n "$S" ]; then printf "<?php define('AO_RELAY_SECRET', %s);\n" "$(php -r 'echo var_export(getenv("S"), true);')" > dist/api/ao-config.php; fi

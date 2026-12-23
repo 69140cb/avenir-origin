@@ -10,7 +10,7 @@ function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!
 /* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
 const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
 /* Les réglages d'apparence (S.vit) voyagent dans le catalogue public, sur une ligne « id −1 » jamais en vente : les visiteurs les lisent sans droit supplémentaire */
-function publicCatalog(){const L=S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem);const V=Object.assign({},S.vit||{},S.soc&&S.soc.logo?{_logo:S.soc.logo,_logoMark:S.soc.logoMark||''}:{});if(Object.keys(V).length)L.push({id:-1,ref:'',name:'',cat:'',url:'',price:0,stock:0,web:false,_vit:V});return L}
+function publicCatalog(){const L=S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem);const PB=S.mtun&&S.mtun.pub,V=Object.assign({},S.vit||{},S.soc&&S.soc.logo?{_logo:S.soc.logo,_logoMark:S.soc.logoMark||''}:{},PB?{_pro:{popup:PB.popup||null,devisBtn:PB.devisBtn!==false,pages:(PB.pages||[]).map(g=>({slug:g.slug,titre:g.titre,sous:g.sous||'',texte:g.texte||'',img:g.img||'',bouton:g.bouton||'',on:g.on!==false,fin:g.fin||''}))}}:{});if(Object.keys(V).length)L.push({id:-1,ref:'',name:'',cat:'',url:'',price:0,stock:0,web:false,_vit:V});return L}
 function proCatalog(){return S.products.filter(p=>p.web===true&&p.aud==='pro').map(pubItem)}
 window.AO_PRO=()=>!!(cloud.client&&cloud.client.role==='Client pro');
 function saveSoon(){if(!cloud.member)return;clearTimeout(cloud.timer);cloud.timer=setTimeout(saveNow,1200)}
@@ -385,6 +385,10 @@ if(sb)window.AO_TUN={
  async watching(){const r=await sb.from('ao_stock_watch').select('pid').is('done_at',null);return r.error?[]:(r.data||[]).map(x=>+x.pid)},
  async code(code,email){const r=await sb.from('ao_tun_codes').select('code,pct,min_ht,expires_at,used_at,used_ref,email').eq('code',code).maybeSingle();if(r.error||!r.data)return null;const c=r.data;return String(c.email).toLowerCase()===String(email||'').toLowerCase()?c:null},
  async useCode(code,ref){await sb.from('ao_tun_codes').update({used_at:new Date().toISOString(),used_ref:ref}).eq('code',code).is('used_at',null)}};
+/* Prospection : contacts entrants et clé d'entrée des réseaux sociaux */
+if(sb)window.AO_PRO_DATA={
+ async leads(){const r=await sb.from('ao_leads').select('*').order('at',{ascending:true}).limit(3000);if(r.error)throw r.error;return r.data||[]},
+ async newKey(){const s=await sb.auth.getSession();const t=s.data&&s.data.session&&s.data.session.access_token;const r=await fetch(SB_URL+'/functions/v1/ao-tunnel?a=newkey',{method:'POST',headers:{authorization:'Bearer '+t,'content-type':'application/json'},body:'{}'});const j=await r.json();if(!j.ok)throw new Error(j.error||'Impossible');return j}};
 /* Notifications sur le téléphone (fonction ao-push) */
 if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */

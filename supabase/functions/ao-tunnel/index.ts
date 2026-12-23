@@ -14,7 +14,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type A = any;
 const D = (x: A): Date | null => { if (x == null) return null; if (typeof x === "object" && typeof x.__d === "number") return new Date(x.__d); const d = new Date(x); return isNaN(+d) ? null : d; };
 const arr = (v: A): A[] => Array.isArray(v) ? v : [];
-const LABEL: Record<string, string> = { devis: "Relance de devis", panier: "Panier abandonné", bienvenue: "Bienvenue", apres: "Après achat", stock: "De nouveau en stock", inactif: "Client inactif" };
+const LABEL: Record<string, string> = { devis: "Relance de devis", panier: "Panier abandonné", bienvenue: "Bienvenue", apres: "Après achat", stock: "De nouveau en stock", inactif: "Client inactif", prospect: "Prospection pro", cadeau: "Cadeau contre contact", pub: "Campagne publicitaire", demande: "Demande de devis", operation: "Opération spéciale" };
+const dayEnd = (s: string) => { const d = new Date(String(s || "") + "T23:59:00+01:00"); return isNaN(+d) ? null : d; };
+const dayStart = (s: string) => { const d = new Date(String(s || "") + "T08:00:00+01:00"); return isNaN(+d) ? null : d; };
 
 async function getAdmin() {
   const url = Deno.env.get("SUPABASE_URL")!;
@@ -36,7 +38,7 @@ const abs = (u: string) => !u ? "" : /^https?:\/\//.test(u) ? u : SITE() + Strin
 async function run(admin: any) {
   const now = new Date(), log: string[] = [];
   const docs: Record<string, A> = {};
-  const { data: dd } = await admin.from("ao_docs").select("key,data").in("key", ["mtun", "vdocs", "clients", "orders", "public_catalog", "pro_catalog", "soc"]);
+  const { data: dd } = await admin.from("ao_docs").select("key,data").in("key", ["mtun", "vdocs", "clients", "orders", "public_catalog", "pro_catalog", "soc", "mlists"]);
   (dd || []).forEach((x: A) => docs[x.key] = x.data);
   const M = docs.mtun || {}, T: Record<string, A> = M.T || {};
   const active = Object.keys(T).filter((k) => T[k] && T[k].on && LABEL[k]);
@@ -121,6 +123,45 @@ async function run(admin: any) {
       add("inactif", "I:" + id + ":" + d.toISOString().slice(0, 10), person(byId.get(id)), due > since("inactif") ? due : now, { last: d.toISOString(), mois });
     });
   }
+  // ---------- Prospection ----------
+  const needLeads = ["cadeau", "pub", "demande", "prospect"].some((k) => T[k]?.on);
+  const { data: leads } = needLeads ? await admin.from("ao_leads").select("*").gte("at", new Date(+now - 120 * 864e5).toISOString()).order("at").limit(5000) : { data: [] as A[] };
+  const leadP = (l: A) => { const e = String(l.email || "").toLowerCase(); if (!EMAIL.test(e) || unsub.has(e)) return null; const nm = String(l.name || "").trim(); return { email: e, name: nm, prenom: l.company ? "" : nm.split(" ")[0], nom: "", societe: l.company || "", client_id: null, pro: !!l.pro }; };
+  if (T.cadeau?.on) (leads || []).forEach((l: A) => { const d = new Date(l.at); if (d < since("cadeau") || !l.consent || !["fenetre", "instagram", "facebook", "commentaire"].includes(l.source)) return; add("cadeau", "G:" + String(l.email).toLowerCase(), leadP(l), d, { source: l.source, campagne: l.campaign || "" }); });
+  if (T.pub?.on) (leads || []).forEach((l: A) => { const d = new Date(l.at); if (d < since("pub") || !["page", "pub", "instagram_ads", "facebook_ads"].includes(l.source)) return; add("pub", "A:" + l.id, leadP(l), d, { source: l.source, campagne: l.campaign || "", projet: String(l.project || "").slice(0, 300) }); });
+  if (T.demande?.on) (leads || []).forEach((l: A) => { const d = new Date(l.at); if (d < since("demande") || l.source !== "devis") return; add("demande", "Q:" + l.id, leadP(l), d, { projet: String(l.project || "").slice(0, 300) }); });
+  if (T.prospect?.on) {
+    const pp = T.prospect.p || {}, lists = arr(docs.mlists), want = String(pp.liste || "toutes");
+    const per = Math.max(1, Math.min(300, +pp.parJour || 30));
+    const { count: today } = await admin.from("ao_tun_runs").select("id", { count: "exact", head: true }).eq("tunnel", "prospect").gte("entered_at", new Date(+now - 864e5).toISOString());
+    let room = per - (today || 0);
+    const { data: had } = await admin.from("ao_tun_runs").select("key").eq("tunnel", "prospect").limit(20000);
+    const done = new Set((had || []).map((x: A) => x.key));
+    const known = new Set(clients.flatMap((c) => [c.email, ...arr(c.contacts).map((x) => x.email)]).filter(Boolean).map((e) => String(e).toLowerCase()));
+    for (const L of lists) {
+      if (room <= 0) break;
+      if (want !== "toutes" && L.id !== want) continue;
+      for (const m of arr(L.members)) {
+        if (room <= 0) break;
+        const e = String(m.email || "").trim().toLowerCase();
+        if (!EMAIL.test(e) || !m.societe || m.optin === "non" || unsub.has(e) || known.has(e) || done.has("PR:" + e)) continue;
+        done.add("PR:" + e);
+        const before = entries.length;
+        add("prospect", "PR:" + e, { email: e, name: [m.prenom, m.nom].filter(Boolean).join(" ") || m.societe, prenom: m.prenom || "", nom: m.nom || "", societe: m.societe, client_id: null, pro: true }, now, { liste: L.name || "" });
+        if (entries.length > before) room--;
+      }
+    }
+  }
+  if (T.operation?.on) {
+    const op = T.operation.p || {}, deb = dayStart(op.debut), fin = dayEnd(op.fin);
+    const first = Math.max(0, ...arr(T.operation.steps).filter((x) => x.on !== false && x.at?.u === "avd").map((x) => +x.at.n || 0));
+    if (deb && fin && fin > now && +now >= +deb - first * 864e5) {
+      const seg = String(op.segment || "Tous"), seen = new Set<string>();
+      const okSeg = (pro: boolean) => seg === "Tous" || (seg === "Pro" ? pro : !pro);
+      clients.forEach((c) => { const p = person(c); if (!p || seen.has(p.email) || !okSeg(p.pro)) return; const opt = arr(c.contacts).find((x) => String(x.email || "").toLowerCase() === p.email)?.optin || c.optin; if (!p.pro && opt !== "oui" && !lastBuy.has(+c.id)) return; seen.add(p.email); add("operation", "OP:" + op.debut + ":" + p.email, p, now, { op: op.nom || "", debut: op.debut, finop: op.fin }); });
+      arr(docs.mlists).forEach((L) => arr(L.members).forEach((m) => { const e = String(m.email || "").trim().toLowerCase(), pro = !!m.societe; if (!EMAIL.test(e) || seen.has(e) || unsub.has(e) || m.optin === "non" || (!pro && m.optin !== "oui") || !okSeg(pro)) return; seen.add(e); add("operation", "OP:" + op.debut + ":" + e, { email: e, name: [m.prenom, m.nom].filter(Boolean).join(" "), prenom: m.prenom || "", nom: m.nom || "", societe: m.societe || "", client_id: null, pro }, now, { op: op.nom || "", debut: op.debut, finop: op.fin }); }));
+    }
+  }
   let entered = 0;
   for (let i = 0; i < entries.length; i += 200) {
     const part = entries.slice(i, i + 200);
@@ -157,6 +198,21 @@ async function run(admin: any) {
     } else if (r.tunnel === "bienvenue" || r.tunnel === "inactif") {
       const b = boughtAfter(r.email, at), o = r.client_id && lastBuy.get(+r.client_id);
       if (b || (o && o > at)) { await exitR(r, "converti", r.tunnel === "inactif" ? "Est revenu acheter" : "Première commande", b ? Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100 : undefined); exits++; continue; }
+    } else if (r.tunnel === "prospect" || r.tunnel === "cadeau" || r.tunnel === "pub" || r.tunnel === "demande" || r.tunnel === "operation") {
+      const b = boughtAfter(r.email, at);
+      if (b) { await exitR(r, "converti", "A commandé", Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100); exits++; continue; }
+      const cl = clients.find((c) => [c.email, ...arr(c.contacts).map((x) => x.email)].some((e) => String(e || "").toLowerCase() === r.email));
+      if (cl) {
+        const o = lastBuy.get(+cl.id); if (o && o > at) { await exitR(r, "converti", "Est devenu client"); exits++; continue; }
+        const dv = vdocs.find((d) => d.t === "D" && +d.client === +cl.id && (D(d.sent) || D(d.date) || new Date(0)) > at && ["Envoyé", "Accepté"].includes(d.st));
+        if (dv && r.tunnel !== "operation") { await exitR(r, "converti", "Devis " + (dv.num || "") + " envoyé (relance de devis ensuite)", htOf(dv)); exits++; continue; }
+      }
+      if (r.tunnel === "prospect") {
+        const { data: mb } = await admin.from("ao_members").select("id").ilike("email", r.email).limit(1);
+        if (mb && mb.length) { await exitR(r, "converti", "A créé son compte"); exits++; continue; }
+        if ((leads || []).some((l: A) => String(l.email).toLowerCase() === r.email && new Date(l.at) > at)) { await exitR(r, "converti", "A demandé un devis"); exits++; continue; }
+      }
+      if (r.tunnel === "operation" && r.data?.finop && (dayEnd(r.data.finop) || now) < now) { await exitR(r, "fini", "Opération terminée"); exits++; continue; }
     } else if (r.tunnel === "stock") {
       const b = boughtAfter(r.email, at, +r.data?.pid); if (b) { await exitR(r, "converti", "Produit acheté", Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100); exits++; continue; }
     }
@@ -173,6 +229,7 @@ async function run(admin: any) {
     const n = +st.at?.n || 0, u = st.at?.u || "j", e = +new Date(r.entered_at);
     if (u === "h") return new Date(e + n * 3600e3);
     if (u === "fin" && r.data?.fin) return new Date(+new Date(r.data.fin) - n * 864e5);
+    if (u === "avd" || u === "deb" || u === "avf") { const op = T.operation?.p || {}; const d0 = dayStart(r.data?.debut || op.debut), d1 = dayEnd(r.data?.finop || op.fin); if (u === "avd" && d0) return new Date(+d0 - n * 864e5); if (u === "deb" && d0) return new Date(+d0 + n * 864e5); if (u === "avf" && d1) return new Date(+d1 - n * 864e5 - 15 * 3600e3); }
     return new Date(e + n * 864e5);
   };
   for (const r of due) {
@@ -211,7 +268,7 @@ async function run(admin: any) {
         const seuil = +p.seuil || 0;
         if (!pct || (r.tunnel === "panier" && (+data.ht || 0) < seuil)) { if (st.offerOnly !== false) continue; }
         else {
-          code = code6(); const days = Math.max(1, Math.min(60, +p.validite || 3)); const exp = new Date(+now + days * 864e5); fin = frD(exp);
+          code = code6(); const days = Math.max(1, Math.min(60, +p.validite || 3)); const exp = r.tunnel === "operation" && dayEnd(p.fin) ? dayEnd(p.fin)! : new Date(+now + days * 864e5); fin = frD(exp);
           await admin.from("ao_tun_codes").insert({ code, email: r.email, pct, min_ht: r.tunnel === "panier" ? 0 : +p.minHt || 0, expires_at: exp.toISOString(), tunnel: r.tunnel, run_id: r.id });
           data.code = code;
         }
@@ -223,10 +280,12 @@ async function run(admin: any) {
       else if (r.tunnel === "panier") { lien = SITE() + "?panier=1"; bloc = arr(data.items).map((x: number[]) => cat.get(+x[0]) ? card(cat.get(+x[0]), +x[1]) : "").join(""); }
       else if (r.tunnel === "stock") { const pp = cat.get(+data.pid); lien = SITE() + "#produit-" + (pp?.url || data.pid); bloc = pp ? card(pp) : ""; }
       else if (r.tunnel === "apres") { lien = st.link === "avis" && p.avis ? p.avis : SITE(); if (st.link === "lies") { const cats = new Set(arr(data.pids).map((id) => cat.get(id)?.cat).filter(Boolean)); const sug = [...cat.values()].filter((x) => cats.has(x.cat) && !arr(data.pids).includes(+x.id) && x.img).slice(0, 3); bloc = sug.map((x) => card(x)).join(""); } }
+      else if (st.link === "guide") { lien = SITE() + "guide-eclairage-avenir-origin.pdf"; }
+      else if (st.link === "devis") { lien = SITE() + "#demande-devis"; }
       else { lien = SITE(); const sug = [...cat.values()].filter((x) => x.img && x.web !== false).sort((a, b) => +b.id - +a.id).slice(0, 3); if (st.link === "nouveautes") bloc = sug.map((x) => card(x)).join(""); }
       const fill = (s: string, html: boolean) => {
-        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || "") };
-        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
+        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || ""), guide: SITE() + "guide-eclairage-avenir-origin.pdf", operation: String(p.nom || data.op || ""), debut: p.debut ? frD(dayStart(p.debut)!) : "", finop: p.fin ? frD(dayEnd(p.fin)!) : "" };
+        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois|guide|operation|debut|finop)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
         if (html) o = o.split("%%BLOC%%").join(bloc);
         return o.replace(/Bonjour ,/g, "Bonjour,");
       };
@@ -248,5 +307,24 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const admin = await getAdmin();
   if (!admin) return out({ error: "Clé serveur introuvable" }, 500);
+  const u = new URL(req.url);
+  if (u.searchParams.get("a") === "lead") {
+    const key = req.headers.get("x-ao-key") || "";
+    const { data: kv } = await admin.from("ao_kv").select("v").eq("k", "lead_key").maybeSingle();
+    if (!kv?.v || key.length < 20 || key !== kv.v) return out({ error: "Clé refusée" }, 401);
+    let b: A = {}; try { b = await req.json(); } catch { /* rien */ }
+    const e = String(b.email || "").trim().toLowerCase(); if (!EMAIL.test(e)) return out({ error: "E-mail invalide" }, 400);
+    const src = ["instagram", "facebook", "instagram_ads", "facebook_ads", "commentaire", "autre"].includes(b.source) ? b.source : "autre";
+    const { error } = await admin.from("ao_leads").insert({ email: e, name: String(b.name || "").slice(0, 120), phone: String(b.phone || "").slice(0, 30), company: String(b.company || "").slice(0, 120), project: String(b.project || "").slice(0, 2000), source: src, campaign: String(b.campaign || "").slice(0, 60), consent: !!b.consent, pro: !!b.company });
+    return error ? out({ error: error.message }, 500) : out({ ok: true });
+  }
+  if (u.searchParams.get("a") === "newkey") {
+    const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); const { data: me } = await admin.auth.getUser(tok);
+    const { data: mb } = me?.user ? await admin.from("ao_members").select("role").eq("user_id", me.user.id).maybeSingle() : { data: null };
+    if (!mb || ["Client", "Client pro"].includes(mb.role)) return out({ error: "Réservé à l'équipe" }, 403);
+    const k = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    await admin.from("ao_kv").upsert({ k: "lead_key", v: k, at: new Date().toISOString() });
+    return out({ ok: true, key: k, url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/ao-tunnel?a=lead` });
+  }
   try { return out(await run(admin)); } catch (e) { return out({ error: (e as Error).message || "Erreur" }, 500); }
 });
