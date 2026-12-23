@@ -32,9 +32,9 @@ jobs:
           ls -la dist dist/api
       - name: Envoyer chez OVH (SFTP chiffré)
         if: steps.chk.outputs.ok == '1'
-        env: { H: "${{ secrets.OVH_FTP_HOST }}", U: "${{ secrets.OVH_FTP_USER }}", P: "${{ secrets.OVH_FTP_PASSWORD }}" }
+        env: { H: "${{ secrets.OVH_FTP_HOST }}", U: "${{ secrets.OVH_FTP_USER }}", LFTP_PASSWORD: "${{ secrets.OVH_FTP_PASSWORD }}" }
         run: |
           sudo apt-get install -y -qq lftp >/dev/null
           SH="${H/ftp./ssh.}"
           # n'ajoute ou ne remplace que les fichiers de la boutique ; ne supprime rien chez OVH
-          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; mirror -R --verbose=1 --parallel=4 dist www; bye" -u "$U,$P" "sftp://$SH"
+          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; mirror -R --verbose=1 --parallel=4 dist www; bye" --env-password -u "$U" "sftp://$SH"
