@@ -1,0 +1,252 @@
+// Avenir Origin · moteur des tunnels de vente (appelé toutes les 15 minutes par pg_cron, « Verify JWT » désactivé).
+// Il ne fait qu'appliquer ce que l'équipe a réglé dans la gestion (ao_docs « mtun ») : entrées, sorties, e-mails mis en file, tâches d'appel.
+// Les textes arrivent déjà mis en page par l'appli ; ici on ne remplace que les champs ({{prenom}}, {{lien}}, %%BLOC%%…).
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
+const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
+const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+const SITE = () => (Deno.env.get("APP_URL") || "https://www.avenir-origin.com/").replace(/\/?$/, "/");
+const eur = (n: number) => (Math.round((+n || 0) * 100) / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const frD = (d: Date) => d.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long", year: "numeric" });
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// deno-lint-ignore no-explicit-any
+type A = any;
+const D = (x: A): Date | null => { if (x == null) return null; if (typeof x === "object" && typeof x.__d === "number") return new Date(x.__d); const d = new Date(x); return isNaN(+d) ? null : d; };
+const arr = (v: A): A[] => Array.isArray(v) ? v : [];
+const LABEL: Record<string, string> = { devis: "Relance de devis", panier: "Panier abandonné", bienvenue: "Bienvenue", apres: "Après achat", stock: "De nouveau en stock", inactif: "Client inactif" };
+
+async function getAdmin() {
+  const url = Deno.env.get("SUPABASE_URL")!;
+  const keys: string[] = [];
+  try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}"); if (k.default) keys.push(k.default); keys.push(...(Object.values(k) as string[])); } catch { /* rien */ }
+  const sr = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"); if (sr) keys.push(sr);
+  for (const k of [...new Set(keys)]) {
+    const c = createClient(url, k, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await c.from("ao_members").select("id").limit(1);
+    if (!error && data && data.length) return c;
+  }
+  return null;
+}
+
+const code6 = () => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const b = crypto.getRandomValues(new Uint8Array(6)); return "AO-" + [...b].map((x) => a[x % a.length]).join(""); };
+const abs = (u: string) => !u ? "" : /^https?:\/\//.test(u) ? u : SITE() + String(u).replace(/^\.?\//, "");
+
+// deno-lint-ignore no-explicit-any
+async function run(admin: any) {
+  const now = new Date(), log: string[] = [];
+  const docs: Record<string, A> = {};
+  const { data: dd } = await admin.from("ao_docs").select("key,data").in("key", ["mtun", "vdocs", "clients", "orders", "public_catalog", "pro_catalog", "soc"]);
+  (dd || []).forEach((x: A) => docs[x.key] = x.data);
+  const M = docs.mtun || {}, T: Record<string, A> = M.T || {};
+  const active = Object.keys(T).filter((k) => T[k] && T[k].on && LABEL[k]);
+  // Rien d'activé : on ne touche à rien (les personnes déjà dans un tunnel en pause attendent)
+  if (!active.length) return { ok: true, actifs: 0 };
+
+  const soc = docs.soc || {}, remPro = Math.max(0, Math.min(50, +soc.remisePro || 0));
+  const clients = arr(docs.clients), byId = new Map<number, A>(clients.map((c) => [+c.id, c]));
+  const vdocs = arr(docs.vdocs), orders = arr(docs.orders);
+  const cat = new Map<number, A>(); [...arr(docs.public_catalog), ...arr(docs.pro_catalog)].forEach((p) => { if (p && !p._vit && !cat.has(+p.id)) cat.set(+p.id, p); });
+  const { data: un } = await admin.from("ao_unsub").select("email"); const unsub = new Set((un || []).map((x: A) => String(x.email).toLowerCase()));
+  const isPro = (c: A) => !!c && (c.type === "Pro" || !!c.siren || !!c.forme);
+  const person = (c: A, contactName?: string) => {
+    if (!c) return null;
+    const cts = arr(c.contacts);
+    const ct = (contactName && cts.find((p) => [p.prenom, p.nom].filter(Boolean).join(" ") === contactName)) || cts.find((p) => p.email && (p.role === "Principal" || !p.role)) || null;
+    const email = String((ct && ct.email) || c.email || "").trim().toLowerCase();
+    if (!EMAIL.test(email)) return null;
+    const optin = (ct && ct.optin) || c.optin || "";
+    if (optin === "non" || unsub.has(email)) return null;
+    const pro = isPro(c);
+    const prenom = ct ? (ct.prenom || "") : pro ? "" : String(c.name || "").split(" ")[0];
+    return { email, name: ct ? [ct.prenom, ct.nom].filter(Boolean).join(" ") : c.name || "", prenom, nom: ct ? ct.nom || "" : "", societe: pro ? c.name || "" : "", client_id: +c.id, pro };
+  };
+  const lastBuy = new Map<number, Date>();
+  const bump = (id: number, d: Date | null) => { if (!d) return; const x = lastBuy.get(id); if (!x || d > x) lastBuy.set(id, d); };
+  orders.forEach((o) => { if (!["Annulée", "À vérifier"].includes(o.status)) bump(+o.client, D(o.date)); });
+  vdocs.forEach((d) => { if ((d.t === "F" && d.num && d.sub !== "avoir") || (d.t === "C" && d.st !== "Annulée")) bump(+d.client, D(d.date)); });
+  const { data: inbox } = await admin.from("ao_inbox").select("created_at,payload").gte("created_at", new Date(+now - 400 * 864e5).toISOString()).limit(5000);
+  const boughtAfter = (email: string, after: Date, pid?: number) => (inbox || []).find((x: A) => String(x.payload?.email || "").toLowerCase() === email && new Date(x.created_at) > after && (!pid || arr(x.payload?.lines).some((l: A) => +l.pid === pid)));
+  const htOf = (d: A) => { const r = 1 - (+d.rem || 0) / 100; return Math.round(arr(d.lines).filter((l) => !l.kind).reduce((s, l) => s + (+l.qty || 0) * (+l.pu || 0) * (1 - (+l.rem || 0) / 100), 0) * r * 100) / 100; };
+  const priceFor = (p: A, pro: boolean) => Math.round(+p.price * (pro && remPro ? 1 - remPro / 100 : 1) * 100) / 100;
+
+  // ---------- 1. Entrées ----------
+  const since = (k: string) => D(T[k].since) || now;
+  const entries: A[] = [];
+  const add = (tunnel: string, key: string, p: A, at: Date, data: A) => { if (p) entries.push({ tunnel, key, email: p.email, name: p.name || null, prenom: p.prenom || null, client_id: p.client_id || null, pro: !!p.pro, entered_at: at.toISOString(), data: { ...data, nom: p.nom || "", societe: p.societe || "" } }); };
+
+  if (T.devis?.on) vdocs.forEach((d) => {
+    if (d.t !== "D" || d.st !== "Envoyé") return;
+    const sent = D(d.sent) || D(d.date); if (!sent || sent < since("devis")) return;
+    const fin = new Date(+(D(d.date) || sent) + (+d.valid || 30) * 864e5); if (fin < now) return;
+    add("devis", "D:" + d.id, person(byId.get(+d.client), d.contact), sent, { numero: d.num || "", doc: +d.id, fin: fin.toISOString(), ht: htOf(d) });
+  });
+  if (T.panier?.on) {
+    const { data: carts } = await admin.from("ao_carts").select("*").lte("updated_at", new Date(+now - 45 * 60e3).toISOString()).gte("updated_at", since("panier").toISOString());
+    for (const c of carts || []) {
+      const items = arr(c.items).filter((l) => cat.has(+l.pid) && +l.qty > 0); if (!items.length) continue;
+      const at = new Date(c.updated_at); if (boughtAfter(c.email, at)) continue;
+      const cl = clients.find((x) => String(x.email || "").toLowerCase() === c.email);
+      const p = cl ? person(cl) : (unsub.has(c.email) ? null : { email: c.email, name: "", prenom: "", client_id: null, pro: false });
+      add("panier", "P:" + c.user_id + ":" + +at, p, at, { user: c.user_id, items: items.map((l) => [+l.pid, +l.qty]), ht: +c.ht || 0, cartAt: c.updated_at });
+    }
+  }
+  if (T.bienvenue?.on) {
+    const { data: mem } = await admin.from("ao_members").select("email,name,role,created_at").in("role", ["Client", "Client pro"]).gte("created_at", since("bienvenue").toISOString());
+    (mem || []).forEach((m: A) => {
+      const e = String(m.email || "").toLowerCase(); if (!EMAIL.test(e) || unsub.has(e)) return;
+      const cl = clients.find((x) => String(x.email || "").toLowerCase() === e);
+      add("bienvenue", "B:" + e, cl ? person(cl) || null : { email: e, name: m.name || "", prenom: String(m.name || "").split(" ")[0], client_id: null, pro: m.role === "Client pro" }, new Date(m.created_at), {});
+    });
+  }
+  if (T.apres?.on) {
+    orders.forEach((o) => { const d = D(o.date); if (!d || d < since("apres") || !["Payée", "En préparation", "Expédiée", "Livrée"].includes(o.status)) return; add("apres", "O:" + o.id, person(byId.get(+o.client)), d, { numero: String(o.id), pids: arr(o.lines).map((l) => +l.pid) }); });
+    vdocs.forEach((x) => { const d = D(x.date); if (x.t !== "C" || x.st === "Annulée" || !d || d < since("apres")) return; add("apres", "C:" + x.id, person(byId.get(+x.client), x.contact), d, { numero: x.num || "", pids: arr(x.lines).map((l) => +l.pid).filter(Boolean) }); });
+  }
+  if (T.stock?.on) {
+    const { data: w } = await admin.from("ao_stock_watch").select("*").is("done_at", null).limit(2000);
+    for (const x of w || []) {
+      const p = cat.get(+x.pid); if (!p || !(+p.stock > 0)) continue;
+      const cl = clients.find((c) => String(c.email || "").toLowerCase() === x.email);
+      const pp = cl ? person(cl) : (unsub.has(x.email) ? null : { email: x.email, name: "", prenom: "", client_id: null, pro: false });
+      add("stock", "S:" + x.id, pp, now, { pid: +x.pid });
+      await admin.from("ao_stock_watch").update({ done_at: now.toISOString() }).eq("id", x.id);
+    }
+  }
+  if (T.inactif?.on) {
+    const mois = Math.max(1, Math.min(60, +(T.inactif.p?.mois) || 6)), anciens = !!T.inactif.p?.anciens;
+    lastBuy.forEach((d, id) => {
+      const due = new Date(+d + mois * 30.44 * 864e5); if (due > now) return;
+      if (!anciens && due < since("inactif")) return;
+      add("inactif", "I:" + id + ":" + d.toISOString().slice(0, 10), person(byId.get(id)), due > since("inactif") ? due : now, { last: d.toISOString(), mois });
+    });
+  }
+  let entered = 0;
+  for (let i = 0; i < entries.length; i += 200) {
+    const part = entries.slice(i, i + 200);
+    const { data, error } = await admin.from("ao_tun_runs").upsert(part, { onConflict: "tunnel,key", ignoreDuplicates: true }).select("id");
+    if (error) log.push("entrées : " + error.message); else entered += (data || []).length;
+  }
+
+  // ---------- 2. Sorties ----------
+  const { data: runs } = await admin.from("ao_tun_runs").select("*").eq("status", "en cours").limit(3000);
+  const signs = new Map<number, A>();
+  const devisIds = (runs || []).filter((r: A) => r.tunnel === "devis").map((r: A) => +r.data?.doc).filter(Boolean);
+  if (devisIds.length) { const { data: sg } = await admin.from("ao_sign").select("token,doc_id,status,created_at").in("doc_id", devisIds).order("created_at", { ascending: false }); (sg || []).forEach((s: A) => { if (!signs.has(+s.doc_id)) signs.set(+s.doc_id, s); }); }
+  const { data: carts2 } = await admin.from("ao_carts").select("user_id,items,updated_at");
+  const cartBy = new Map<string, A>((carts2 || []).map((c: A) => [c.user_id, c]));
+  const exitR = async (r: A, status: string, reason: string, value?: number) => { r.status = status; await admin.from("ao_tun_runs").update({ status, exit_reason: reason, exited_at: now.toISOString(), value: value ?? null }).eq("id", r.id); };
+  let exits = 0;
+  for (const r of runs || []) {
+    const at = new Date(r.entered_at);
+    if (unsub.has(r.email)) { await exitR(r, "sorti", "Désinscrit"); exits++; continue; }
+    if (r.tunnel === "devis") {
+      const d = vdocs.find((x) => +x.id === +r.data?.doc), s = signs.get(+r.data?.doc);
+      if (s && s.status === "signe") { await exitR(r, "converti", "Devis signé en ligne", +r.data?.ht || 0); exits++; continue; }
+      if (!d) { await exitR(r, "sorti", "Devis supprimé"); exits++; continue; }
+      if (d.st === "Accepté") { await exitR(r, "converti", "Devis accepté", htOf(d)); exits++; continue; }
+      if (d.st === "Refusé" || (s && s.status === "refuse")) { await exitR(r, "sorti", "Devis refusé"); exits++; continue; }
+      if (d.st !== "Envoyé") { await exitR(r, "sorti", "Devis passé en « " + (d.st || "Brouillon") + " »"); exits++; continue; }
+      if (new Date(r.data?.fin) < now) { await exitR(r, "sorti", "Devis expiré"); exits++; continue; }
+      if (s) r.data.sign = s.token;
+    } else if (r.tunnel === "panier") {
+      const b = boughtAfter(r.email, at); if (b) { await exitR(r, "converti", "Commande passée", Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100); exits++; continue; }
+      const c = cartBy.get(r.data?.user);
+      if (!c || !arr(c.items).length) { await exitR(r, "sorti", "Panier vidé"); exits++; continue; }
+      if (+new Date(c.updated_at) !== +new Date(r.data?.cartAt)) { await exitR(r, "sorti", "Panier modifié (nouveau départ)"); exits++; continue; }
+    } else if (r.tunnel === "bienvenue" || r.tunnel === "inactif") {
+      const b = boughtAfter(r.email, at), o = r.client_id && lastBuy.get(+r.client_id);
+      if (b || (o && o > at)) { await exitR(r, "converti", r.tunnel === "inactif" ? "Est revenu acheter" : "Première commande", b ? Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100 : undefined); exits++; continue; }
+    } else if (r.tunnel === "stock") {
+      const b = boughtAfter(r.email, at, +r.data?.pid); if (b) { await exitR(r, "converti", "Produit acheté", Math.round((+b.payload?.amount || 0) / 1.2 * 100) / 100); exits++; continue; }
+    }
+    if (!T[r.tunnel]?.on) r._pause = true; // tunnel en pause : la personne attend
+  }
+
+  // ---------- 3. Étapes ----------
+  const { data: q0 } = await admin.from("ao_tun_runs").select("*").eq("status", "en cours").or(`next_at.is.null,next_at.lte.${now.toISOString()}`).limit(400);
+  const due = (q0 || []).filter((r: A) => T[r.tunnel]?.on);
+  const from = M.from || {};
+  let mails = 0, calls = 0;
+  const { data: author } = await admin.from("ao_members").select("user_id,name").not("user_id", "is", null).not("role", "in", "(Client,\"Client pro\")").order("id").limit(1).maybeSingle();
+  const anchor = (r: A, st: A) => {
+    const n = +st.at?.n || 0, u = st.at?.u || "j", e = +new Date(r.entered_at);
+    if (u === "h") return new Date(e + n * 3600e3);
+    if (u === "fin" && r.data?.fin) return new Date(+new Date(r.data.fin) - n * 864e5);
+    return new Date(e + n * 864e5);
+  };
+  for (const r of due) {
+    const cfg = T[r.tunnel], steps = arr(cfg.steps), p = cfg.p || {};
+    let i = r.step, data = { ...(r.data || {}) }; const q: number[] = arr(data.q);
+    if (r.next_at == null) { // première fois : on se cale sur la première étape active
+      while (i < steps.length && steps[i].on === false) i++;
+      if (i >= steps.length) { await admin.from("ao_tun_runs").update({ status: "fini", exited_at: now.toISOString(), exit_reason: "Aucune étape active" }).eq("id", r.id); continue; }
+      const t = anchor(r, steps[i]);
+      if (t > now) { await admin.from("ao_tun_runs").update({ step: i, next_at: t.toISOString() }).eq("id", r.id); continue; }
+    }
+    // Une étape trop ancienne (tunnel activé après coup) n'est pas rattrapée au-delà de 2 jours
+    for (let guard = 0; guard < 6 && i < steps.length; guard++) {
+      const st = steps[i]; const t = anchor(r, st);
+      if (t > now) break;
+      i++;
+      if (st.on === false || +now - +t > 2 * 864e5) continue;
+      let clicked: boolean | null = null;
+      if (st.only === "clic" || st.only === "noclic") {
+        if (q.length) { const { data: ev } = await admin.from("ao_mail_events").select("id").in("qid", q).eq("event", "clic").limit(1); clicked = !!(ev && ev.length); } else clicked = false;
+        if (st.only === "clic" && !clicked) continue;
+        if (st.only === "noclic" && clicked) continue;
+      }
+      if (st.link === "avis" && !p.avis) continue;
+      if (st.kind === "appel") {
+        if (!author) continue;
+        const who = [r.name || r.email, r.name ? "(" + r.email + ")" : ""].join(" ").trim();
+        const body = `📞 À appeler : ${who}\n${LABEL[r.tunnel]}${data.numero ? " · " + data.numero : ""} — ${st.note || "a cliqué dans un e-mail du tunnel"}.`;
+        await admin.from("ao_notes").insert({ scope: "team", body, author_id: author.user_id, author_name: "Tunnel de vente", link: data.doc ? { k: "vdoc", id: data.doc, label: "Devis " + (data.numero || "") } : (r.client_id ? { k: "tab", tab: "ent", label: "Client" } : null) });
+        calls++; continue;
+      }
+      // Offre (code personnel)
+      let code = "", pct = 0, fin = "";
+      if (st.offer) {
+        pct = Math.max(0, Math.min(50, +p.remise || 0));
+        const seuil = +p.seuil || 0;
+        if (!pct || (r.tunnel === "panier" && (+data.ht || 0) < seuil)) { if (st.offerOnly !== false) continue; }
+        else {
+          code = code6(); const days = Math.max(1, Math.min(60, +p.validite || 3)); const exp = new Date(+now + days * 864e5); fin = frD(exp);
+          await admin.from("ao_tun_codes").insert({ code, email: r.email, pct, min_ht: r.tunnel === "panier" ? 0 : +p.minHt || 0, expires_at: exp.toISOString(), tunnel: r.tunnel, run_id: r.id });
+          data.code = code;
+        }
+      }
+      // Lien et bloc
+      let lien = SITE(), bloc = "";
+      const card = (pp: A, qty?: number) => { const pr = priceFor(pp, r.pro); return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px;margin:0 0 8px"><tr>${pp.img ? `<td width="96" style="padding:10px"><img src="${esc(abs(pp.img))}" alt="" width="76" style="display:block;width:76px;height:auto;border:0;border-radius:6px"></td>` : ""}<td style="padding:10px;font:15px/1.4 Arial,sans-serif;color:#2b2a27"><b>${esc(pp.name)}</b>${qty ? `<br><span style="color:#8a8579">Quantité : ${qty}</span>` : ""}<br>${eur(pr)} HT${r.pro && remPro ? " (prix pro)" : ""}</td></tr></table>`; };
+      if (r.tunnel === "devis") { lien = data.sign ? SITE() + "?signer=" + data.sign : SITE() + "#compte"; bloc = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px"><tr><td style="padding:12px 14px;font:15px/1.5 Arial,sans-serif;color:#2b2a27">Devis <b>${esc(data.numero)}</b> · ${eur(+data.ht || 0)} HT<br><span style="color:#8a8579">Valable jusqu'au ${frD(new Date(data.fin))}</span></td></tr></table>`; }
+      else if (r.tunnel === "panier") { lien = SITE() + "?panier=1"; bloc = arr(data.items).map((x: number[]) => cat.get(+x[0]) ? card(cat.get(+x[0]), +x[1]) : "").join(""); }
+      else if (r.tunnel === "stock") { const pp = cat.get(+data.pid); lien = SITE() + "#produit-" + (pp?.url || data.pid); bloc = pp ? card(pp) : ""; }
+      else if (r.tunnel === "apres") { lien = st.link === "avis" && p.avis ? p.avis : SITE(); if (st.link === "lies") { const cats = new Set(arr(data.pids).map((id) => cat.get(id)?.cat).filter(Boolean)); const sug = [...cat.values()].filter((x) => cats.has(x.cat) && !arr(data.pids).includes(+x.id) && +x.stock > 0 && x.img).slice(0, 3); bloc = sug.map((x) => card(x)).join(""); } }
+      else { lien = SITE(); const sug = [...cat.values()].filter((x) => +x.stock > 0 && x.img && x.web !== false).sort((a, b) => +b.id - +a.id).slice(0, 3); if (st.link === "nouveautes") bloc = sug.map((x) => card(x)).join(""); }
+      const fill = (s: string, html: boolean) => {
+        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || "") };
+        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
+        if (html) o = o.split("%%BLOC%%").join(bloc);
+        return o.replace(/Bonjour ,/g, "Bonjour,");
+      };
+      if (!st.html || !st.subject) continue;
+      const ins = { kind: "auto", campaign: `tun-${r.tunnel}-${i - 1}`, to_email: r.email, to_name: r.name || null, client_id: r.client_id || null, from_name: from.name || soc.nom || "Avenir Origin", from_email: from.email || "contact@avenir-origin.com", reply_to: from.reply || null, subject: fill(st.subject, false).slice(0, 200), html: fill(st.html, true), send_after: now.toISOString(), by_who: "Tunnel " + LABEL[r.tunnel] };
+      const { data: qq, error } = await admin.from("ao_mail_queue").insert(ins).select("id").single();
+      if (error) { log.push("file : " + error.message); continue; }
+      q.push(qq.id); mails++;
+    }
+    data.q = q.slice(-20);
+    if (i >= steps.length) await admin.from("ao_tun_runs").update({ step: i, next_at: null, data, status: "fini", exit_reason: "Toutes les étapes faites", exited_at: now.toISOString() }).eq("id", r.id);
+    else { let j = i; while (j < steps.length && steps[j].on === false) j++; await admin.from("ao_tun_runs").update({ step: j, next_at: j < steps.length ? anchor(r, steps[j]).toISOString() : now.toISOString(), data }).eq("id", r.id); }
+  }
+  if (mails) { try { fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/ao-mail?a=run`, { method: "POST" }).catch(() => {}); } catch { /* rien */ } }
+  return { ok: true, actifs: active.length, entres: entered, sorties: exits, emails: mails, appels: calls, log };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const admin = await getAdmin();
+  if (!admin) return out({ error: "Clé serveur introuvable" }, 500);
+  try { return out(await run(admin)); } catch (e) { return out({ error: (e as Error).message || "Erreur" }, 500); }
+});

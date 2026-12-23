@@ -1,7 +1,7 @@
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit','mtun'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -212,7 +212,9 @@ async function mergeInbox(){if(cloud.member&&window.AO_PAY){try{const z=await wi
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
   const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
-  const paidC=!!(p.paid&&p.sid);const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:paidC?'Payée':'À vérifier',paid:paidC,payRef:paidC?'Carte (Stripe) '+txt(p.sid,80)+' · '+(+p.amount||0).toFixed(2)+' € TTC':'',stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  /* code de réduction d'un tunnel : vérifié dans la base (bonne adresse, pas expiré, pas déjà pris), jamais repris de la commande */
+  let kc=1,codeTxt='';if(p.code&&window.AO_TUN){try{const cc=await window.AO_TUN.code(txt(p.code,20).toUpperCase(),email);if(cc&&((!cc.used_at&&new Date(cc.expires_at)>new Date(x.created_at))||(p.sid&&cc.used_ref===p.sid))){kc=1-Math.max(0,Math.min(50,+cc.pct||0))/100;codeTxt=' · code '+cc.code+' (−'+cc.pct+' %)';if(!cc.used_at)await window.AO_TUN.useCode(cc.code,'commande '+x.id)}}catch(e){}}
+  const paidC=!!(p.paid&&p.sid);const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:paidC?'Payée':'À vérifier',paid:paidC,payRef:paidC?'Carte (Stripe) '+txt(p.sid,80)+' · '+(+p.amount||0).toFixed(2)+' € TTC':'',stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*kc*100)/100})),note:codeTxt?('Remise'+codeTxt):undefined};
   /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
@@ -371,13 +373,25 @@ if(sb)window.AO_NOTES={async list(){const {data,error}=await sb.from('ao_notes')
  async upd(id,patch){const {data,error}=await sb.from('ao_notes').update(patch).eq('id',id).select().single();if(error)throw error;return data},
  async del(id){const {error}=await sb.from('ao_notes').delete().eq('id',id);if(error)throw error},
  async me(){const {data}=await sb.auth.getUser();return data&&data.user?data.user.id:null}};
+/* Tunnels de vente (fonction ao-tunnel, tables ao_tun_*) */
+if(sb)window.AO_TUN={
+ async stats(){const r=await sb.rpc('ao_tun_stats');if(r.error)throw r.error;return r.data||[]},
+ async runs(t){const r=await sb.from('ao_tun_runs').select('id,email,name,entered_at,step,next_at,status,exit_reason,value,data').eq('tunnel',t).order('entered_at',{ascending:false}).limit(40);if(r.error)throw r.error;return r.data||[]},
+ async exit(id){const r=await sb.from('ao_tun_runs').update({status:'sorti',exit_reason:'Sorti à la main',exited_at:new Date().toISOString()}).eq('id',id);if(r.error)throw r.error},
+ async run(){const {data,error}=await sb.functions.invoke('ao-tunnel',{body:{}});if(error)throw new Error(error.message);return data},
+ async cartSave(items,ht){try{await sb.rpc('ao_cart_save',{p_items:items,p_ht:ht})}catch(e){}},
+ async cartGet(){const r=await sb.rpc('ao_cart_get');return r.error?[]:(r.data||[])},
+ async watch(pid,on){const r=await sb.rpc('ao_stock_watch_set',{p_pid:pid,p_on:on});if(r.error)throw r.error;return r.data},
+ async watching(){const r=await sb.from('ao_stock_watch').select('pid').is('done_at',null);return r.error?[]:(r.data||[]).map(x=>+x.pid)},
+ async code(code,email){const r=await sb.from('ao_tun_codes').select('code,pct,min_ht,expires_at,used_at,used_ref,email').eq('code',code).maybeSingle();if(r.error||!r.data)return null;const c=r.data;return String(c.email).toLowerCase()===String(email||'').toLowerCase()?c:null},
+ async useCode(code,ref){await sb.from('ao_tun_codes').update({used_at:new Date().toISOString(),used_ref:ref}).eq('code',code).is('used_at',null)}};
 /* Notifications sur le téléphone (fonction ao-push) */
 if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cauth]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();authDialog(b.dataset.cauth)},true);
-const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.client){e.preventDefault();toast('Connectez-vous pour commander');authDialog('login');return}if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price}))};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
+const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.client){e.preventDefault();toast('Connectez-vous pour commander');authDialog('login');return}if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price})),code:(S.cartCode||'').trim().toUpperCase()||undefined};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
 if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};

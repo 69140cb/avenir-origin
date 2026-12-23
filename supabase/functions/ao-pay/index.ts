@@ -42,7 +42,7 @@ function rows(d: unknown): Record<string, unknown>[] { return Array.isArray(d) ?
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return out({ error: "Méthode non autorisée" }, 405);
-  let b: { action?: string; lines?: Line[]; back?: string; sid?: string } = {};
+  let b: { action?: string; lines?: Line[]; back?: string; sid?: string; code?: string; __min?: number } = {};
   try { b = await req.json(); } catch { return out({ error: "Requête illisible" }, 400); }
   if (b.action === "ping") return out({ ok: !!SK(), mode: SK().startsWith("sk_live") ? "réel" : SK() ? "test" : "" });
   if (!SK()) return out({ error: "Paiement par carte pas encore branché" }, 503);
@@ -63,9 +63,10 @@ Deno.serve(async (req) => {
     let lines: Line[] = [];
     try { lines = JSON.parse(s.metadata?.lines || "[]").map((x: number[]) => ({ pid: +x[0], qty: +x[1] })); } catch { /* rien */ }
     const payload = { email: String(s.metadata?.email || s.customer_email || "").toLowerCase(), name: s.metadata?.name || "", city: s.metadata?.city || "", type: s.metadata?.type || "Particulier",
-      lines, paid: true, sid, amount: (s.amount_total || 0) / 100, pay: "Carte (Stripe)" };
+      lines, paid: true, sid, amount: (s.amount_total || 0) / 100, pay: "Carte (Stripe)", code: s.metadata?.code || undefined };
     const { error } = await admin!.from("ao_inbox").insert({ payload });
     if (error) throw new Error(error.message);
+    if (payload.code) await admin!.from("ao_tun_codes").update({ used_at: new Date().toISOString(), used_ref: sid }).eq("code", payload.code).is("used_at", null);
     return true;
   }
 
@@ -84,6 +85,14 @@ Deno.serve(async (req) => {
       let remise = 0;
       if (pro) { const { data: so } = await admin.from("ao_docs").select("data").eq("key", "soc").maybeSingle(); remise = Math.max(0, Math.min(50, +((so?.data as any)?.remisePro || 0))); }
       const k = 1 - remise / 100;
+      // Code de réduction personnel (tunnels de vente) : vérifié ici, jamais cru sur parole
+      let cp = 0, code = "";
+      if (b.code) {
+        code = String(b.code).trim().toUpperCase().slice(0, 20);
+        const { data: cr } = await admin.from("ao_tun_codes").select("pct,min_ht,expires_at,used_at,email").eq("code", code).maybeSingle();
+        if (!cr || cr.used_at || new Date(cr.expires_at) < new Date() || String(cr.email).toLowerCase() !== email) return out({ error: "Code de réduction invalide, expiré ou déjà utilisé" }, 400);
+        cp = Math.max(0, Math.min(50, +cr.pct || 0)); b.__min = +cr.min_ht || 0;
+      }
       const L = (b.lines || []).slice(0, 50).map((l) => ({ pid: Math.floor(+l.pid), qty: Math.floor(+l.qty) })).filter((l) => cat.has(l.pid) && l.qty >= 1 && l.qty <= 999);
       if (!L.length) return out({ error: "Panier vide ou produits indisponibles" }, 400);
       const p = new URLSearchParams();
@@ -92,13 +101,14 @@ Deno.serve(async (req) => {
       p.set("cancel_url", b.back.split(/[?#]/)[0] + "?pay=annule");
       let ht = 0, i = 0;
       for (const l of L) {
-        const q = cat.get(l.pid)!; const pu = Math.round(+q.price * k * 100) / 100; ht += pu * l.qty;
+        const q = cat.get(l.pid)!; const pu = Math.round(+q.price * k * (1 - cp / 100) * 100) / 100; ht += pu * l.qty;
         p.set(`line_items[${i}][quantity]`, String(l.qty));
         p.set(`line_items[${i}][price_data][currency]`, "eur");
         p.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pu * 1.2 * 100)));
         p.set(`line_items[${i}][price_data][product_data][name]`, String(q.name || "Article").slice(0, 200));
         i++;
       }
+      if (cp && b.__min && ht < b.__min) return out({ error: "Ce code demande une commande d'au moins " + b.__min + " € HT" }, 400);
       const port = vit.port || {}; const pht = ht <= 0 || ht >= +(port.franco ?? 300) ? 0 : Math.max(0, +(port.ht ?? 12));
       if (pht > 0) {
         p.set(`line_items[${i}][quantity]`, "1");
@@ -111,6 +121,7 @@ Deno.serve(async (req) => {
       p.set("metadata[name]", String(mb.company || mb.name || "").slice(0, 120));
       p.set("metadata[city]", String(mb.city || "").slice(0, 80));
       p.set("metadata[type]", pro ? "Pro" : "Particulier");
+      if (cp) { p.set("metadata[code]", code); p.set("metadata[pct]", String(cp)); }
       const s = await stripe("checkout/sessions", p);
       return out({ ok: true, url: s.url });
     }

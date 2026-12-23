@@ -447,7 +447,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-tunnels">Tunnels</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -741,6 +741,25 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li>Toujours dans Réglages, l'encart indique les e-mails envoyés aujourd'hui. <span class="kbd">Envoyer la file maintenant</span> fait partir tout de suite ce qui attend.</li>
   <li>Avant une vraie campagne : <span class="kbd">M'envoyer un test</span> et regardez le résultat dans votre boîte (et dans les indésirables la première fois).</li>
  </ol>
+ <h2 id="h-tunnels">Tunnels de vente</h2>
+ <p>Des suites d'e-mails qui partent toutes seules au bon moment, et s'arrêtent dès que la personne signe, achète ou se désinscrit. Elles tournent sur le serveur toutes les 15 minutes, même quand personne n'a la gestion ouverte. Les délais par défaut viennent des pratiques les plus éprouvées (Klaviyo, Omnisend, relance de devis B2B).</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Tunnel</th><th>Qui entre</th><th>Rythme par défaut</th><th>Sortie</th></tr></thead><tbody>
+  <tr><td>Relance de devis</td><td>Devis passé en « Envoyé »</td><td>J+2, appel si clic à J+3, J+7, puis 2 jours avant la fin de validité</td><td>Signé, accepté, refusé, expiré</td></tr>
+  <tr><td>Panier abandonné</td><td>Client connecté qui laisse son panier</td><td>1 h, 24 h, 48 h (avec code de remise si panier ≥ seuil)</td><td>Commande, panier vidé ou modifié</td></tr>
+  <tr><td>Bienvenue</td><td>Nouveau compte client</td><td>Tout de suite, J+2, J+5</td><td>Première commande</td></tr>
+  <tr><td>Après achat</td><td>Commande payée ou enregistrée</td><td>J+5 (installation), J+12 (avis), J+30 (produits liés)</td><td>Fin des étapes</td></tr>
+  <tr><td>De nouveau en stock</td><td>Client qui a cliqué « Me prévenir » sur un produit</td><td>Dès le retour, puis J+2</td><td>Produit acheté</td></tr>
+  <tr><td>Client inactif</td><td>Aucun achat depuis 6 mois (réglable)</td><td>J0 nouveautés, J+7 code de remise, appel si clic, J+21</td><td>Nouvel achat</td></tr>
+ </tbody></table></div>
+ <h3>Activer et régler un tunnel</h3>
+ <ol class="steps">
+  <li><span class="kbd">E-mailing</span> → onglet <span class="kbd">Tunnels</span> → cliquez sur la carte du tunnel.</li>
+  <li><span class="kbd">⚙ Paramétrage</span> : pourcentage de remise, panier minimum, durée de validité du code, nombre de mois d'inactivité, lien d'avis Google. Ces réglages se changent quand vous voulez.</li>
+  <li>Sur chaque étape : délai (heures ou jours), type (e-mail ou tâche « appeler »), condition (tout le monde, seulement s'il a cliqué, seulement s'il n'a pas cliqué), objet, texte et bouton. Champs : {prenom} {numero} {code} {remise} {fin} {signature}.</li>
+  <li><span class="kbd">M'envoyer cet e-mail en test</span> pour le voir dans votre boîte.</li>
+  <li>Cochez <span class="kbd">Activé</span>. Seuls les devis, paniers, comptes ou commandes qui arrivent après l'activation entrent dans le tunnel.</li>
+ </ol>
+ <p class="est">Une tâche « appeler » apparaît dans les 📝 Notes, onglet 👥 Équipe, avec le lien vers le devis. Les codes de remise sont personnels, à usage unique, avec une date limite, et vérifiés au paiement. Le tableau « Personnes dans ce tunnel » montre où en est chacun ; le bouton <span class="kbd">Sortir</span> arrête les e-mails pour une personne.</p>
 
  <h2 id="h-notice">Notice pas à pas</h2>
  <h3>Côté boutique (vos clients)</h3>
@@ -775,7 +794,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li><b>3. Envoi</b> : <span class="kbd">M'envoyer un test</span>, vérifiez dans votre boîte, puis <span class="kbd">Envoyer à … personne(s)</span> et confirmez. Pour plus tard : remplissez « Programmer » avant d'envoyer.</li>
   <li>Résultats : liste des campagnes → envoyés, ouverts, clics, désinscrits, chiffre d'affaires des 14 jours suivants. <span class="kbd">Actualiser les statistiques</span>.</li>
   <li><span class="kbd">Contacts & accord</span> : réglez l'accord marketing de chacun (Oui / Non), importez une liste avec le <span class="kbd">Modèle Excel</span>.</li>
-  <li><span class="kbd">Automatiques</span> : cochez « Activé » pour la relance de devis, le merci après commande (avec lien d'avis) et la bienvenue. Ils ne concernent que ce qui arrive après l'activation.</li>
+  <li><span class="kbd">Tunnels</span> : relance de devis, panier abandonné, bienvenue, après achat, retour en stock, client inactif. Voir « Tunnels de vente » plus haut.</li>
   <li><span class="kbd">SMS</span> : destinataires ou un seul numéro, message, coût estimé, cochez « Message commercial » pour une promo (ajoute STOP 36173), puis envoyez et confirmez.</li>
  </ol>
  <h3>Ventes saisies : devis, commandes, factures</h3>
@@ -918,7 +937,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <tr><td>Facture d'acompte puis facture de solde</td><td>30 s chacune</td><td>5 à 10 min (calcul du solde à la main)</td></tr>
   <tr><td>Enregistrer un paiement client</td><td>15 s</td><td>1 à 2 min</td></tr>
   <tr><td>Préparer et envoyer une campagne e-mail ciblée</td><td>10 à 15 min</td><td>30 à 45 min (export Dolibarr, import dans un outil d'e-mailing, mise en page)</td></tr>
-  <tr><td>Relancer les devis sans réponse</td><td>Automatique</td><td>5 min par devis</td></tr>
+  <tr><td>Relancer les devis sans réponse</td><td>Automatique (tunnel)</td><td>5 min par devis</td></tr>
+  <tr><td>Relancer un panier abandonné, souhaiter la bienvenue, demander un avis, prévenir d'un retour en stock</td><td>Automatique (tunnels)</td><td>Impossible à la main à grande échelle</td></tr>
+  <tr><td>Régler un tunnel (remise, délais, textes)</td><td>2 à 5 min</td><td>—</td></tr>
   <tr><td>Sauvegarder toutes les données et les sortir en Excel</td><td>Automatique chaque nuit, 2 clics pour l'Excel</td><td>Export manuel module par module</td></tr>
   <tr><td>Préparer une campagne e-mail ciblée</td><td>5 à 10 min</td><td>30 à 60 min (export, outil d'e-mailing)</td></tr>
   <tr><td>Répondre à une demande SAV avec l'historique</td><td>1 à 2 min</td><td>5 à 10 min (e-mails à retrouver)</td></tr>
@@ -1091,6 +1112,9 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Combien d'e-mails puis-je envoyer ?</summary><p>Environ 190 par heure et 4 000 par jour au maximum (campagnes, tests et automatiques confondus), sans frais en plus : c'est inclus dans votre hébergement OVH. Au-delà, l'appli étale l'envoi et la suite part toute seule.</p></details>
  <details><summary>Pourquoi « Ouverts » paraît bas ?</summary><p>Une ouverture est comptée quand la messagerie affiche les images de l'e-mail. Certaines les bloquent (ou les chargent toutes d'avance, comme Apple Mail) : le chiffre est indicatif. Les clics et les commandes à 14 jours sont plus fiables.</p></details>
  <details><summary>Ai-je le droit d'écrire à tous mes contacts ?</summary><p>Aux professionnels, oui, pour des offres liées à leur activité, tant qu'ils n'ont pas refusé. Aux particuliers, seulement avec leur accord, sauf s'ils sont déjà clients et que l'offre porte sur des produits similaires. L'appli applique ces règles quand « Seulement les personnes autorisées » est coché, et chaque e-mail contient un lien de désinscription.</p></details>
+ <details><summary>Un client peut-il recevoir deux fois la même relance ?</summary><p>Non : une personne n'entre qu'une fois dans un tunnel pour le même devis, panier, compte ou commande, et elle en sort dès qu'elle signe, achète ou se désinscrit. Un tunnel mis en pause n'envoie plus rien.</p></details>
+ <details><summary>Comment marche le code de remise des tunnels ?</summary><p>Le serveur crée un code personnel (ex. AO-7KQ2MD) pour l'adresse de la personne, avec le pourcentage et la durée réglés dans ⚙ Paramétrage. Le client le saisit dans son panier. Il est vérifié au paiement (bonne adresse, pas expiré, pas déjà utilisé), puis marqué utilisé.</p></details>
+ <details><summary>Pourquoi le panier abandonné ne concerne que les clients connectés ?</summary><p>Pour écrire à quelqu'un, il faut son adresse et le droit de l'utiliser. Un visiteur anonyme n'a laissé ni l'une ni l'autre. Comme il faut de toute façon être connecté pour commander, la plupart des paniers sont concernés.</p></details>
  <details><summary>Peut-on envoyer des SMS ?</summary><p>Pas pour le moment : l'onglet SMS est masqué. Il pourra être réactivé plus tard avec des crédits SMS OVH (environ 6 centimes HT le SMS, sans abonnement).</p></details>
  <details><summary>Pourquoi une commande de la boutique est « À vérifier » ?</summary><p>Par sécurité, une commande arrivée d'internet n'est jamais acceptée telle quelle : les prix sont recalculés depuis votre catalogue (impossible d'imposer un faux prix), les quantités sont limitées, et la commande arrive en « À vérifier ». Ouvrez-la (Commandes), vérifiez le client et le paiement, puis passez-la en « Payée » : le stock est retiré à ce moment-là et la facture apparaît. Si c'est une fausse commande : « Annulée ». Le client voit « Reçue, en cours de traitement ».</p></details>
  <details><summary>Mes données sont-elles sauvegardées ?</summary><p>Oui, dans la version en ligne : une copie complète de toutes les rubriques (tiers, ventes, comptabilité, produits, réglages…) est faite chaque nuit vers 3 h, et les 35 dernières sont gardées (environ un mois). Utilisateurs & droits → « Ouvrir les sauvegardes » : « Sauvegarder maintenant » avant une grosse modification, « Excel » pour télécharger une sauvegarde (un onglet par rubrique, plus un sommaire), « Fichier complet » pour l'archiver. Conseil : téléchargez une sauvegarde Excel une fois par mois et rangez-la avec vos documents comptables.</p></details>
@@ -3679,6 +3703,8 @@ try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
  'Notes':'Notes d’équipe et notes perso (vous seul)',
+ 'Tunnels':'Suites d’e-mails automatiques : relance de devis, panier, bienvenue…',
+ '⚙ Paramétrage':'Remise, panier minimum, validité du code, mois d’inactivité',
  'Changer le logo':'Nouveau logo : recadrage, fond transparent, symbole pour l’icône, aperçus',
  '✂ Recadrer automatiquement':'Coupe les bords vides autour du logo',
  '🏷 + Titre de section':'Ligne seule, sans quantité ni prix (ex. Cuisine), pour faire des blocs',
@@ -4117,7 +4143,7 @@ const HQ={
  inv:{t:'Factures clients',s:['#h-sections','#h-ventes','#h-pieces','Ventes saisies'],k:['facture','avoir','paiement','factur-x','acompte']},
  sales:{t:'Opportunités',s:['Ventes & CRM'],k:['opportun','pipeline','affaire']},
  crm:{t:'Suivi commercial',s:['Ventes & CRM'],k:['relance','commercial','suivi']},
- mkt:{t:'E-mailing',s:['#h-mail','E-mailing'],k:['e-mail','campagne','désinscri','automatique']},
+ mkt:{t:'E-mailing',s:['#h-mail','#h-tunnels','E-mailing'],k:['e-mail','campagne','désinscri','automatique','tunnel','panier','relance']},
  seo:{t:'SEO & référencement',s:['SEO & référencement'],k:['google','seo','référencement','sitemap']},
  sav:{t:'Service client',s:['Ventes & CRM'],k:['service client','réclamation','sav']},
  adev:{t:'Demandes de prix',s:['#h-achats','#h-pieces'],k:['demande de prix','fournisseur']},
@@ -5037,6 +5063,138 @@ window.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='ntF')ret
 window.addEventListener('input',e=>{if(e.target&&e.target.id==='ntQ'){NT.q=e.target.value;const pos=e.target.selectionStart;ntDraw();const q=document.getElementById('ntQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NT.open&&document.getElementById('ntPan')&&document.getElementById('ntPan').contains(document.activeElement)){NT.open=false;ntDraw();const f=document.getElementById('ntFab');if(f)f.focus()}});
 
+/* ===== TUNNELS DE VENTE (E-mailing → Tunnels) : 6 tunnels prêts, tout paramétrable, moteur sur le serveur (ao-tunnel) ===== */
+const MT_SIG='\n\n{signature}';
+const MT_DEF={
+ devis:{n:'Relance de devis',who:'Pros et particuliers',in:'un devis passe en « Envoyé »',out:'devis signé, accepté, refusé, expiré ou désinscription',p:{},bloc:true,
+  steps:[{at:{n:2,u:'j'},kind:'mail',s:'Votre devis {numero}',t:'Bonjour {prenom},\n\nAvez-vous pu étudier notre devis {numero} ? Vous pouvez le consulter et le signer en ligne en un clic.\n\nUne question, une modification ? Répondez simplement à cet e-mail.'+MT_SIG,b:'Voir et signer le devis'},
+   {at:{n:3,u:'j'},kind:'appel',only:'clic',note:'a ouvert le lien du devis sans le signer'},
+   {at:{n:7,u:'j'},kind:'mail',s:'Une question sur votre devis {numero} ?',t:'Bonjour {prenom},\n\nJe reviens vers vous au sujet de notre devis {numero}. Souhaitez-vous en parler de vive voix, ou faut-il l\'ajuster (quantités, modèles, délais) ?'+MT_SIG,b:'Voir le devis'},
+   {at:{n:2,u:'fin'},kind:'mail',s:'Votre devis {numero} expire le {fin}',t:'Bonjour {prenom},\n\nPetit rappel : notre devis {numero} reste valable jusqu\'au {fin}. Après cette date, les prix et la disponibilité devront être revus.'+MT_SIG,b:'Signer le devis'}]},
+ panier:{n:'Panier abandonné',who:'Boutique en ligne',in:'un client connecté laisse son panier sans commander',out:'commande passée, panier vidé ou modifié, désinscription',p:{remise:5,seuil:150,validite:3},bloc:true,
+  steps:[{at:{n:1,u:'h'},kind:'mail',s:'Vous avez oublié quelque chose',t:'Bonjour {prenom},\n\nVotre panier vous attend. Les articles sont toujours disponibles :',b:'Reprendre mon panier'},
+   {at:{n:24,u:'h'},kind:'mail',s:'Besoin d\'un conseil pour votre éclairage ?',t:'Bonjour {prenom},\n\nUn doute sur la puissance, la couleur de la lumière ou la pose ? Répondez à cet e-mail : un conseiller vous répond rapidement.',b:'Voir mon panier'},
+   {at:{n:48,u:'h'},kind:'mail',offer:true,s:'{remise} de remise sur votre panier',t:'Bonjour {prenom},\n\nPour vous aider à vous décider : {remise} de remise sur votre panier avec le code {code}, valable jusqu\'au {fin}.\nSaisissez-le dans le panier, juste avant de payer.',b:'Profiter de ma remise'}]},
+ bienvenue:{n:'Bienvenue',who:'Nouveaux comptes',in:'un client crée son compte sur la boutique',out:'première commande ou désinscription',p:{},bloc:false,
+  steps:[{at:{n:0,u:'h'},kind:'mail',s:'Bienvenue chez Avenir Origin',t:'Bonjour {prenom},\n\nMerci d\'avoir créé votre compte. Plafonniers, appliques, projecteurs, ampoules LED : vous trouvez tout pour éclairer la maison comme un chantier, avec un devis gratuit sous 24 h ouvrées.'+MT_SIG,b:'Découvrir la boutique'},
+   {at:{n:2,u:'j'},kind:'mail',s:'Blanc chaud, neutre ou froid : comment choisir ?',t:'Bonjour {prenom},\n\n3000 K pour une lumière chaleureuse (salon, chambre), 4000 K pour une lumière neutre (cuisine, bureau), 6000 K pour une lumière froide (garage, atelier). Sur notre boutique, vous voyez la différence avant d\'acheter.',b:'Voir les luminaires'},
+   {at:{n:5,u:'j'},kind:'mail',s:'Un projet ? Votre devis gratuit',t:'Bonjour {prenom},\n\nRénovation, construction, local professionnel : envoyez-nous votre projet, nous vous répondons avec un devis détaillé sous 24 h ouvrées. Il suffit de répondre à cet e-mail.'+MT_SIG,b:'Voir la boutique'}]},
+ apres:{n:'Après achat',who:'Clients',in:'une commande est payée (boutique) ou enregistrée (gestion)',out:'toutes les étapes faites ou désinscription',p:{avis:''},bloc:false,
+  steps:[{at:{n:5,u:'j'},kind:'mail',s:'Tout est bien installé ?',t:'Bonjour {prenom},\n\nVotre commande {numero} est-elle bien installée ? Un souci, une question de pose ou de branchement : répondez à cet e-mail, nous vous aidons.'+MT_SIG,b:'Voir la boutique'},
+   {at:{n:12,u:'j'},kind:'mail',link:'avis',s:'Votre avis nous aide beaucoup',t:'Bonjour {prenom},\n\nÊtes-vous satisfait de votre commande ? Votre avis aide d\'autres clients à choisir, et ne prend qu\'une minute.',b:'Donner mon avis'},
+   {at:{n:30,u:'j'},kind:'mail',link:'lies',bloc:true,s:'Pour compléter votre installation',t:'Bonjour {prenom},\n\nD\'autres clients ont complété leur installation avec ces produits :',b:'Voir la boutique'}]},
+ stock:{n:'De nouveau en stock',who:'Clients en attente',in:'un produit demandé (« Me prévenir ») revient en stock',out:'produit acheté ou désinscription',p:{},bloc:true,
+  steps:[{at:{n:0,u:'h'},kind:'mail',s:'Il est de retour en stock',t:'Bonjour {prenom},\n\nBonne nouvelle : le produit que vous attendiez est de nouveau disponible.',b:'Voir le produit'},
+   {at:{n:2,u:'j'},kind:'mail',s:'Toujours disponible, mais le stock part vite',t:'Bonjour {prenom},\n\nLe produit que vous attendiez est toujours en stock, pour le moment.',b:'Commander'}]},
+ inactif:{n:'Client inactif',who:'Anciens clients',in:'aucun achat depuis le nombre de mois choisi',out:'nouvel achat ou désinscription',p:{mois:6,remise:10,validite:14,minHt:0,anciens:false},bloc:false,
+  steps:[{at:{n:0,u:'j'},kind:'mail',link:'nouveautes',bloc:true,s:'Ça fait longtemps, {prenom} !',t:'Bonjour {prenom},\n\nDepuis votre dernière commande, nous avons ajouté de nouveaux luminaires. En voici quelques-uns :',b:'Voir les nouveautés'},
+   {at:{n:7,u:'j'},kind:'mail',offer:true,s:'{remise} sur votre prochaine commande',t:'Bonjour {prenom},\n\nPour votre retour : {remise} de remise sur votre prochaine commande avec le code {code}, valable jusqu\'au {fin}.'+MT_SIG,b:'J\'en profite'},
+   {at:{n:10,u:'j'},kind:'appel',only:'clic',note:'a cliqué sur l\'offre de retour'},
+   {at:{n:21,u:'j'},kind:'mail',s:'On reste en contact ?',t:'Bonjour {prenom},\n\nNous ne voulons pas encombrer votre boîte. Si nos e-mails ne vous servent plus, le lien de désinscription est en bas de celui-ci. Sinon, à bientôt sur la boutique !'+MT_SIG,b:'Voir la boutique'}]}};
+const MT_K=Object.keys(MT_DEF),MT_U={h:'heure(s) après l\'entrée',j:'jour(s) après l\'entrée',fin:'jour(s) avant la fin de validité'};
+let MTK='devis',MTS=null,MTR={};
+const mtClone=x=>JSON.parse(JSON.stringify(x));
+function mtNorm(){const M=S.mtun&&typeof S.mtun==='object'?S.mtun:(S.mtun={});M.T=M.T||{};
+ MT_K.forEach(k=>{const d=MT_DEF[k];let t=M.T[k];if(!t||!Array.isArray(t.steps)){t=M.T[k]={on:false,since:null,p:mtClone(d.p),steps:mtClone(d.steps).map(s=>({on:true,...s}))}}t.p=Object.assign(mtClone(d.p),t.p||{})});
+ /* reprise des anciens « Automatiques » (relance, merci, bienvenue), une seule fois */
+ if(!M.mig){M.mig=1;const A=S.mauto||{};if(A.relance&&A.relance.on){M.T.devis.on=true;M.T.devis.since=new Date()}if(A.merci&&A.merci.on){M.T.apres.on=true;M.T.apres.since=new Date()}if(A.merci&&A.merci.avis)M.T.apres.p.avis=A.merci.avis;if(A.bienvenue&&A.bienvenue.on){M.T.bienvenue.on=true;M.T.bienvenue.since=new Date()}['relance','merci','bienvenue'].forEach(k=>{if(A[k])A[k].on=false});mtRender()}
+ return M}
+/* Mise en page des e-mails ici (même charte que l'e-mailing) ; le serveur ne remplace que les champs entre {{ }} */
+function mtRender(){const M=S.mtun;if(!M||!M.T)return;const s=S.msets||{};M.from={name:s.fromName||S.soc.nom||'',email:s.fromEmail||'',reply:s.replyTo||''};
+ const pre=x=>String(x||'').replace(/\{(numero|lien|code|remise|fin|nbmois)\}/g,'[[$1]]'),post=x=>String(x).replace(/\[\[(\w+)\]\]/g,'{{$1}}'),pp={prenom:'[[prenom]]',nom:'[[nom]]',societe:'[[societe]]',email:'',pro:false};
+ MT_K.forEach(k=>{const t=M.T[k];t.steps.forEach(st=>{if(st.kind!=='mail'){delete st.html;delete st.subject;return}const bl=st.bloc!=null?st.bloc:MT_DEF[k].bloc;
+  const c={subject:pre(st.s),pre:'',blocks:[MB('texte',{v:pre(st.t)}),...(bl?[MB('texte',{v:'%%BLOC%%'})]:[]),...(st.b?[MB('bouton',{v:st.b,href:'[[lien]]'})]:[])]};
+  try{st.subject=post(mFill(c.subject,pp));st.html=post(mHtml(c,pp))}catch(e){console.warn('tunnel',e)}})})}
+let MTSAVE=null;const mtSave=()=>{clearTimeout(MTSAVE);MTSAVE=setTimeout(()=>{mtRender();(typeof saveSoon==='function'&&saveSoon())},400)};
+const mtSort=t=>{const key=s=>s.at.u==='h'?(+s.at.n||0)/24:s.at.u==='fin'?1e6-(+s.at.n||0):(+s.at.n||0);t.steps.sort((a,b)=>key(a)-key(b))};
+async function mtLoad(){if(!window.AO_TUN)return;try{const r=await window.AO_TUN.stats();MTS={};r.forEach(x=>MTS[x.tunnel]=x);MTR[MTK]=await window.AO_TUN.runs(MTK);if(typeof mLoadStats==='function')await mLoadStats()}catch(e){console.warn(e)}if(S.mode==='adm'&&S.tab==='mkt'&&MT==='tun'&&!MED)renderAdm()}
+const mtWhen=s=>s.at.u==='h'?(+s.at.n?s.at.n+' h après':'Tout de suite'):s.at.u==='fin'?'J−'+s.at.n+' avant la fin':(+s.at.n?'J+'+s.at.n:'Tout de suite');
+function mtView(w){const M=mtNorm(),k=MTK,t=M.T[k],d=MT_DEF[k],st=(MTS&&MTS[k])||{},pc=(a,b)=>b?Math.round(a/b*100)+' %':'—',dis=w?'':'disabled';
+ const par=[t.p.remise!=null?`Remise ${t.p.remise} %`:'',t.p.seuil!=null?`à partir de ${t.p.seuil} € HT de panier`:'',t.p.validite!=null?`code valable ${t.p.validite} j`:'',t.p.mois!=null?`inactif depuis ${t.p.mois} mois`:'',k==='apres'?(t.p.avis?'lien d\'avis réglé':'lien d\'avis à régler'):''].filter(Boolean).join(' · ');
+ const cards=MT_K.map(x=>{const T=M.T[x],s=(MTS&&MTS[x])||{};return`<button type="button" class="mt-c ${x===k?'on':''}" data-mtk="${x}" aria-pressed="${x===k}"><span style="display:flex;justify-content:space-between;gap:6px"><b>${esc(MT_DEF[x].n)}</b>${T.on?'<span class="mt-b ok">Activé</span>':'<span class="mt-b">Prêt</span>'}</span><small class="est">${esc(MT_DEF[x].who)}${s.entres?` · ${s.entres} entrés · ${s.convertis||0} gagnés`:''}</small></button>`}).join('');
+ const stepBox=(s,i)=>{const sid=`tun-${k}-${i}`,ms=MST[sid]||{},mail=s.kind==='mail';
+  return`<div class="mt-s ${s.on===false?'off':''} ${mail?'':'cd'}"><div class="mt-sh"><label style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" data-mts="${i}.on" ${s.on!==false?'checked':''} ${dis}> <b>Étape ${i+1}</b></label>
+   <span class="mt-w"><input type="number" min="0" max="365" value="${+s.at.n||0}" data-mts="${i}.n" aria-label="Délai de l'étape ${i+1}" style="width:70px" ${dis}><select data-mts="${i}.u" aria-label="Unité du délai" ${dis}>${Object.entries(MT_U).filter(([u])=>u!=='fin'||k==='devis').map(([u,l])=>`<option value="${u}" ${s.at.u===u?'selected':''}>${l}</option>`).join('')}</select></span>
+   <select data-mts="${i}.kind" aria-label="Type d'étape" ${dis}><option value="mail" ${mail?'selected':''}>✉️ E-mail</option><option value="appel" ${!mail?'selected':''}>📞 Tâche « appeler » pour l'équipe</option></select>
+   <select data-mts="${i}.only" aria-label="Condition" ${dis}><option value="">Pour tout le monde</option><option value="clic" ${s.only==='clic'?'selected':''}>Seulement s'il a cliqué dans un e-mail du tunnel</option><option value="noclic" ${s.only==='noclic'?'selected':''}>Seulement s'il n'a pas cliqué</option></select></div>
+   ${mail?`<div class="fld"><label for="mts${i}s">Objet</label><input id="mts${i}s" data-mts="${i}.s" value="${esc(s.s||'')}" ${dis}></div><div class="fld"><label for="mts${i}t">Texte</label><textarea id="mts${i}t" rows="5" data-mts="${i}.t" ${dis}>${esc(s.t||'')}</textarea></div>
+   <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:10px"><div class="fld" style="margin:0;flex:1;min-width:180px"><label for="mts${i}b">Texte du bouton</label><input id="mts${i}b" data-mts="${i}.b" value="${esc(s.b||'')}" ${dis}></div>${t.p.remise!=null?`<label style="display:flex;gap:6px;align-items:center;margin:0 0 10px;white-space:nowrap;flex:none"><input type="checkbox" style="width:20px;height:20px;margin:0;flex:none" data-mts="${i}.offer" ${s.offer?'checked':''} ${dis}> 🎟 Avec code de réduction</label>`:''}</div>
+   <p class="est" style="margin:4px 0 0">${ms.envoyes?`${ms.envoyes} envoyé(s) · ${ms.ouverts||0} ouvert(s) (${pc(ms.ouverts||0,ms.envoyes)}) · ${ms.clics||0} clic(s)`:'Pas encore envoyé'}${ms.attente?` · ${ms.attente} en file`:''}</p>`:`<div class="fld"><label for="mts${i}no">Ce que verra l'équipe (note 👥 Équipe)</label><input id="mts${i}no" data-mts="${i}.note" value="${esc(s.note||'')}" ${dis}></div>`}
+   ${w?`<div class="row" style="margin-top:6px">${mail?`<button type="button" data-mtx="test" data-v="${i}">M'envoyer cet e-mail en test</button>`:''}<button type="button" data-mtx="del" data-v="${i}" style="color:var(--bad)">Supprimer l'étape</button></div>`:''}</div>`};
+ const runs=MTR[k]||[];
+ return`<p class="sub">Des suites d'e-mails qui partent toutes seules, au bon moment, et s'arrêtent dès que la personne signe, achète ou se désinscrit. Elles tournent sur le serveur toutes les 15 minutes, même gestion fermée.</p>
+ <div class="mt-g">${cards}</div>
+ <div class="box"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h3 style="margin:0">${esc(d.n)}</h3>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><label class="mt-sw"><input type="checkbox" data-mton ${t.on?'checked':''} ${dis}> ${t.on?'Activé':'Pas activé'}</label>${w?'<button type="button" data-mtx="param">⚙ Paramétrage</button>':''}</div></div>
+  <p class="est" style="margin:6px 0 2px">▶ Entrée : ${esc(d.in)}${t.since?' (depuis le '+new Date(t.since).toLocaleDateString('fr-FR')+')':''}</p><p class="est" style="margin:0 0 6px">⏹ Sortie automatique : ${esc(d.out)}</p>
+  ${par?`<p style="margin:0 0 8px"><b>Réglages :</b> ${esc(par)} ${w?'<button type="button" data-mtx="param" class="nt-lk" style="font-size:13px">modifier</button>':''}</p>`:''}
+  <div class="mt-k"><div><small>Entrés</small><b>${st.entres||0}</b></div><div><small>En cours</small><b>${st.en_cours||0}</b></div><div><small>Gagnés</small><b>${st.convertis||0}</b></div><div><small>Taux</small><b>${pc(st.convertis||0,st.entres||0)}</b></div><div><small>CA gagné HT</small><b>${eur(+st.valeur||0)}</b></div></div>
+  ${t.steps.map(stepBox).join('')}
+  ${w?`<div class="row" style="flex-wrap:wrap"><button type="button" data-mtx="add">+ Ajouter un e-mail</button><button type="button" data-mtx="addc">+ Ajouter une tâche d'appel</button><button type="button" data-mtx="now" style="margin-left:auto">▶ Faire tourner maintenant</button><button type="button" data-mtx="load">Actualiser</button></div>`:''}</div>
+ <div class="box"><h3>Personnes dans ce tunnel</h3>${!window.AO_TUN?'<p class="est">Disponible sur le site en ligne.</p>':runs.length?`<div class="scroll"><table class="stack"><thead><tr><th>Personne</th><th>Entrée</th><th>Où en est-elle</th><th class="num">Gagné HT</th><th></th></tr></thead><tbody>${runs.map(r=>`<tr><td>${esc(r.name||'')}<br><small class="est">${esc(r.email)}</small></td><td>${new Date(r.entered_at).toLocaleDateString('fr-FR')}${r.data&&r.data.numero?'<br><small class="est">'+esc(r.data.numero)+'</small>':''}</td><td>${r.status==='en cours'?vDot('En cours').replace('En cours','Étape '+(Math.min(r.step,t.steps.length-1)+1)+(r.next_at?' · '+new Date(r.next_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}):'')):esc(r.status==='converti'?'✅ ':'')+esc(r.exit_reason||r.status)}</td><td class="num">${r.value?eur(+r.value):'—'}</td><td>${w&&r.status==='en cours'?`<button type="button" data-mtx="out" data-v="${r.id}">Sortir</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="est">Personne pour le moment.</p>'}</div>`}
+document.head.insertAdjacentHTML('beforeend',`<style>.mt-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:0 0 12px}.mt-c{text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;display:flex;flex-direction:column;gap:4px;min-height:0}.mt-c.on{border:2px solid var(--acc);padding:9px 11px}.mt-b{font-size:11.5px;border-radius:6px;padding:1px 7px;background:var(--panel);color:var(--mute);white-space:nowrap}.mt-b.ok{background:#e3f3e8;color:#1d6b38}
+.mt-s{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}.mt-s.cd{border-style:dashed;background:#faf8f4}.mt-s.off{opacity:.55}.mt-sh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.mt-sh select,.mt-sh input{min-height:36px;margin:0}.mt-sh>label{white-space:nowrap;flex:none}.mt-sh>label input{width:20px;height:20px}.mt-sh select{width:auto;flex:1 1 200px;max-width:100%}.mt-w{flex:none}.mt-w select{flex:none;width:auto}.mt-w{display:flex;gap:6px;align-items:center}
+.mt-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:6px 0 12px}.mt-k div{background:var(--panel);border-radius:10px;padding:8px 10px}.mt-k small{display:block;color:var(--mute);font-size:12px}.mt-k b{font-size:19px}.mt-sw{display:flex;gap:8px;align-items:center;font-weight:700;margin:0}.mt-sw input{width:20px;height:20px;margin:0}</style>`);
+/* Branchement : l'onglet « Automatiques » devient « Tunnels » */
+{const i=MTABS.findIndex(x=>x[0]==='auto');if(i>=0)MTABS[i]=['tun','Tunnels'];else MTABS.splice(3,0,['tun','Tunnels'])}
+{const _mk=mkt;mkt=function(){if(MT==='auto')MT='tun';if(MT==='tun'&&!MED){const w=rightOf('mkt')==='w';const h=_mk.apply(this,arguments);const cut=h.indexOf('</div>',h.indexOf('role="tablist"'))+6;return h.slice(0,cut)+mtView(w)}return _mk.apply(this,arguments)}}
+mAutoRun=async function(){}; /* remplacé par les tunnels (serveur) */
+window.addEventListener('click',async e=>{const tb=e.target.closest&&e.target.closest('[data-mt="tun"]');if(tb){setTimeout(mtLoad,50);return}
+ const c=e.target.closest&&e.target.closest('[data-mtk]');if(c){e.preventDefault();e.stopImmediatePropagation();MTK=c.dataset.mtk;renderAdm();mtLoad();return}
+ const b=e.target.closest&&e.target.closest('[data-mtx]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.mtx,M=mtNorm(),t=M.T[MTK];
+ try{if(a==='param')return mtParam();
+  if(a==='add'){t.steps.push({on:true,at:{n:(t.steps.length?+t.steps[t.steps.length-1].at.n||0:0)+3,u:t.steps.length?(t.steps[t.steps.length-1].at.u==='fin'?'j':t.steps[t.steps.length-1].at.u):'j'},kind:'mail',s:'Nouvel e-mail',t:'Bonjour {prenom},\n\n'+MT_SIG.trim(),b:'Voir la boutique'});mtSort(t);mtSave();return renderAdm()}
+  if(a==='addc'){t.steps.push({on:true,at:{n:3,u:'j'},kind:'appel',only:'clic',note:'a cliqué dans un e-mail du tunnel'});mtSort(t);mtSave();return renderAdm()}
+  if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Cliquez encore';return}t.steps.splice(+b.dataset.v,1);mtSave();return renderAdm()}
+  if(a==='load'){b.textContent='Actualisation…';return mtLoad()}
+  if(a==='now'){if(!window.AO_TUN)return toast('Disponible sur le site en ligne');mtRender();if(typeof saveNow==='function')await saveNow();b.disabled=true;b.textContent='En cours…';const r=await window.AO_TUN.run();toast(r&&r.ok?`Fait : ${r.entres||0} entrée(s), ${r.emails||0} e-mail(s), ${r.appels||0} appel(s) à faire`:'Impossible : '+((r&&r.error)||'erreur'));return mtLoad()}
+  if(a==='out'){await window.AO_TUN.exit(+b.dataset.v);toast('Sorti du tunnel');return mtLoad()}
+  if(a==='test'){const st=t.steps[+b.dataset.v],u=me()||{},em=u.email;if(!window.AO_MAIL)return toast('Envoi disponible sur le site en ligne');if(!em)return toast('Adresse e-mail du compte introuvable');mtRender();
+   const exp=new Date(Date.now()+(+t.p.validite||3)*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});const v={prenom:String(u.name||'').split(' ')[0],nom:'',societe:'',numero:'PR-EXEMPLE',lien:location.origin+location.pathname,code:'AO-TEST12',remise:(t.p.remise||0)+' %',fin:exp,nbmois:String(t.p.mois||'')};
+   const f=x=>String(x||'').replace(/\{\{(\w+)\}\}/g,(m,kk)=>esc(v[kk]??'')).split('%%BLOC%%').join('<div style="border:1px dashed #d8cfbf;border-radius:10px;padding:12px;color:#8a8579;font:14px Arial,sans-serif">Ici : le détail de la personne (devis, articles du panier ou produits)</div>');
+   const s=S.msets||{};await window.AO_MAIL.enqueue([{kind:'test',campaign:'test-tunnel',to_email:em,to_name:u.name||null,from_name:s.fromName,from_email:s.fromEmail,reply_to:s.replyTo||null,subject:'[TEST] '+f(st.subject).replace(/&#39;/g,"'").replace(/&amp;/g,'&'),html:f(st.html),send_after:new Date().toISOString(),by_who:'Test tunnel'}]);window.AO_MAIL.run().catch(()=>{});return toast('Test envoyé à '+em)}
+ }catch(x){toast('Impossible : '+(x.message||x))}},true);
+window.addEventListener('change',e=>{const el=e.target;if(!el||!el.matches)return;const M=S.mtun;if(!M||!M.T)return;const t=M.T[MTK];
+ if(el.matches('[data-mton]')){e.stopImmediatePropagation();t.on=el.checked;if(el.checked&&!t.since)t.since=new Date();mtSave();renderAdm();toast(el.checked?'Tunnel « '+MT_DEF[MTK].n+' » activé : il démarre au prochain passage (15 min max)':'Tunnel en pause : plus aucun e-mail ne part');return}
+ if(el.matches('[data-mts]')&&(el.type==='checkbox'||el.tagName==='SELECT'||el.type==='number')){e.stopImmediatePropagation();const[i,f]=el.dataset.mts.split('.'),s=t.steps[+i];if(!s)return;
+  if(f==='on'||f==='offer')s[f]=el.checked;else if(f==='n'){s.at.n=Math.max(0,Math.min(365,+el.value||0));mtSort(t)}else if(f==='u'){s.at.u=el.value;mtSort(t)}else if(f==='kind'){s.kind=el.value;if(s.kind==='appel'){s.note=s.note||'a cliqué dans un e-mail du tunnel';s.only=s.only||'clic'}else{s.s=s.s||'Nouvel e-mail';s.t=s.t||'Bonjour {prenom},\n\n'}}else if(f==='only')s.only=el.value||undefined;
+  mtSave();renderAdm()}},true);
+window.addEventListener('input',e=>{const el=e.target;if(!el||!el.matches||!el.matches('[data-mts]')||el.type==='checkbox'||el.tagName==='SELECT'||el.type==='number')return;const t=S.mtun.T[MTK],[i,f]=el.dataset.mts.split('.'),s=t.steps[+i];if(!s)return;s[f]=el.value;mtSave()},true);
+/* ⚙ Paramétrage : pourcentages, seuils, validité des codes, nombre de mois, lien d'avis */
+function mtParam(){const t=S.mtun.T[MTK],p=t.p,F=(id,l,v,ex)=>`<div class="fld"><label for="${id}">${l}</label><input id="${id}" type="number" value="${v}" ${ex||''}></div>`;
+ const f=[p.remise!=null?F('mpr','Remise du code (%)',p.remise,'min="0" max="50" step="0.5"'):'',p.seuil!=null?F('mps','Panier minimum pour recevoir le code (€ HT)',p.seuil,'min="0" step="10"'):'',p.validite!=null?F('mpv','Durée de validité du code (jours)',p.validite,'min="1" max="60"'):'',p.minHt!=null?F('mpm','Commande minimum pour utiliser le code (€ HT, 0 = aucune)',p.minHt,'min="0" step="10"'):'',p.mois!=null?F('mpo','Client inactif depuis (mois)',p.mois,'min="1" max="60"'):'',
+  p.anciens!=null?`<label style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px"><input type="checkbox" id="mpa" ${p.anciens?'checked':''} style="width:20px;height:20px;margin:2px 0 0;flex:none"> Inclure aussi les clients déjà inactifs au moment de l'activation (sinon : seulement ceux qui le deviennent ensuite)</label>`:'',
+  p.avis!=null?`<div class="fld"><label for="mpl">Lien pour laisser un avis (Google, Trustpilot…)</label><input id="mpl" type="url" value="${esc(p.avis)}" placeholder="https://g.page/r/…"></div><p class="est">Sans lien, l'e-mail « avis » n'est pas envoyé.</p>`:''].join('');
+ open(`<h2>⚙ Paramétrage · ${esc(MT_DEF[MTK].n)}</h2>${f||'<p>Ce tunnel n\'a pas de réglage chiffré : les délais et les textes se changent directement sur chaque étape.</p>'}
+ <p class="est">Les délais de chaque e-mail se règlent sur les étapes. Les codes de réduction sont personnels, à usage unique, vérifiés au paiement.</p>
+ <div class="row" style="flex-wrap:wrap"><button class="pri" data-mtp="ok">Enregistrer</button><button data-mtp="reset">Remettre les textes et délais d'origine</button><button data-mtp="x">Annuler</button></div>`)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mtp]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const t=S.mtun.T[MTK],p=t.p,a=b.dataset.mtp,g=id=>document.getElementById(id);
+ if(a==='x')return close();
+ if(a==='reset'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Vos textes seront remplacés';return}t.steps=mtClone(MT_DEF[MTK].steps).map(s=>({on:true,...s}));mtSave();close();renderAdm();return toast('Textes et délais d\'origine remis')}
+ const n=(id,mi,ma)=>{const x=g(id);return x?Math.max(mi,Math.min(ma,+String(x.value).replace(',','.')||0)):undefined};
+ if(g('mpr'))p.remise=n('mpr',0,50);if(g('mps'))p.seuil=n('mps',0,1e6);if(g('mpv'))p.validite=n('mpv',1,60)||1;if(g('mpm'))p.minHt=n('mpm',0,1e6);if(g('mpo'))p.mois=n('mpo',1,60)||1;if(g('mpa'))p.anciens=g('mpa').checked;
+ if(g('mpl')){const v=g('mpl').value.trim();if(v&&!/^https:\/\//.test(v))return toast('Le lien doit commencer par https://');p.avis=v}
+ mtSave();close();renderAdm();toast('Réglages enregistrés')},true);
+
+/* ---------- Côté boutique : panier gardé sur le compte, code de réduction, « Me prévenir du retour en stock » ---------- */
+let MTCART='';
+setInterval(()=>{try{if(!window.AO_TUN||!(typeof cloud!=='undefined'&&(cloud.client||cloud.member)))return;const items=(S.cart||[]).map(l=>({pid:l.pid,qty:l.qty})),j=JSON.stringify(items);if(j===MTCART)return;const first=MTCART==='';MTCART=j;
+ if(first&&!items.length){window.AO_TUN.cartGet().then(c=>{const ok=(c||[]).filter(l=>P(+l.pid)&&+l.qty>0);if(ok.length&&!S.cart.length){S.cart=ok.map(l=>({pid:+l.pid,qty:+l.qty}));MTCART=JSON.stringify(S.cart.map(l=>({pid:l.pid,qty:l.qty})));if(S.mode==='shop')renderShop();if(/[?&]panier=1/.test(location.search))cartView()}});return}
+ const ht=S.cart.reduce((s,l)=>s+l.qty*((P(l.pid)||{}).price||0),0);window.AO_TUN.cartSave(items,Math.round(ht*100)/100)}catch(e){}},4000);
+setTimeout(()=>{if(/[?&]panier=1/.test(location.search)&&S.cart&&S.cart.length)try{cartView()}catch(e){}},2500);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='cartCode')S.cartCode=e.target.value.trim().toUpperCase()},true);
+{const iv=setInterval(()=>{const A=window.AO_PAY;if(!A||!A.call||A.__mt)return;A.__mt=1;const _c=A.call;A.call=function(b){if(b&&b.action==='checkout'&&S.cartCode)b=Object.assign({},b,{code:S.cartCode});return _c.call(this,b)};clearInterval(iv)},700)}
+let MTW=null;
+function mtShopDeco(){try{
+ const f=document.getElementById('co');if(f&&S.cart&&S.cart.length&&!document.getElementById('cartCode'))f.insertAdjacentHTML('beforebegin',`<div class="fld" style="margin-top:14px"><label for="cartCode">Code de réduction (facultatif)</label><input id="cartCode" value="${esc(S.cartCode||'')}" placeholder="ex. AO-7KQ2MD" autocomplete="off" style="text-transform:uppercase"><small class="est">La remise est appliquée au paiement, après vérification du code.</small></div>`);
+ const bt=document.querySelector('[data-badd]');if(!bt||document.getElementById('mtWatch'))return;const p=P(+bt.dataset.badd);if(!p||+p.stock>0||(typeof bTeam==='function'&&bTeam()))return;const box=bt.closest('.bach')||bt.parentElement;if(!box)return;
+ const on=!!(MTW&&MTW.includes(p.id));box.insertAdjacentHTML('afterend',`<p style="margin:10px 0 0"><button type="button" id="mtWatch" data-v="${p.id}" aria-pressed="${on}">${on?'🔔 Vous serez prévenu du retour en stock · annuler':'🔔 Me prévenir quand il est de nouveau en stock'}</button></p>`);
+ if(MTW==null&&window.AO_TUN&&typeof cloud!=='undefined'&&cloud.client){MTW=[];window.AO_TUN.watching().then(l=>{MTW=l;const x=document.getElementById('mtWatch');if(x&&l.includes(+x.dataset.v)){x.setAttribute('aria-pressed','true');x.textContent='🔔 Vous serez prévenu du retour en stock · annuler'}})}}catch(e){}}
+setInterval(mtShopDeco,700);
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#mtWatch');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+ if(!window.AO_TUN||!(typeof cloud!=='undefined'&&(cloud.client||cloud.member))){toast('Connectez-vous pour être prévenu du retour en stock');try{authDialog('login')}catch(x){}return}
+ const pid=+b.dataset.v,on=b.getAttribute('aria-pressed')!=='true';try{const ok=await window.AO_TUN.watch(pid,on);if(!ok)return toast('Impossible pour le moment');MTW=MTW||[];if(on)MTW.push(pid);else MTW=MTW.filter(x=>x!==pid);b.setAttribute('aria-pressed',String(on));b.textContent=on?'🔔 Vous serez prévenu du retour en stock · annuler':'🔔 Me prévenir quand il est de nouveau en stock';toast(on?'C\'est noté : vous recevrez un e-mail dès son retour':'Alerte annulée')}catch(x){toast('Impossible : '+(x.message||x))}},true);
+
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
@@ -5200,7 +5358,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
-const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit'];
+const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit','mtun'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
 const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&typeof x.__d==='number'?new Date(x.__d):x);
@@ -5411,7 +5569,9 @@ async function mergeInbox(){if(cloud.member&&window.AO_PAY){try{const z=await wi
   if(!c){c={id:Math.max(0,...S.clients.map(y=>y.id))+1,name:txt(p.name,120)||email,type:p.type==='Pro'?'Pro':'Particulier',email,city:txt(p.city,80),stage:'Prospect',notes:['Créé par une commande en ligne (à vérifier)'],follow:''};S.clients.push(c)}
   const isPro=c.type==='Pro'||(typeof isCo==='function'&&isCo(c));for(let z=lines.length-1;z>=0;z--){const q=P(lines[z].pid);if(q&&q.aud==='pro'&&!isPro)lines.splice(z,1)}if(!lines.length){bad++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id);continue}
   const pro=isPro&&+S.soc.remisePro>0,k=pro?1-S.soc.remisePro/100:1;
-  const paidC=!!(p.paid&&p.sid);const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:paidC?'Payée':'À vérifier',paid:paidC,payRef:paidC?'Carte (Stripe) '+txt(p.sid,80)+' · '+(+p.amount||0).toFixed(2)+' € TTC':'',stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*100)/100}))};
+  /* code de réduction d'un tunnel : vérifié dans la base (bonne adresse, pas expiré, pas déjà pris), jamais repris de la commande */
+  let kc=1,codeTxt='';if(p.code&&window.AO_TUN){try{const cc=await window.AO_TUN.code(txt(p.code,20).toUpperCase(),email);if(cc&&((!cc.used_at&&new Date(cc.expires_at)>new Date(x.created_at))||(p.sid&&cc.used_ref===p.sid))){kc=1-Math.max(0,Math.min(50,+cc.pct||0))/100;codeTxt=' · code '+cc.code+' (−'+cc.pct+' %)';if(!cc.used_at)await window.AO_TUN.useCode(cc.code,'commande '+x.id)}}catch(e){}}
+  const paidC=!!(p.paid&&p.sid);const o={id:Math.max(1000,...S.orders.map(y=>y.id))+1,client:c.id,date:new Date(x.created_at),status:paidC?'Payée':'À vérifier',paid:paidC,payRef:paidC?'Carte (Stripe) '+txt(p.sid,80)+' · '+(+p.amount||0).toFixed(2)+' € TTC':'',stk:false,carrier:'',track:'',web:true,lines:lines.map(l=>({pid:l.pid,qty:l.qty,pu:Math.round(P(l.pid).price*k*kc*100)/100})),note:codeTxt?('Remise'+codeTxt):undefined};
   /* frais de livraison recalculés ici, jamais repris de la page */ try{const hh=o.lines.reduce((s2,l)=>s2+l.qty*l.pu,0),pv=typeof portOf==='function'?portOf(hh):0;if(pv>0){const pp=portProd();o.lines.push({pid:pp.id,qty:1,pu:pv})}}catch(e){}
   S.orders.push(o);n++;await sb.from('ao_inbox').update({handled:true}).eq('id',x.id)}
  if(n)setTimeout(()=>toast(n+' commande(s) de la boutique à vérifier (Commandes)'),600);if(bad)setTimeout(()=>toast(bad+' commande(s) boutique illisible(s) ignorée(s)'),1400)}
@@ -5570,13 +5730,25 @@ if(sb)window.AO_NOTES={async list(){const {data,error}=await sb.from('ao_notes')
  async upd(id,patch){const {data,error}=await sb.from('ao_notes').update(patch).eq('id',id).select().single();if(error)throw error;return data},
  async del(id){const {error}=await sb.from('ao_notes').delete().eq('id',id);if(error)throw error},
  async me(){const {data}=await sb.auth.getUser();return data&&data.user?data.user.id:null}};
+/* Tunnels de vente (fonction ao-tunnel, tables ao_tun_*) */
+if(sb)window.AO_TUN={
+ async stats(){const r=await sb.rpc('ao_tun_stats');if(r.error)throw r.error;return r.data||[]},
+ async runs(t){const r=await sb.from('ao_tun_runs').select('id,email,name,entered_at,step,next_at,status,exit_reason,value,data').eq('tunnel',t).order('entered_at',{ascending:false}).limit(40);if(r.error)throw r.error;return r.data||[]},
+ async exit(id){const r=await sb.from('ao_tun_runs').update({status:'sorti',exit_reason:'Sorti à la main',exited_at:new Date().toISOString()}).eq('id',id);if(r.error)throw r.error},
+ async run(){const {data,error}=await sb.functions.invoke('ao-tunnel',{body:{}});if(error)throw new Error(error.message);return data},
+ async cartSave(items,ht){try{await sb.rpc('ao_cart_save',{p_items:items,p_ht:ht})}catch(e){}},
+ async cartGet(){const r=await sb.rpc('ao_cart_get');return r.error?[]:(r.data||[])},
+ async watch(pid,on){const r=await sb.rpc('ao_stock_watch_set',{p_pid:pid,p_on:on});if(r.error)throw r.error;return r.data},
+ async watching(){const r=await sb.from('ao_stock_watch').select('pid').is('done_at',null);return r.error?[]:(r.data||[]).map(x=>+x.pid)},
+ async code(code,email){const r=await sb.from('ao_tun_codes').select('code,pct,min_ht,expires_at,used_at,used_ref,email').eq('code',code).maybeSingle();if(r.error||!r.data)return null;const c=r.data;return String(c.email).toLowerCase()===String(email||'').toLowerCase()?c:null},
+ async useCode(code,ref){await sb.from('ao_tun_codes').update({used_at:new Date().toISOString(),used_ref:ref}).eq('code',code).is('used_at',null)}};
 /* Notifications sur le téléphone (fonction ao-push) */
 if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cauth]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();authDialog(b.dataset.cauth)},true);
-const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.client){e.preventDefault();toast('Connectez-vous pour commander');authDialog('login');return}if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price}))};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
+const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.client){e.preventDefault();toast('Connectez-vous pour commander');authDialog('login');return}if(!cloud.member&&sb&&S.cart.length){const pay={name:$('#cn').value.trim(),email:$('#ce').value.trim().toLowerCase(),city:$('#cv').value.trim(),type:$('#ct').value,lines:S.cart.map(l=>({pid:l.pid,qty:l.qty,pu:P(l.pid).price})),code:(S.cartCode||'').trim().toUpperCase()||undefined};sb.from('ao_inbox').insert({payload:pay}).then(r=>{if(r.error)console.warn(r.error)})}return _checkout(e)};
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
 if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};
