@@ -1,7 +1,7 @@
 # Mise en ligne automatique sur l'hébergement OVH (www.avenir-origin.com) à chaque modification.
 # Secrets GitHub à créer une fois (Settings → Secrets and variables → Actions) :
 #   OVH_FTP_HOST (ex. ftp.cluster0XX.hosting.ovh.net), OVH_FTP_USER, OVH_FTP_PASSWORD, MAIL_RELAY_SECRET
-# Seuls les fichiers de la boutique sont envoyés dans /www ; rien n'est supprimé chez OVH (ancien site, htdocs/ Dolibarr intacts).
+# Envoi par SFTP (chiffré ; l'offre OVH Perso n'accepte pas le FTP sécurisé). Seuls les fichiers de la boutique sont envoyés dans /www ; rien n'est supprimé chez OVH (ancien site, htdocs/ Dolibarr intacts).
 name: Mise en ligne OVH
 on:
   push:
@@ -30,14 +30,11 @@ jobs:
           printf '%s\n' 'Options -Indexes' '<Files "ao-config.php">' '  Require all denied' '</Files>' > dist/api/.htaccess
           if [ -n "$S" ]; then printf "<?php define('AO_RELAY_SECRET', %s);\n" "$(php -r 'echo var_export(getenv("S"), true);')" > dist/api/ao-config.php; fi
           ls -la dist dist/api
-      - name: Envoyer chez OVH (FTP sécurisé)
+      - name: Envoyer chez OVH (SFTP chiffré)
         if: steps.chk.outputs.ok == '1'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.OVH_FTP_HOST }}
-          username: ${{ secrets.OVH_FTP_USER }}
-          password: ${{ secrets.OVH_FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./dist/
-          server-dir: ./www/
-          dangerous-clean-slate: false
+        env: { H: "${{ secrets.OVH_FTP_HOST }}", U: "${{ secrets.OVH_FTP_USER }}", P: "${{ secrets.OVH_FTP_PASSWORD }}" }
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null
+          SH="${H/ftp./ssh.}"
+          # n'ajoute ou ne remplace que les fichiers de la boutique ; ne supprime rien chez OVH
+          lftp -e "set sftp:auto-confirm yes; set net:max-retries 3; set net:timeout 30; mirror -R --verbose=1 --parallel=4 dist www; bye" -u "$U,$P" "sftp://$SH"
