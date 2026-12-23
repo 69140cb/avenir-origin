@@ -989,10 +989,22 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <p class="est">Signature électronique « simple » (règlement eIDAS, articles 1366 et 1367 du Code civil), admise pour un devis. Pour un contrat à fort enjeu, une signature « qualifiée » par un prestataire certifié reste plus solide.</p>
 
+ <h2 id="h-push">Notifications sur le téléphone</h2>
+ <p>Votre téléphone sonne comme pour un SMS quand un devis est ouvert, signé ou refusé, quand une commande ou un paiement arrive, ou quand un client s'inscrit. Un appui ouvre la gestion.</p>
+ <ol>
+  <li><b>iPhone</b> : ouvrez le site dans Safari → <b>Partager</b> (carré avec une flèche) → <b>« Sur l'écran d'accueil »</b> → Ajouter. Ouvrez ensuite <b>Avenir Origin</b> depuis la nouvelle icône et connectez-vous. (iOS 16.4 ou plus récent.)</li>
+  <li><b>Android, Mac, PC</b> : rien à installer, le navigateur suffit.</li>
+  <li>Réglages → Ma société → encadré <b>« Notifications sur le téléphone »</b> → <b>« 🔔 Activer les notifications sur cet appareil »</b> → acceptez quand le téléphone le demande. Une notification d'essai arrive.</li>
+  <li>Cochez ou décochez les événements voulus ; c'est enregistré pour cet appareil. Répétez sur chaque appareil (téléphone, MacBook…).</li>
+ </ol>
+ <p class="est">Les alertes restent aussi dans 🔔 (en bas à droite de la gestion) et arrivent par e-mail pour les devis. Gratuit, sans service extérieur.</p>
+
  <h2 id="h-faq">FAQ</h2>
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Je ne reçois pas les notifications sur mon iPhone.</summary><p>Vérifiez : appli ouverte depuis l'icône de l'écran d'accueil (pas depuis Safari), iOS 16.4 ou plus récent, et Réglages de l'iPhone → Notifications → Avenir Origin → Autoriser. Puis « Envoyer une notification d'essai ».</p></details>
+ <details><summary>Comment arrêter les notifications ?</summary><p>Réglages → Ma société → « Notifications sur le téléphone » → « Désactiver sur cet appareil », ou décochez seulement certains événements.</p></details>
  <details><summary>Le client n'a pas reçu l'e-mail de signature, que faire ?</summary><p>Vérifiez son adresse dans l'encadré, puis « Relancer ». Vous pouvez aussi « Copier le lien » et le lui envoyer par SMS ou WhatsApp : le code de confirmation part toujours sur son e-mail.</p></details>
  <details><summary>La signature électronique a-t-elle une valeur ?</summary><p>Oui, c'est une signature électronique simple : le certificat (code reçu par e-mail, date et heure, adresse IP, empreinte du document) permet de prouver qui a signé et que le devis n'a pas changé. Elle convient aux devis ; pour un contrat important, demandez conseil à un juriste.</p></details>
  <details><summary>Le client peut-il signer depuis son téléphone ?</summary><p>Oui, la page est faite pour le téléphone : il signe avec le doigt. Sur ordinateur, avec la souris.</p></details>
@@ -3635,6 +3647,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+ '🔔 Activer les notifications sur cet appareil':'Le téléphone ou l’ordinateur sonne à chaque devis signé, commande, paiement…',
  '✍️ Envoyer pour signature':'Envoie au client un lien pour signer le devis en ligne, avec un code de confirmation par e-mail',
  'Relancer':'Renvoie au client l’e-mail avec son lien de signature',
  'Copier le lien':'Copie le lien de signature pour l’envoyer par SMS ou WhatsApp',
@@ -4060,7 +4073,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 const HQ={
  dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
  users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
- soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
+ soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces','#h-push'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
  ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
  ctc:{t:'Contacts',s:['#h-tiers','#h-acces'],k:['contact','invit','compte','particulier']},
  vdev:{t:'Devis clients',s:['#h-signature','#h-pieces','#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
@@ -4789,6 +4802,39 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 async function sgStart(n){n=n||0;if(!window.AO_SIGN&&n<25)return setTimeout(()=>sgStart(n+1),200);sgDraw();if(!window.AO_SIGN){SGP.err='Ouvrez ce lien sur le site Avenir Origin.';return sgDraw()}const r=await sgCall({action:'get'});if(r)SGP.r=r;sgDraw()}
 if(SGQ&&/^[0-9a-f-]{36}$/i.test(SGQ)){document.title='Signature du devis · Avenir Origin';setTimeout(sgStart,300)}
 
+/* ===== NOTIFICATIONS SUR LE TÉLÉPHONE ET L'ORDINATEUR (Web Push) ===== */
+const PU_K={devis_ouvert:'Devis ouvert par le client',devis_signe:'Devis signé',devis_refuse:'Devis refusé',commande:'Nouvelle commande en ligne',paiement:'Paiement par carte reçu',client:'Nouveau client inscrit'};
+const puIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const puStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const puOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const PU={sub:null,st:null};
+async function puReg(){if(!('serviceWorker' in navigator))return null;let r=await navigator.serviceWorker.getRegistration();if(!r){try{r=await navigator.serviceWorker.register('sw.js')}catch(e){return null}}try{await navigator.serviceWorker.ready}catch(e){}return r}
+async function puLoad(){if(!puOK()||!window.AO_PUSH)return;const r=await puReg();PU.sub=r?await r.pushManager.getSubscription():null;if(PU.sub){try{PU.st=await window.AO_PUSH.call({action:'status',endpoint:PU.sub.endpoint})}catch(e){PU.st=null}}else PU.st=null;const b=document.getElementById('puBox');if(b)b.outerHTML=puBox()}
+const puB64=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+function puDev(){const u=navigator.userAgent;return(/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC':'Appareil')+' · '+(/Edg\//.test(u)?'Edge':/Chrome\//.test(u)?'Chrome':/Firefox\//.test(u)?'Firefox':/Safari\//.test(u)?'Safari':'navigateur')}
+function puBox(){const on=!!(PU.sub&&PU.st&&PU.st.here),kinds=on?PU.st.kinds:Object.keys(PU_K);
+ let body;
+ if(!window.AO_PUSH)body='<p class="est">Disponible sur le site en ligne, connecté.</p>';
+ else if(puIOS()&&!puStandalone())body=`<p style="margin:0 0 8px">Sur iPhone, les notifications marchent seulement depuis l'appli ajoutée à l'écran d'accueil :</p>
+  <ol style="margin:0 0 8px;padding-left:20px;line-height:1.6"><li>Dans Safari, touchez <b>Partager</b> <span aria-hidden="true">⬆️</span> (carré avec une flèche, en bas).</li><li>Choisissez <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.</li><li>Ouvrez <b>Avenir Origin</b> depuis la nouvelle icône, connectez-vous.</li><li>Revenez ici (Réglages → Ma société) et touchez <b>« 🔔 Activer les notifications »</b>.</li></ol><p class="est">iPhone avec iOS 16.4 ou plus récent.</p>`;
+ else if(!puOK())body='<p class="est">Ce navigateur ne permet pas les notifications. Essayez Chrome, Edge, Firefox ou Safari récent.</p>';
+ else if(Notification.permission==='denied')body=`<p>Les notifications sont bloquées pour ce site dans ce navigateur. Autorisez-les dans les réglages du navigateur (cadenas à gauche de l'adresse → Notifications → Autoriser), puis rechargez la page.</p>`;
+ else body=`${on?`<p style="margin:0 0 8px">✅ Activées sur cet appareil (${esc(puDev())})${PU.st.devices>1?' · '+PU.st.devices+' appareils en tout':''}.</p>`:'<p style="margin:0 0 8px">Recevez une notification, même appli fermée, quand :</p>'}
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;margin:0 0 10px">${Object.entries(PU_K).map(([k,v])=>`<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-puk="${k}" ${kinds.includes(k)?'checked':''}> ${esc(v)}</label>`).join('')}</div>
+  <div class="row" style="flex-wrap:wrap">${on?`<button data-pu="test">Envoyer une notification d'essai</button><button data-pu="off">Désactiver sur cet appareil</button>`:`<button class="pri" data-pu="on">🔔 Activer les notifications sur cet appareil</button>`}</div>`;
+ return`<div class="box" id="puBox" style="margin:0 0 14px"><h3 style="margin:0 0 6px">Notifications sur le téléphone</h3>${body}<p class="est" id="puMsg" style="margin:6px 0 0"></p></div>`}
+{const _ra4=renderAdm;renderAdm=function(){const r=_ra4.apply(this,arguments);try{if(S.tab==='soc'&&!document.getElementById('puBox')){const v=document.getElementById('dsBox')||document.getElementById('vitBox'),h=document.querySelector('#view h2');(v?v:h).insertAdjacentHTML('afterend',puBox());puLoad()}}catch(e){}return r}}
+const puKinds=()=>[...document.querySelectorAll('[data-puk]')].filter(x=>x.checked).map(x=>x.dataset.puk);
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pu]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const m=document.getElementById('puMsg'),say=t=>{if(m)m.textContent=t};const a=b.dataset.pu;b.disabled=true;
+ try{if(a==='on'){const p=await Notification.requestPermission();if(p!=='granted'){say('Notifications refusées : autorisez-les quand le téléphone le demande.');b.disabled=false;return}
+   const r=await puReg();if(!r)throw new Error('service de notifications introuvable');const {key}=await window.AO_PUSH.call({action:'key'});
+   const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:puB64(key)});const res=await window.AO_PUSH.call({action:'subscribe',sub:sub.toJSON(),kinds:puKinds(),device:puDev()});
+   say(res.test?'Activé : une notification d\'essai vient de partir.':'Activé.');await puLoad();return}
+  if(a==='test'){const r=await window.AO_PUSH.call({action:'test',endpoint:PU.sub.endpoint});say(r.ok?'Notification d\'essai envoyée.':'Échec de l\'envoi : désactivez puis réactivez.')}
+  if(a==='off'){await window.AO_PUSH.call({action:'unsubscribe',endpoint:PU.sub.endpoint});try{await PU.sub.unsubscribe()}catch(x){}PU.sub=null;PU.st=null;say('Désactivé sur cet appareil.');await puLoad();return}}
+ catch(x){say('Impossible : '+(x.message||x))}b.disabled=false},true);
+window.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.puk||!PU.sub)return;try{await window.AO_PUSH.call({action:'prefs',endpoint:PU.sub.endpoint,kinds:puKinds()});toast('Préférence enregistrée')}catch(x){toast('Impossible : '+(x.message||x))}},true);
+
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
@@ -5316,6 +5362,8 @@ if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.inv
  async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
  async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
  async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
+/* Notifications sur le téléphone (fonction ao-push) */
+if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}

@@ -365,6 +365,8 @@ if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.inv
  async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
  async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
  async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
+/* Notifications sur le téléphone (fonction ao-push) */
+if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
 {const _cv=cartView;cartView=function(){const r=_cv.apply(this,arguments);if(!sb||cloud.member||cloud.client||!S.cart.length)return r;const f=document.getElementById('co');
  if(f)f.outerHTML=`<div class="box" id="coLogin" style="margin-top:16px;text-align:center"><p style="margin:0 0 10px"><b>Pour commander, connectez-vous ou créez votre compte.</b><br><span class="est">Votre panier est gardé pendant la connexion.</span></p><div class="row" style="justify-content:center;gap:8px;flex-wrap:wrap"><button class="pri" data-cauth="login" style="min-height:44px">Se connecter</button><button data-cauth="signup" style="min-height:44px">Créer mon compte</button></div></div>`;return r}}
