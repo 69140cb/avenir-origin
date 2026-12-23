@@ -6006,7 +6006,7 @@ async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{c
  if(document.readyState==='complete')setTimeout(show,300);else window.addEventListener('load',()=>setTimeout(show,300))})();
 
 cloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='ao-open'&&d.url){try{const u=new URL(d.url);if(u.hash&&u.hash!==location.hash)location.hash=u.hash;else if(/^#gestion/.test(u.hash)&&typeof S!=='undefined'&&S.space!=='adm'){location.hash='#gestion'}}catch(x){}}})}
 }
 </script>
 </body>

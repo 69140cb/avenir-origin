@@ -8,6 +8,18 @@ self.addEventListener('push', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = new URL((e.notification.data && e.notification.data.url) || './#gestion', self.registration.scope).href;
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { for (const c of L) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.navigate(url).catch(() => {}); return c.focus(); } } return self.clients.openWindow(url); }));
+  const scope = self.registration.scope;
+  let url = new URL((e.notification.data && e.notification.data.url) || './#gestion', scope).href;
+  if (!url.startsWith(scope)) url = scope + '#gestion';
+  /* iPhone : on rouvre l'appli installée ; si elle est déjà ouverte, on la remet au premier plan et on lui dit quelle page montrer */
+  e.waitUntil((async () => {
+    const L = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const c = L.find(x => x.url.startsWith(scope));
+    if (c) {
+      try { c.postMessage({ type: 'ao-open', url }); } catch (x) {}
+      try { await c.focus(); return; } catch (x) {}
+    }
+    try { await self.clients.openWindow(url); } catch (x) { try { await self.clients.openWindow(scope); } catch (y) {} }
+  })());
 });
+/* version 2026-12-23b */

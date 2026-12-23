@@ -20,7 +20,7 @@ rep('<title>Avenir Origin Suite</title>','''<title>Avenir Origin · Éclairage p
 h,n=re.subn(r'\(function loadTiers\(\)\{const D=\{.*?\};\n','(function loadTiers(){const D={"cl":[],"su":[]};\n',h,count=1,flags=re.S);assert n==1
 # 3. cloud module + boot
 cloud=open('/home/claude/avenir-origin/build/cloud.js').read()
-rep("render();if(/^#(produit|categorie)-/.test(location.hash))route();",cloud+"\ncloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});\nif('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});")
+rep("render();if(/^#(produit|categorie)-/.test(location.hash))route();",cloud+"\ncloudBoot().then(()=>{if(/^#(produit|categorie)-/.test(location.hash))route()});\nif('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{try{r.update()}catch(e){}}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.type==='ao-open'&&d.url){try{const u=new URL(d.url);if(u.hash&&u.hash!==location.hash)location.hash=u.hash;else if(/^#gestion/.test(u.hash)&&typeof S!=='undefined'&&S.space!=='adm'){location.hash='#gestion'}}catch(x){}}})}")
 # 4b. account button + client roles
 rep('<button class="cartb" id="cartBtn" data-act="cart">','<button class="acctb" id="acctBtn" type="button">Se connecter</button>\n  <button class="cartb" id="cartBtn" data-act="cart">')
 # (rôles Client / Client pro désormais dans le prototype)
