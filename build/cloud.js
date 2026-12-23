@@ -365,6 +365,12 @@ if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.inv
  async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
  async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
  async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
+/* Notes de la gestion : Équipe et Perso (table ao_notes, règles côté base) */
+if(sb)window.AO_NOTES={async list(){const {data,error}=await sb.from('ao_notes').select('*').order('pinned',{ascending:false}).order('at',{ascending:false}).limit(500);if(error)throw error;return data||[]},
+ async add(n){const {data:u}=await sb.auth.getUser();const {data,error}=await sb.from('ao_notes').insert({scope:n.scope,body:n.body,link:n.link||null,author_name:n.author||null,author_id:u&&u.user?u.user.id:undefined}).select().single();if(error)throw error;return data},
+ async upd(id,patch){const {data,error}=await sb.from('ao_notes').update(patch).eq('id',id).select().single();if(error)throw error;return data},
+ async del(id){const {error}=await sb.from('ao_notes').delete().eq('id',id);if(error)throw error},
+ async me(){const {data}=await sb.auth.getUser();return data&&data.user?data.user.id:null}};
 /* Notifications sur le téléphone (fonction ao-push) */
 if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */

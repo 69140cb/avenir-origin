@@ -1021,10 +1021,21 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </ol>
  <p class="est">Le logo est repris tout seul sur les pièces PDF (3 modèles), la boutique, les e-mails et la page de signature. Les anciens logos restent dans « Logos précédents » → « Remettre ». Sur iPhone, l'icône de l'écran d'accueil se met à jour quand on l'ajoute de nouveau (Partager → Sur l'écran d'accueil).</p>
 
+ <h2 id="h-notes">Notes (Équipe et Perso)</h2>
+ <p>Bouton rond <b>📝</b> en bas à droite de la gestion (à côté de 🔔), sur toutes les pages. La pastille compte les notes pas encore faites.</p>
+ <ol>
+  <li><b>👥 Équipe</b> : notes lues par toute l'équipe. Jamais visibles par les clients, jamais imprimées.</li>
+  <li><b>🔒 Perso</b> : lues par vous seul, sur tous vos appareils. Même un autre gérant ne peut pas les lire (règle de la base de données).</li>
+  <li>Écrivez dans la case, puis <b>« Ajouter »</b>. La case <b>🔗 Lier à…</b> rattache la note au dernier devis, commande ou pièce ouvert (ou à la page affichée) : le lien de la note y ramène en un clic.</li>
+  <li>📌 épingle en haut, ✓ marque comme fait (la note est barrée), ✕ supprime (deuxième clic pour confirmer). La recherche filtre le texte et les liens.</li>
+ </ol>
+ <p class="est">Pour un texte imprimé sur une pièce, utilisez la case « Mention pour le client (imprimée) » de la pièce.</p>
+
  <h2 id="h-faq">FAQ</h2>
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Qui peut lire mes notes ?</summary><p>Onglet 👥 Équipe : toute l'équipe connectée à la gestion, jamais les clients. Onglet 🔒 Perso : vous seul. Aucune note n'est imprimée ni envoyée.</p></details>
  <details><summary>Comment changer le logo de la société ?</summary><p>Réglages → Ma société → « Logo et identité » → « Changer le logo ». Recadrez, laissez « Fond transparent » coché, vérifiez les aperçus, puis « Enregistrer le logo ».</p></details>
  <details><summary>Mon logo apparaît dans un rectangle de couleur sur les factures.</summary><p>Son fichier a un fond coloré. Rouvrez « Changer le logo » → « Retoucher le logo actuel », cochez « Fond transparent » et ajustez « Finesse ».</p></details>
  <details><summary>Comment faire des blocs « Cuisine », « Salon » avec sous-total sur un devis ?</summary><p>Fenêtre du devis → « 🏷 + Titre de section », tapez « Cuisine », ajoutez les articles, puis « Σ + Sous-total ». Recommencez pour chaque pièce. Glissez ⋮⋮ pour réordonner.</p></details>
@@ -3673,6 +3684,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+ 'Notes':'Notes d’équipe et notes perso (vous seul)',
  'Changer le logo':'Nouveau logo : recadrage, fond transparent, symbole pour l’icône, aperçus',
  '✂ Recadrer automatiquement':'Coupe les bords vides autour du logo',
  '🏷 + Titre de section':'Ligne seule, sans quantité ni prix (ex. Cuisine), pour faire des blocs',
@@ -4101,7 +4113,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 
 /* Aide contextuelle : « ? » sur chaque page et chaque fenêtre de la gestion */
 const HQ={
- dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
+ dash:{t:'Tableau de bord',s:['#h-notes','#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
  users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
  soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-logo','#h-pieces','#h-push'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
  ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
@@ -4983,6 +4995,54 @@ window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.clo
  catch(x){say('Impossible : '+(x.message||x))}b.disabled=false},true);
 window.addEventListener('change',async e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.puk||!PU.sub)return;try{await window.AO_PUSH.call({action:'prefs',endpoint:PU.sub.endpoint,kinds:puKinds()});toast('Préférence enregistrée')}catch(x){toast('Impossible : '+(x.message||x))}},true);
 
+/* ===== NOTES DE LA GESTION : 👥 Équipe (jamais visibles par les clients, jamais imprimées) et 🔒 Perso (lues par leur auteur seul) ===== */
+const NT={open:false,tab:'team',list:[],q:'',me:null,busy:false,loaded:false};
+const ntFr=x=>new Date(x).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const ntOn=()=>S.space==='adm'&&typeof isTeamU==='function'&&isTeamU()&&!!window.AO_NOTES;
+function ntCtx(){const L=NT.last;if(L&&Date.now()-L.t<15*60e3){const o=L.k==='adoc'?(typeof AD==='function'&&AD(L.id)):(typeof VD==='function'&&VD(L.id));if(o)return{k:L.k,id:L.id,label:L.label}}
+ const h=document.querySelector('#view h2');return{k:'tab',tab:S.tab,label:(h&&h.textContent.replace(/\?$/,'').trim())||S.tab}}
+const ntRem=(k,id)=>{try{const o=k==='adoc'?AD(id):VD(id);if(!o)return;const lab=(k==='adoc'?(typeof aLabel==='function'?aLabel(o):'Pièce fournisseur'):(typeof vLabel==='function'?vLabel(o):'Pièce'))+(o.num?' '+o.num:'');NT.last={k,id,label:lab,t:Date.now()}}catch(e){}};
+{const _a=vEdit;vEdit=function(id){const r=_a.apply(this,arguments);if(id)ntRem('vdoc',id);return r}}
+{const _b=aEdit;aEdit=function(id){const r=_b.apply(this,arguments);if(id)ntRem('adoc',id);return r}}
+if(typeof vView==='function'){const _c=vView;vView=function(id){const r=_c.apply(this,arguments);if(id)ntRem('vdoc',id);return r}}
+async function ntLoad(){if(!ntOn()||NT.busy)return;NT.busy=true;try{NT.me=NT.me||await window.AO_NOTES.me();NT.list=await window.AO_NOTES.list();NT.loaded=true}catch(e){console.warn('notes',e)}finally{NT.busy=false}ntFab();if(NT.open)ntDraw()}
+function ntFab(){let b=document.getElementById('ntFab');if(!ntOn()){if(b)b.remove();return}const n=NT.list.filter(x=>!x.done).length;
+ if(!b){document.body.insertAdjacentHTML('beforeend','<button type="button" id="ntFab" aria-label="Notes" style="position:fixed;right:96px;bottom:16px;z-index:50;min-height:46px;border-radius:24px;padding:0 16px;background:#fff;border:1.5px solid var(--acc);box-shadow:0 4px 14px #0002;font-weight:700"></button>');b=document.getElementById('ntFab')}
+ b.innerHTML='📝'+(n?` <span style="background:var(--acc);color:#fff;border-radius:10px;padding:1px 7px;font-size:12px">${n}</span>`:'')}
+{const _ra6=renderAdm;renderAdm=function(){const r=_ra6.apply(this,arguments);try{ntFab();if(ntOn()&&!NT.loaded)ntLoad()}catch(e){}return r}}
+setInterval(()=>{if(ntOn())ntLoad()},120000);
+document.head.insertAdjacentHTML('beforeend',`<style>#ntPan{position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);background:#fff;border-left:1px solid var(--line);box-shadow:-10px 0 30px #0002;z-index:60;display:flex;flex-direction:column}
+#ntPan .nt-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}#ntPan .nt-h h2{margin:0;font-size:20px}
+#ntPan .nt-t{display:flex;gap:6px;padding:0 16px}#ntPan .nt-t button{flex:1;min-height:42px;border-radius:10px;font-weight:700}#ntPan .nt-t button.on{border-color:var(--acc);color:var(--acc);background:#fff8f3}
+#ntPan .nt-l{flex:1;overflow:auto;padding:0 16px 16px}#ntPan .nt-n{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}#ntPan .nt-n.pin{border-color:#e6c2ad;background:#fffaf6}#ntPan .nt-n.done{opacity:.55}#ntPan .nt-n.done .nt-b{text-decoration:line-through}
+#ntPan .nt-b{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45}#ntPan .nt-m{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--mut,#8a8178)}
+#ntPan .nt-a{display:flex;gap:2px}#ntPan .nt-a button{min-height:34px;min-width:34px;padding:0 6px;border:0;background:none;font-size:15px}#ntPan .nt-lk{color:var(--acc);background:none;border:0;padding:0;min-height:0;font-size:12px;text-align:left;cursor:pointer;text-decoration:underline}</style>`);
+function ntDraw(){let p=document.getElementById('ntPan');if(!NT.open){if(p)p.remove();return}const c=ntCtx(),T=NT.tab,q=norm(NT.q||'');
+ const L=NT.list.filter(n=>n.scope===T&&(!q||norm(n.body).includes(q)||norm((n.link&&n.link.label)||'').includes(q))),cT=NT.list.filter(n=>n.scope==='team'&&!n.done).length,cP=NT.list.filter(n=>n.scope==='perso'&&!n.done).length;
+ const html=`<div class="nt-h"><h2>📝 Notes</h2><button type="button" data-nt="close" aria-label="Fermer les notes" style="min-height:40px;min-width:40px">✕</button></div>
+ <div class="nt-t" role="tablist"><button type="button" role="tab" aria-selected="${T==='team'}" data-nt="tab" data-v="team" class="${T==='team'?'on':''}">👥 Équipe${cT?' · '+cT:''}</button><button type="button" role="tab" aria-selected="${T==='perso'}" data-nt="tab" data-v="perso" class="${T==='perso'?'on':''}">🔒 Perso${cP?' · '+cP:''}</button></div>
+ <p class="est" style="margin:8px 16px 0;font-size:12.5px">${T==='team'?'Lues par toute l\'équipe. Jamais visibles par les clients, jamais imprimées.':'Visibles par vous seul, sur tous vos appareils. Même un autre gérant ne peut pas les lire.'}</p>
+ <form id="ntF" style="margin:10px 16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px"><label for="ntIn" class="vh">Nouvelle note</label><textarea id="ntIn" rows="3" placeholder="${T==='team'?'Écrire une note pour l\'équipe…':'Écrire une note perso…'}" style="width:100%;border:0;resize:vertical;font:inherit;font-size:15px;outline:none;min-height:60px"></textarea>
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;margin:0"><input type="checkbox" id="ntLk" style="width:18px;height:18px;margin:0;flex:none" ${c.k!=='tab'?'checked':''}> 🔗 Lier à « ${esc(c.label)} »</label><button class="pri" style="min-height:38px">Ajouter</button></div></form>
+ <div style="margin:0 16px 8px"><label for="ntQ" class="vh">Rechercher dans les notes</label><input id="ntQ" type="search" value="${esc(NT.q)}" placeholder="🔍 Rechercher dans les notes" style="width:100%"></div>
+ <div class="nt-l">${!window.AO_NOTES?'<p class="est">Disponible sur le site en ligne, connecté.</p>':!NT.loaded?'<p class="est">Chargement…</p>':L.length?L.map(n=>`<div class="nt-n ${n.pinned?'pin':''} ${n.done?'done':''}"><div class="nt-b">${n.pinned?'📌 ':''}${esc(n.body)}</div>
+  <div class="nt-m"><span>${n.link?`<button type="button" class="nt-lk" data-nt="go" data-v="${n.id}">🔗 ${esc(n.link.label||'Ouvrir')}</button><br>`:''}${T==='perso'?'🔒 ':esc(n.author_name||'')+' · '}${esc(ntFr(n.at))}${n.done?' · fait':''}</span>
+  <span class="nt-a"><button type="button" data-nt="pin" data-v="${n.id}" aria-label="${n.pinned?'Désépingler':'Épingler en haut'}" title="${n.pinned?'Désépingler':'Épingler en haut'}">📌</button><button type="button" data-nt="done" data-v="${n.id}" aria-label="${n.done?'Remettre à faire':'Marquer comme fait'}" title="${n.done?'Remettre à faire':'Marquer comme fait'}">${n.done?'↺':'✓'}</button><button type="button" data-nt="del" data-v="${n.id}" aria-label="Supprimer la note" title="Supprimer">✕</button></span></div></div>`).join(''):`<p class="est">${q?'Aucune note ne correspond.':'Aucune note pour le moment.'}</p>`}</div>`;
+ if(!p){document.body.insertAdjacentHTML('beforeend',`<aside id="ntPan" aria-label="Notes">${html}</aside>`)}else p.innerHTML=html}
+window.addEventListener('click',async e=>{const fab=e.target.closest&&e.target.closest('#ntFab');if(fab){e.preventDefault();e.stopImmediatePropagation();NT.open=!NT.open;ntDraw();if(NT.open){ntLoad();setTimeout(()=>{const i=document.getElementById('ntIn');if(i)i.focus()},50)}return}
+ const b=e.target.closest&&e.target.closest('#ntPan [data-nt]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.nt,id=+b.dataset.v,n=NT.list.find(x=>x.id===id);
+ try{if(a==='close'){NT.open=false;return ntDraw()}if(a==='tab'){NT.tab=b.dataset.v;return ntDraw()}
+  if(a==='pin'&&n){Object.assign(n,await window.AO_NOTES.upd(id,{pinned:!n.pinned}));NT.list.sort((x,y)=>(y.pinned-x.pinned)||(new Date(y.at)-new Date(x.at)));ntFab();return ntDraw()}
+  if(a==='done'&&n){Object.assign(n,await window.AO_NOTES.upd(id,{done:!n.done}));ntFab();return ntDraw()}
+  if(a==='del'&&n){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ?';b.style.fontSize='12px';return}await window.AO_NOTES.del(id);NT.list=NT.list.filter(x=>x.id!==id);ntFab();return ntDraw()}
+  if(a==='go'&&n&&n.link){const k=n.link;NT.open=false;ntDraw();if(k.k==='vdoc'&&typeof VD==='function'&&VD(k.id)){return typeof vView==='function'?vView(k.id):vEdit(k.id)}if(k.k==='adoc'&&typeof AD==='function'&&AD(k.id)){return typeof aView==='function'?aView(k.id):aEdit(k.id)}if(k.tab){S.tab=k.tab;renderAdm();return}toast('Élément introuvable')}}
+ catch(x){toast('Impossible : '+(x.message||x))}},true);
+window.addEventListener('submit',async e=>{if(!e.target||e.target.id!=='ntF')return;e.preventDefault();e.stopImmediatePropagation();const i=document.getElementById('ntIn'),body=(i.value||'').trim();if(!body)return i.focus();
+ const lk=document.getElementById('ntLk'),c=ntCtx(),me=typeof cloud!=='undefined'&&cloud.member?cloud.member.name:((S.users||[]).find(u=>u.id===S.me)||{}).name;
+ try{const r=await window.AO_NOTES.add({scope:NT.tab,body,link:lk&&lk.checked?c:null,author:me||''});NT.list.unshift(r);NT.list.sort((x,y)=>(y.pinned-x.pinned)||(new Date(y.at)-new Date(x.at)));i.value='';ntFab();ntDraw();toast(NT.tab==='perso'?'Note perso ajoutée 🔒':'Note ajoutée pour l\'équipe')}catch(x){toast('Impossible : '+(x.message||x))}},true);
+window.addEventListener('input',e=>{if(e.target&&e.target.id==='ntQ'){NT.q=e.target.value;const pos=e.target.selectionStart;ntDraw();const q=document.getElementById('ntQ');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&NT.open&&document.getElementById('ntPan')&&document.getElementById('ntPan').contains(document.activeElement)){NT.open=false;ntDraw();const f=document.getElementById('ntFab');if(f)f.focus()}});
+
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
@@ -5510,6 +5570,12 @@ if(sb)window.AO_SIGN={async call(body){const {data,error}=await sb.functions.inv
  async events(){const {data,error}=await sb.from('ao_events').select('*').order('at',{ascending:false}).limit(60);if(error)throw error;return data||[]},
  async seen(ids){if(ids&&ids.length)await sb.from('ao_events').update({seen:true}).in('id',ids)},
  async url(path){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,3600,{download:true});if(error)throw error;return data.signedUrl}};
+/* Notes de la gestion : Équipe et Perso (table ao_notes, règles côté base) */
+if(sb)window.AO_NOTES={async list(){const {data,error}=await sb.from('ao_notes').select('*').order('pinned',{ascending:false}).order('at',{ascending:false}).limit(500);if(error)throw error;return data||[]},
+ async add(n){const {data:u}=await sb.auth.getUser();const {data,error}=await sb.from('ao_notes').insert({scope:n.scope,body:n.body,link:n.link||null,author_name:n.author||null,author_id:u&&u.user?u.user.id:undefined}).select().single();if(error)throw error;return data},
+ async upd(id,patch){const {data,error}=await sb.from('ao_notes').update(patch).eq('id',id).select().single();if(error)throw error;return data},
+ async del(id){const {error}=await sb.from('ao_notes').delete().eq('id',id);if(error)throw error},
+ async me(){const {data}=await sb.auth.getUser();return data&&data.user?data.user.id:null}};
 /* Notifications sur le téléphone (fonction ao-push) */
 if(sb)window.AO_PUSH={async call(body){const {data,error}=await sb.functions.invoke('ao-push',{body});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||'notifications indisponibles')}return data}};
 /* Commande réservée aux comptes connectés (22/12/2026) : sans compte, le panier propose de se connecter ou de créer son compte */
