@@ -47,6 +47,15 @@ async function push(admin: any, s: any, msg: Record<string, unknown>) {
   }
 }
 
+// Page ouverte quand on touche la notification
+// deno-lint-ignore no-explicit-any
+const linkFor = (e: any) => {
+  const k = String(e.kind || ""), ref = String(e.ref || "").replace(/[^0-9]/g, "");
+  if (k.startsWith("devis_") && ref) return "#gestion/devis/" + ref;
+  if (k === "commande" || k === "paiement") return "#gestion/commandes";
+  if (k === "client") return /^📝/.test(String(e.title || "")) ? "#gestion/prospection" : "#gestion/entreprises";
+  return "#gestion";
+};
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const admin = await getAdmin();
@@ -72,7 +81,7 @@ Deno.serve(async (req) => {
     await admin.from("ao_events").update({ pushed: true }).in("id", ev.map((x: { id: number }) => x.id));
     const { data: subs } = await admin.from("ao_push_subs").select("*");
     let sent = 0;
-    for (const e of ev) for (const s of subs || []) if ((s.kinds || []).includes(e.kind)) { if (await push(admin, s, { title: e.title, body: e.body || "", tag: e.kind + "-" + e.id, url: SITE() + "#gestion" })) sent++; }
+    for (const e of ev) for (const s of subs || []) if ((s.kinds || []).includes(e.kind)) { if (await push(admin, s, { title: e.title, body: e.body || "", tag: e.kind + "-" + e.id, url: SITE() + linkFor(e) })) sent++; }
     return out({ ok: true, sent });
   }
   if (b.action === "key") return out({ ok: true, key: await vapid(admin) });

@@ -1137,6 +1137,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  <details><summary>Ai-je le droit d'écrire à tous mes contacts ?</summary><p>Aux professionnels, oui, pour des offres liées à leur activité, tant qu'ils n'ont pas refusé. Aux particuliers, seulement avec leur accord, sauf s'ils sont déjà clients et que l'offre porte sur des produits similaires. L'appli applique ces règles quand « Seulement les personnes autorisées » est coché, et chaque e-mail contient un lien de désinscription.</p></details>
  <details><summary>Ai-je le droit de prospecter par e-mail ?</summary><p>Les professionnels, oui, sans accord préalable, si l'offre concerne leur métier et qu'ils peuvent se désinscrire (lien dans chaque e-mail). Les particuliers, seulement avec leur accord : c'est pour cela que la fenêtre de la boutique demande de cocher la case, et que le tunnel « Prospection pro » ne contacte que les lignes avec une société.</p></details>
  <details><summary>Comment brancher Instagram ou Facebook ?</summary><p>Plus tard, avec un compte Instagram professionnel relié à une page Facebook. En attendant, E-mailing → Prospection → 📱 Réseaux sociaux → « Créer la clé d'entrée » : un outil comme n8n ou Make peut déjà envoyer les contacts venus d'Instagram ou de Facebook dans l'appli, avec leur source.</p></details>
+ <details><summary>Que se passe-t-il quand je touche une notification sur le téléphone ?</summary><p>L'appli s'ouvre directement sur ce dont parle la notification : le devis ouvert, signé ou refusé ; la liste des commandes pour une commande ou un paiement ; les entreprises pour un nouveau client inscrit ; E-mailing → Prospection → Contacts entrants pour une demande de devis. Si vous êtes déconnecté, connectez-vous d'abord.</p></details>
  <details><summary>Un client peut-il recevoir deux fois la même relance ?</summary><p>Non : une personne n'entre qu'une fois dans un tunnel pour le même devis, panier, compte ou commande, et elle en sort dès qu'elle signe, achète ou se désinscrit. Un tunnel mis en pause n'envoie plus rien.</p></details>
  <details><summary>Comment marche le code de remise des tunnels ?</summary><p>Le serveur crée un code personnel (ex. AO-7KQ2MD) pour l'adresse de la personne, avec le pourcentage et la durée réglés dans ⚙ Paramétrage. Le client le saisit dans son panier. Il est vérifié au paiement (bonne adresse, pas expiré, pas déjà utilisé), puis marqué utilisé.</p></details>
  <details><summary>Pourquoi le panier abandonné ne concerne que les clients connectés ?</summary><p>Pour écrire à quelqu'un, il faut son adresse et le droit de l'utiliser. Un visiteur anonyme n'a laissé ni l'une ni l'autre. Comme il faut de toute façon être connecté pour commander, la plupart des paniers sont concernés.</p></details>
@@ -5391,6 +5392,17 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const p=docum
 /* bouton « Demander un devis » dans la boutique */
 setInterval(()=>{const on=S.mode==='shop'&&PRPUB().devisBtn!==false&&!(typeof bTeam==='function'&&bTeam());let b=document.getElementById('prDevisBtn');if(on&&!b)document.body.insertAdjacentHTML('beforeend','<button type="button" id="prDevisBtn">📝 Demander un devis</button>');else if(!on&&b)b.remove()},1000);
 
+/* ===== OUVERTURE DEPUIS UNE NOTIFICATION : #gestion/devis/12, #gestion/commandes, #gestion/entreprises, #gestion/prospection ===== */
+function nrGo(){const m=/^#gestion\/(devis|commandes|entreprises|prospection)(?:\/(\d+))?/.exec(decodeURIComponent(location.hash||''));if(!m)return;
+ let n=0;const t=setInterval(()=>{n++;const ready=typeof me==='function'&&me()&&S.space==='adm'&&(m[1]!=='devis'||(typeof VD==='function'&&VD(+m[2])));if(!ready&&n<40)return;clearInterval(t);
+  try{history.replaceState(null,'',location.pathname+location.search+'#gestion')}catch(e){}if(!ready){if(m[1]==='devis'&&me&&me()){S.tab='vdev';renderAdm();toast('Devis introuvable : il a peut-être été supprimé')}return}
+  S.mode='adm';if(typeof close==='function')try{close()}catch(e){}
+  if(m[1]==='devis'){S.tab='vdev';renderAdm();vView(+m[2])}
+  else if(m[1]==='commandes'){S.tab='orders';renderAdm()}
+  else if(m[1]==='entreprises'){S.tab='ent';renderAdm()}
+  else{S.tab='mkt';MT='pro';PRT='in';renderAdm();if(typeof prLoad==='function')prLoad()}
+  scrollTo(0,0)},400)}
+addEventListener('hashchange',nrGo);setTimeout(nrGo,800);
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
 S.products=[];S.cash=0;if(Array.isArray(S.users))S.users=S.users.filter(u=>u.role==='Gérant');
