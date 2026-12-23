@@ -963,10 +963,23 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </tbody></table></div>
  <p><b>Total : 12 à 18 semaines</b> (environ 3 à 4 mois) ; on peut ouvrir la boutique dès l'étape 4 et ajouter le reste ensuite. en avançant à un rythme régulier. <span class="est">Ordre de grandeur, à confirmer au cadrage.</span></p>
 
+ <h2 id="h-pieces">Mise en page des pièces (charte graphique)</h2>
+ <p>Toutes les pièces de la société ont le même logo, les mêmes couleurs et le même pied de page : devis, bons de commande, factures, factures d'acompte, avoirs, demandes de prix et commandes fournisseurs. Aucune grande zone foncée : peu d'encre à l'impression.</p>
+ <ol>
+  <li><b>Réglages → Ma société → « Mise en page des pièces »</b> : pour chaque type de pièce, choisissez <b>Classique</b> (tableau sobre), <b>Élégant</b> (encadrés beiges, photo de 22 mm, total encadré) ou <b>Catalogue</b> (une carte par produit avec grande photo ; idéal pour les devis courts aux particuliers). Cochez ou non « Photos ». « Voir un exemple » ouvre un PDF avec vos produits.</li>
+  <li><b>Sur une pièce précise</b> : dans la fenêtre du devis, de la commande, de la facture ou de la pièce fournisseur, ligne « Mise en page » sous la mention imprimée : modèle et case « Afficher les photos des produits ». « 👁 Aperçu PDF » montre le résultat avant l'envoi.</li>
+  <li>La photo vient de la fiche produit. Une ligne sans produit (pose, port, forfait) s'affiche sans photo ; en Catalogue, elle est listée sous les cartes.</li>
+  <li>Votre logo (Ma société) remplace le monogramme « AO ». La phrase sous le nom se règle au même endroit.</li>
+ </ol>
+ <p class="est">Les mentions obligatoires des factures (SIREN, TVA, échéance, pénalités, indemnité de 40 €, catégorie d'opération, adresse de livraison) sont présentes dans les trois modèles. Les prix d'achat n'apparaissent jamais sur une pièce client.</p>
+
  <h2 id="h-faq">FAQ</h2>
  <!--BOUTIQUE-FAQ--><details><summary>Comment un produit arrive-t-il dans « Bureau » ou « Façade et entrée » ?</summary><p>Par les mots de sa désignation et de ses catégories. Dans Réglages → Modifier l'apparence → Lieux à éclairer, la ligne « Mots qui rattachent les produits » se règle lieu par lieu : la virgule veut dire « ou », l'espace veut dire « et ». Le nombre de produits rattachés s'affiche dessous.</p></details>
  <details><summary>D'où viennent les filtres Lumière, Étanchéité, Culot et Pose ?</summary><p>L'appli les lit dans la désignation du produit : « 3000 K », « IP65 », « GU10 », « encastré »… Si l'information manque dans la désignation, le produit n'apparaît pas quand on utilise ce filtre : complétez sa désignation dans Dolibarr ou dans Produits & stock.</p></details>
  <details><summary>Les images de façade, bureau, commerce et jardin sont-elles à moi ?</summary><p>Ce sont des images 3D créées pour la boutique : vous pouvez les garder. Elles montrent une ambiance, pas vos produits. Remplacez-les par vos chantiers quand vous avez des photos.</p></details><!--/BOUTIQUE-FAQ-->
+ <details><summary>Comment choisir la présentation de mes devis et factures ?</summary><p>Réglages → Ma société → « Mise en page des pièces » : un modèle par type de pièce (Classique, Élégant, Catalogue) et la case Photos. Vous pouvez changer sur une pièce précise dans sa fenêtre, ligne « Mise en page ».</p></details>
+ <details><summary>Pourquoi un produit n'a pas de photo sur mon devis ?</summary><p>La fiche produit n'a pas encore de photo, ou la ligne a été tapée à la main sans choisir le produit. Ajoutez la photo dans la fiche produit, ou choisissez le produit dans la liste de la ligne.</p></details>
+ <details><summary>Les pièces consomment-elles beaucoup d'encre ?</summary><p>Non : fond blanc, traits et contours fins, beige très clair. Seuls les textes et les photos des produits utilisent de l'encre. Décochez « Photos » pour imprimer encore moins.</p></details>
  <details><summary>Comment changer les logos de l'accueil (clients et marques partenaires) ?</summary><p>Réglages → « Vente en ligne et livraison » → « Gérer les logos », puis choisissez « Ils nous font confiance » (clients) ou « Nos marques partenaires » (fournisseurs). Monter (↑), masquer ou supprimer un logo, en ajouter un (nom + image), ou masquer tout un bandeau. Les 27 logos de l'ancien site avenir-origin.com ont été copiés dans votre stockage en ligne pour ne pas disparaître avec lui.</p></details>
  <details><summary>Comment classer d'un coup les produits sans catégorie ?</summary><p>Produits & stock → « 🗂 Classer les produits sans catégorie ». L'appli apprend sur les produits déjà classés (mots du nom, fournisseur, début de référence) et propose une catégorie aux autres, avec un pourcentage de confiance. Ouvrez un lot pour voir ses produits, puis « Valider ce lot », ou « Valider les propositions sûres ». « ⬇️ Tout voir dans Excel » donne la liste complète. Rien n'est enregistré sans votre validation.</p></details>
  <details><summary>Comment fonctionne le paiement par carte ?</summary><p>Par Stripe. Le bouton « 💳 Payer par carte » apparaît dans le panier dès que la clé Stripe est enregistrée dans Supabase (Edge Functions → Secrets → STRIPE_SECRET_KEY, collée par vous). Les prix, la remise pro et la livraison sont recalculés par le serveur ; le client paie sur la page sécurisée de Stripe, puis la commande arrive en gestion avec le statut « Payée ». Un paiement dont le client n'est pas revenu sur la boutique est rattrapé à l'ouverture de la gestion. Commencez par la clé de test (sk_test_…) : aucune carte réelle n'est débitée.</p></details>
@@ -2265,7 +2278,7 @@ function fxXML(d){const s=S.soc,c=d.client,t=docTot(d),av=d.type===381,sir=x=>di
 <rsm:ExchangedDocument><ram:ID>${fxE(d.num)}</ram:ID><ram:TypeCode>${d.type}</ram:TypeCode><ram:IssueDateTime><udt:DateTimeString format="102">${ymd(d.date)}</udt:DateTimeString></ram:IssueDateTime>${notes.map(([k,x])=>`<ram:IncludedNote><ram:Content>${fxE(x)}</ram:Content><ram:SubjectCode>${k}</ram:SubjectCode></ram:IncludedNote>`).join('')}</rsm:ExchangedDocument>
 <rsm:SupplyChainTradeTransaction>${L}<ram:ApplicableHeaderTradeAgreement>${party('SellerTradeParty',{nom:s.nom,siren:s.siren,adresse:s.adresse,cp:s.cp,ville:s.ville,tva:s.tva})}${party('BuyerTradeParty',{nom:c.name,siren:c.siren||'',adresse:c.adresse||'',cp:c.cp||'',ville:c.city})}${d.orderRef?`<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${fxE(d.orderRef)}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>`:''}</ram:ApplicableHeaderTradeAgreement><ram:ApplicableHeaderTradeDelivery><ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">${ymd(d.date)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent></ram:ApplicableHeaderTradeDelivery><ram:ApplicableHeaderTradeSettlement><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>${s.iban&&!av?`<ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>30</ram:TypeCode><ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${fxE(dig(s.iban))}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount></ram:SpecifiedTradeSettlementPaymentMeans>`:''}${docTax(d).map(x=>`<ram:ApplicableTradeTax><ram:CalculatedAmount>${fxA(x.tva)}</ram:CalculatedAmount><ram:TypeCode>VAT</ram:TypeCode>${x.taux>0?'':'<ram:ExemptionReason>Taux zéro</ram:ExemptionReason>'}<ram:BasisAmount>${fxA(x.base)}</ram:BasisAmount><ram:CategoryCode>${x.taux>0?'S':'Z'}</ram:CategoryCode>${s.tvaDebits==='oui'?'<ram:DueDateTypeCode>5</ram:DueDateTypeCode>':''}<ram:RateApplicablePercent>${x.taux}</ram:RateApplicablePercent></ram:ApplicableTradeTax>`).join('')}${av?'':`<ram:SpecifiedTradePaymentTerms><ram:Description>${fxE(s.delai||'')}</ram:Description><ram:DueDateDateTime><udt:DateTimeString format="102">${ymd(d.due)}</udt:DateTimeString></ram:DueDateDateTime></ram:SpecifiedTradePaymentTerms>`}<ram:SpecifiedTradeSettlementHeaderMonetarySummation><ram:LineTotalAmount>${fxA(t.ht)}</ram:LineTotalAmount><ram:TaxBasisTotalAmount>${fxA(t.ht)}</ram:TaxBasisTotalAmount><ram:TaxTotalAmount currencyID="EUR">${fxA(t.tva)}</ram:TaxTotalAmount><ram:GrandTotalAmount>${fxA(t.ttc)}</ram:GrandTotalAmount><ram:DuePayableAmount>${fxA(t.ttc)}</ram:DuePayableAmount></ram:SpecifiedTradeSettlementHeaderMonetarySummation>${av?`<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${fxE(d.origine)}</ram:IssuerAssignedID><ram:FormattedIssueDateTime><qdt:DateTimeString format="102">${ymd(d.origineDate)}</qdt:DateTimeString></ram:FormattedIssueDateTime></ram:InvoiceReferencedDocument>`:''}</ram:ApplicableHeaderTradeSettlement></rsm:SupplyChainTradeTransaction>
 </rsm:CrossIndustryInvoice>`}
-async function docPDF(d){const J=await getJsPDF(),pdf=new J({unit:'mm',format:'a4'}),s=S.soc,c=d.client,W=210,M=16,t=docTot(d);let y=18;
+async function docPDF0(d){const J=await getJsPDF(),pdf=new J({unit:'mm',format:'a4'}),s=S.soc,c=d.client,W=210,M=16,t=docTot(d);let y=18;
  pdf.setFont('helvetica','bold');pdf.setFontSize(14);pdf.text(pT(s.nom),M,y);pdf.setFont('helvetica','normal');pdf.setFontSize(9);
  [[s.forme,s.capital?'au capital de '+s.capital+' €':''].filter(Boolean).join(' '),s.adresse,[s.cp,s.ville].filter(Boolean).join(' '),[s.siren?'SIREN '+s.siren:'',s.rcs].filter(Boolean).join(' · '),s.tva?'N° TVA '+s.tva:'',[s.tel,s.email].filter(Boolean).join(' · ')].filter(Boolean).forEach((l,i)=>pdf.text(pT(l),M,y+5+i*4.2));
  y=50;pdf.setFont('helvetica','bold');{const tt=d.title?d.title+(d.num?' N° '+d.num:''):(d.kind==='devis'?'DEVIS':d.kind==='commande'?'BON DE COMMANDE':d.type===381?'AVOIR':d.type===386?'FACTURE D\'ACOMPTE':'FACTURE')+(d.num?' N° '+d.num:' (BROUILLON)');let fz=tt.length>24?13:17;pdf.setFontSize(fz);while(fz>9&&pdf.getTextWidth(pT(tt))>98){fz-=0.5;pdf.setFontSize(fz)}}pdf.text(pT(d.title?d.title+(d.num?' N° '+d.num:''):(d.kind==='devis'?'DEVIS':d.kind==='commande'?'BON DE COMMANDE':d.type===381?'AVOIR':d.type===386?'FACTURE D\'ACOMPTE':'FACTURE')+(d.num?' N° '+d.num:' (BROUILLON)')),M,y);pdf.setFont('helvetica','normal');pdf.setFontSize(9);
@@ -3603,6 +3616,8 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='suf')return;e
 try{dolInit()}catch(x){console.warn(x)}
 /* Bulles d'aide sur les boutons de la gestion (pas la boutique) */
 const TIPS={
+ 'Voir un exemple':'Ouvre un PDF d’exemple avec ce modèle et vos produits',
+ '👁 Aperçu PDF':'Montre la pièce telle qu’elle sera imprimée ou envoyée, avec le modèle et les photos choisis',
 'Gérer les logos':'Ajouter, masquer, ordonner les logos du bandeau « Ils nous font confiance »',
 '🗂 Classer les produits sans catégorie':'Propose une catégorie aux produits non classés, d’après ceux déjà classés ; vous validez par lot',
 'Valider ce lot':'Classe tous les produits de ce lot dans la catégorie proposée (deuxième clic pour confirmer)',
@@ -4022,7 +4037,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 const HQ={
  dash:{t:'Tableau de bord',s:['#h-visuel','Comment les modules se parlent','Mise en route'],k:['tableau de bord','lancement','mise en route']},
  users:{t:'Utilisateurs & droits',s:['#h-acces','Connexion et droits'],k:['mot de passe','droit','compte','sauvegarde','journal','connex','code provisoire']},
- soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service'],k:['réglage','numérot','apparence','logo','délai','siren']},
+ soc:{t:'Réglages',s:['Réglages : Ma société','Mise en service','#h-pieces','Mise en page des pièces'],k:['mise en page','modèle','charte','réglage','numérot','apparence','logo','délai','siren']},
  ent:{t:'Entreprises',s:['#h-tiers','Mettre en sommeil'],k:['client','fournisseur','tiers','sommeil','siren']},
  ctc:{t:'Contacts',s:['#h-tiers','#h-acces'],k:['contact','invit','compte','particulier']},
  vdev:{t:'Devis clients',s:['#h-ventes','Ventes saisies'],k:['devis','acompte','signé','numéro']},
@@ -4515,6 +4530,129 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 window.addEventListener('change',async e=>{const t=e.target;if(!t.matches)return;if(t.matches('[data-refsoff]')){e.stopImmediatePropagation();vitCfg()[t.dataset.refsoff+'Off']=!t.checked;if(typeof saveSoon==='function')saveSoon();return toast(t.checked?'Bandeau affiché':'Bandeau masqué')}
  if(t.matches('[data-refup]')&&t.files[0]){e.stopImmediatePropagation();const k=t.dataset.refup,f=t.files[0],n=(($('#refN')||{}).value||'').trim()||f.name.replace(/\.[^.]+$/,'');t.value='';if(!window.AO_VPUT)return toast('Disponible sur le site en ligne, connecté');
   try{const url=await window.AO_VPUT(f,'logo-'+n);const V=vitCfg();if(!Array.isArray(V[k]))V[k]=logoList(k).map(r=>({...r}));V[k].push({n,img:url});if(typeof saveSoon==='function')saveSoon();toast('Logo ajouté');refsDlg(k)}catch(x){toast('Envoi impossible : '+(x.message||''))}}},true);
+
+/* ===== CHARTE GRAPHIQUE DES PIÈCES : 3 modèles (Classique, Élégant, Catalogue), photos des produits, économe en encre (aucun aplat sombre) ===== */
+const DS_TPL={classique:'Classique',elegant:'Élégant',catalogue:'Catalogue'};
+const DS_KIND={devis:'Devis',commande:'Bons de commande',facture:'Factures et avoirs',achat:'Demandes de prix et commandes fournisseurs'};
+const DS_DEF={tpl:{devis:'elegant',commande:'elegant',facture:'classique',achat:'classique'},ph:{devis:true,commande:true,facture:false,achat:false}};
+function dsCfg(){const s=S.soc;if(!s.docStyle||typeof s.docStyle!=='object')s.docStyle={};const c=s.docStyle;c.tpl=Object.assign({},DS_DEF.tpl,c.tpl||{});c.ph=Object.assign({},DS_DEF.ph,c.ph||{});return c}
+const dsKey=d=>d.supplier?'achat':d.kind==='devis'?'devis':d.kind==='commande'?'commande':'facture';
+const dsTplOf=d=>DS_TPL[d.tpl]?d.tpl:dsCfg().tpl[dsKey(d)];
+const dsPhOf=d=>typeof d.ph==='boolean'?d.ph:!!dsCfg().ph[dsKey(d)];
+/* les lignes gardent le produit d'origine (pour la photo) */
+{const _vl=vLines;vLines=function(d){const L=_vl(d),src=(d.lines||[]).filter(l=>(l.name||'').trim()||+l.pu);return L.map((x,i)=>Object.assign(x,{pid:(src[i]||{}).pid||null}))}}
+{const _vo=vDocOut;vDocOut=function(d,cl){const o=_vo(d,cl);o.tpl=d.tpl||'';if(typeof d.ph==='boolean')o.ph=d.ph;return o}}
+{const _ao=aDocOut;aDocOut=function(d){const o=_ao(d);o.tpl=d.tpl||'';if(typeof d.ph==='boolean')o.ph=d.ph;return o}}
+/* images : réduites (240 px, JPEG) pour garder des PDF légers */
+const DS_IMG=new Map();
+function dsImg(url,sq){if(!url)return Promise.resolve(null);const k=(sq?'s:':'l:')+url;if(DS_IMG.has(k))return DS_IMG.get(k);
+ const pr=(async()=>{try{let bm;if(/^data:/.test(url)){const im=new Image();im.src=url;await im.decode();bm=im}else{const r=await fetch(url,{mode:'cors'});if(!r.ok)return null;bm=await createImageBitmap(await r.blob())}
+  const W0=bm.width||bm.naturalWidth,H0=bm.height||bm.naturalHeight;if(!W0||!H0)return null;const c=document.createElement('canvas'),x=c.getContext('2d');
+  if(sq){const z=240;c.width=c.height=z;x.fillStyle='#fff';x.fillRect(0,0,z,z);const f=Math.min(z/W0,z/H0)*.9,w=W0*f,h=H0*f;x.drawImage(bm,(z-w)/2,(z-h)/2,w,h)}
+  else{const f=Math.min(1,360/H0,900/W0);c.width=Math.round(W0*f);c.height=Math.round(H0*f);x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height)}
+  return{data:c.toDataURL('image/jpeg',.85),w:c.width,h:c.height}}catch(e){return null}})();DS_IMG.set(k,pr);return pr}
+function dsMentions(d){const s=S.soc,mt=[];if(d.supplier&&d.kind==='devis'){}else if(d.kind==='devis'){mt.push((d.due?'Devis valable jusqu\'au '+d.due.toLocaleDateString('fr-FR')+'.':'Devis valable 30 jours.')+' Prix en euros. Pour l\'accepter, signez-le en ligne avec le lien reçu, ou renvoyez-le daté et signé avec la mention « Bon pour accord ».');mt.push('Conditions de paiement : '+(s.delai||'')+'.')}else if(d.kind==='commande'){if(!d.supplier)mt.push('Conditions de paiement : '+(s.delai||'')+'.')}else if(d.type!==381){mt.push('Conditions de paiement : '+(s.delai||'')+'.');if(s.iban)mt.push('Règlement par virement : IBAN '+s.iban+(s.bic?' · BIC '+s.bic:''));mt.push((s.penalites||'Pénalités de retard : trois fois le taux d\'intérêt légal')+'. Indemnité forfaitaire pour frais de recouvrement en cas de retard (clients professionnels) : 40 €. '+(s.escompte||'Pas d\'escompte pour paiement anticipé')+'.')}
+ if(s.tvaDebits==='oui'&&d.kind==='facture')mt.push('Option pour le paiement de la taxe d\'après les débits.');(d.extra||[]).forEach(x=>mt.unshift(x));if(d.draft&&d.kind==='facture')mt.unshift('Document provisoire : brouillon sans valeur de facture.');return mt}
+function dsMeta(d){const f=x=>x?x.toLocaleDateString('fr-FR'):'';
+ return(d.kind==='devis'?['Date : '+f(d.date),d.due?'Valable jusqu\'au '+f(d.due):'Valable 30 jours',d.contact?'À l\'attention de : '+d.contact:'',d.disc?'Remise appliquée : '+Math.round(d.disc*100)+' %':'']
+  :d.kind==='commande'?['Date : '+f(d.date),d.contact?'À l\'attention de : '+d.contact:'',d.due?'Livraison prévue : '+f(d.due):'',d.orderRef?(d.refLab||'Devis')+' : '+d.orderRef:'']
+  :['Date : '+f(d.date),d.due?'Échéance : '+f(d.due):'','Catégorie de l\'opération : livraison de biens','Date de livraison : '+f(d.date),'Adresse de livraison : identique à l\'adresse du client',d.origine?'Avoir sur la facture '+d.origine+(d.origineDate?' du '+f(d.origineDate):''):'',d.orderRef?'Commande : '+d.orderRef:'']).filter(Boolean)}
+const dsWord=d=>d.title?(/DEMANDE/i.test(d.title)?'Demande de prix':/FOURNISSEUR/i.test(d.title)?'Commande fournisseur':d.title):d.kind==='devis'?'Devis':d.kind==='commande'?'Bon de commande':d.type===381?'Avoir':d.type===386?'Facture d\'acompte':'Facture';
+const dsNum=d=>d.num?'N° '+d.num:(d.kind==='facture'?'Brouillon':'Projet');
+async function docPDF(d){
+ const J=await getJsPDF(),pdf=new J({unit:'mm',format:'a4'}),s=S.soc,c=d.client||{name:''},W=210,M=16,t=docTot(d),tpl=dsTplOf(d),ph=dsPhOf(d);
+ const T=[180,83,42],D=[43,38,34],B=[248,244,238],G=[128,120,112],L=[228,221,211],K=[29,26,23];
+ const col=a=>pdf.setTextColor(a[0],a[1],a[2]),drw=a=>pdf.setDrawColor(a[0],a[1],a[2]),fil=a=>pdf.setFillColor(a[0],a[1],a[2]);
+ const F=(st,sz,cl,fam)=>{pdf.setFont(fam||'helvetica',st||'normal');pdf.setFontSize(sz||9);col(cl||K)};
+ const tx=(str,x,y,o)=>pdf.text(pT(str),x,y,o||{});const wr=(str,w)=>pdf.splitTextToSize(pT(str),w);
+ const spc=(str,x,y,cs,o)=>{const u=pT(str);if(o&&o.align==='right'){x-=pdf.getTextWidth(u)+cs*(u.length-1);o=Object.assign({},o);delete o.align}pdf.text(u,x,y,Object.assign({charSpace:cs},o||{}))};
+ const lab=(str,x,y,o)=>{F('bold',6.6,T);spc(String(str).toUpperCase(),x,y,.45,o)};
+ /* photos et logo, chargés en parallèle */
+ const lines=d.lines||[];const imgs=await Promise.all(lines.map(l=>{if(!ph||!l.pid)return null;const p=(typeof P==='function'&&P(l.pid))||null;return p&&p.img?dsImg(p.img,true):null}));
+ const logo=s.logo?await dsImg(s.logo,false):null;
+ const word=dsWord(d),num=dsNum(d),clientLab=d.supplier?'Fournisseur':'Pour';
+ const cliLines=[c.adresse||'',[c.cp,c.city].filter(Boolean).join(' '),d.supplier?(c.email||''):isB2B(c)?(c.siren?'SIREN '+c.siren:'SIREN : à compléter'):'Client particulier'].filter(Boolean);
+ const socLines=[s.adresse||'',[s.cp,s.ville].filter(Boolean).join(' '),[s.tel,s.email].filter(Boolean).join(' · ')].filter(Boolean);
+ const meta=dsMeta(d),mt=dsMentions(d),tax=docTax(d),multiTVA=tax.length>1||lines.some(l=>(l.taux??20)!==20);
+ const BOT=276;let y=0,pageTop=20;
+ function brand(x,y0){if(logo){const h=13,w=Math.min(48,logo.w/logo.h*h);pdf.addImage(logo.data,'JPEG',x,y0,w,h);return x+w+3}
+  drw(T);pdf.setLineWidth(.45);pdf.roundedRect(x,y0,12,12,2.2,2.2,'S');F('bold',10.5,T);tx(String(s.nom||'AO').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),x+6,y0+7.7,{align:'center'});
+  F('bold',10.5,K);pdf.text(pT(String(s.nom||'').toUpperCase()),x+15,y0+5.2,{charSpace:.6});F('normal',7.6,G);tx(s.slogan||'Distribution de matériel d\'éclairage',x+15,y0+9.6);return x+15}
+ function contHead(){F('bold',8,G);tx(word+' '+num+' (suite)',W-M,14,{align:'right'});if(!logo){F('bold',8,T);pdf.text(pT(String(s.nom||'').toUpperCase()),M,14,{charSpace:.5})}drw(L);pdf.setLineWidth(.3);pdf.line(M,17,W-M,17);return 24}
+ function need(h,onNew,lim){if(y+h<=(lim||BOT))return false;pdf.addPage();y=contHead();if(onNew)onNew();return true}
+ function boxes(y0){const cw=(W-2*M-8)/3,data=[[clientLab,c.name,cliLines],['De',(s.nom||'')+(s.forme?' '+s.forme:''),socLines],['Détails','',meta]];
+  const hs=data.map(([,n,ls])=>(n?5:0)+ls.reduce((a,l)=>a+wr(l,cw-8).length*4.2,0)+10),h=Math.max(...hs,26);
+  data.forEach(([l,n,ls],i)=>{const x=M+i*(cw+4);fil(B);pdf.roundedRect(x,y0,cw,h,2.5,2.5,'F');lab(l,x+4,y0+5.5);let yy=y0+10.5;if(n){F('bold',9,K);const nl=wr(n,cw-8);pdf.text(nl,x+4,yy);yy+=nl.length*4.3}F('normal',8.4,K);ls.forEach(q=>{const ql=wr(q,cw-8);pdf.text(ql,x+4,yy);yy+=ql.length*4.2})});return y0+h}
+ /* tableau des lignes (Classique et Élégant) */
+ function table(style){const pw=ph?(style==='elegant'?22:17):0,x0=M+(pw?pw+4:1.5),cq=W-M-62,cp=W-M-36,ct=W-M-24,cT=W-M,dw=cq-x0-12;
+  const head=()=>{if(style==='elegant'){F('normal',6.6,G);[['Produit',x0,'left'],['Qté',cq,'right'],['Prix HT',cp,'right'],multiTVA?['TVA',ct,'right']:null,['Total HT',cT,'right']].filter(Boolean).forEach(([a,xx,al])=>spc(a.toUpperCase(),xx,y,.4,{align:al}));drw(D);pdf.setLineWidth(.5);pdf.line(M,y+2.2,W-M,y+2.2);y+=7}
+   else{F('bold',8,G);[['Désignation',x0,'left'],['Qté',cq,'right'],['PU HT',cp,'right'],['TVA',ct,'right'],['Total HT',cT,'right']].forEach(([a,xx,al])=>tx(a,xx,y,{align:al}));drw(D);pdf.setLineWidth(.45);pdf.line(M,y+2,W-M,y+2);y+=7}};
+  head();
+  lines.forEach((l,i)=>{F('bold',style==='elegant'?9.2:9,K);const nl=wr(l.name,dw);const sub=l.ref?(style==='elegant'?'Réf. '+l.ref:l.ref):'';const th=nl.length*4.2+(sub?4:0),rh=Math.max(th,pw?pw:0)+(style==='elegant'?5:3.2);
+   need(rh,head);const yc=y+(pw&&pw>th?(pw-th)/2:0)+1;
+   if(pw){if(imgs[i]){pdf.addImage(imgs[i].data,'JPEG',M,y-1.5,pw,pw);drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M,y-1.5,pw,pw,2,2,'S')}else{F('normal',6.8,G);tx(l.pid?'':'Prestation',M,yc+1.5)}}
+   F(style==='elegant'?'bold':'normal',style==='elegant'?9.2:9,K);pdf.text(nl,x0,yc+1.5);if(sub){F('normal',7.4,G);tx(sub,x0,yc+1.5+nl.length*4.2)}
+   const ym=y+(pw?pw/2:th/2)+0.5;F('normal',9,K);tx(String(l.qty).replace('.',','),cq,ym,{align:'right'});tx(pM(l.pu),cp,ym,{align:'right'});if(style!=='elegant'||multiTVA)tx(String(l.taux??20).replace('.',',')+' %',ct,ym,{align:'right'});F(style==='elegant'?'bold':'normal',9,K);tx(pM(l.qty*l.pu),cT,ym,{align:'right'});
+   y+=rh;drw(L);pdf.setLineWidth(.25);pdf.line(M,y-2,W-M,y-2)})}
+ /* cartes produits (Catalogue) */
+ function cards(){const withPh=ph?lines.map((l,i)=>[l,i]).filter(([l,i])=>imgs[i]):[],rest=lines.map((l,i)=>[l,i]).filter(([l,i])=>!withPh.some(z=>z[1]===i)),cw=(W-2*M-5)/2,ch=53;
+  for(let k=0;k<withPh.length;k+=2){need(ch+5);[withPh[k],withPh[k+1]].forEach((it,j)=>{if(!it)return;const[l,i]=it,x=M+j*(cw+5);drw(L);pdf.setLineWidth(.3);pdf.roundedRect(x,y,cw,ch,3,3,'S');fil(B);pdf.rect(x+.2,y+.2,cw-.4,26,'F');
+    const iz=23;pdf.addImage(imgs[i].data,'JPEG',x+(cw-iz)/2,y+1.5,iz,iz);const q='× '+String(l.qty).replace('.',',');F('bold',8,T);const qw=pdf.getTextWidth(q)+5;fil([255,255,255]);drw(T);pdf.roundedRect(x+cw-qw-3,y+3,qw,5.6,2.8,2.8,'FD');tx(q,x+cw-3-qw/2,y+6.9,{align:'center'});
+    F('bold',9.2,K);const nl=wr(l.name,cw-8).slice(0,2);pdf.text(nl,x+4,y+31.5);F('normal',7.4,G);tx(l.ref||'',x+4,y+31.5+nl.length*4.2);drw(L);pdf.line(x+4,y+ch-9,x+cw-4,y+ch-9);
+    F('normal',7.6,G);tx(pM(l.pu)+' HT / u',x+4,y+ch-3.6);F('bold',11,K);tx(pM(l.qty*l.pu),x+cw-4,y+ch-3.4,{align:'right'})});y+=ch+5}
+  rest.forEach(([l])=>{F('bold',9,K);const nl=wr(l.name,W-2*M-60);const h=nl.length*4.2+(l.ref?4:0)+5;need(h+3);drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M,y,W-2*M,h,2.5,2.5,'S');pdf.text(nl,M+4,y+5.2);if(l.ref){F('normal',7.4,G);tx(l.ref,M+4,y+5.2+nl.length*4.2)}
+   F('normal',8.4,G);tx(String(l.qty).replace('.',',')+' × '+pM(l.pu),W-M-36,y+5.2,{align:'right'});F('bold',9.5,K);tx(pM(l.qty*l.pu),W-M-4,y+5.2,{align:'right'});y+=h+3})}
+ /* bas de page : conditions, bon pour accord, totaux */
+ function bottom(style){const tl=[['Total HT',pM(t.ht)],...tax.map(x=>['TVA '+String(x.taux).replace('.',',')+' %'+(tax.length>1?' sur '+pM(x.base):''),pM(x.tva)])],ttcL=d.type===381?'Total de l\'avoir TTC':'Total TTC';
+  const sign=d.kind==='devis'&&!d.supplier,lw=style==='classique'?W-2*M:W-2*M-80;F('normal',8.3,K);F('normal',8.4,K);const ml=mt.map(m=>wr(m,lw));const mh=ml.reduce((a,x)=>a+x.length*4+1.5,0)+(style==='classique'?0:6)+(sign?26:0);
+  const th=tl.length*5.6+16;if(style==='classique'){need(th+2);let yy=y+2;tl.forEach(([a,b])=>{F('normal',9,K);tx(a,W-M-72,yy);tx(b,W-M,yy,{align:'right'});yy+=5.5});drw(D);pdf.setLineWidth(.4);pdf.line(W-M-72,yy-3.2,W-M,yy-3.2);F('bold',11,K);tx(ttcL,W-M-72,yy+2);tx(pM(t.ttc),W-M,yy+2,{align:'right'});y=yy+10;
+   need(mh);ml.forEach(x=>{F('normal',8.4,[70,64,58]);pdf.text(x,M,y);y+=x.length*4+1.5});if(sign){y+=2;drw(L);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,y,80,22,2,2,'S');pdf.setLineDashPattern([],0);lab('Bon pour accord',M+4,y+5.5);F('normal',8,G);tx('Date, signature et cachet',M+4,y+10.5);y+=26}return}
+  need(Math.max(mh,th)+4,null,282);const y0=y+2,bx=W-M-72;drw(T);pdf.setLineWidth(.45);fil(style==='catalogue'?B:[255,255,255]);pdf.roundedRect(bx,y0,72,th,3,3,style==='catalogue'?'FD':'S');let yy=y0+7.5;
+  tl.forEach(([a,b])=>{F('normal',8.8,[80,73,66]);tx(a,bx+5,yy);tx(b,bx+67,yy,{align:'right'});yy+=5.6});drw(L);pdf.setLineWidth(.3);pdf.line(bx+5,yy-2.6,bx+67,yy-2.6);F('normal',9,K);tx(ttcL,bx+5,yy+4.2);F('bold',15,T);tx(pM(t.ttc),bx+67,yy+4.6,{align:'right'});
+  let ly=y0+3;if(mt.length){lab('Conditions',M,ly+1);ly+=6;ml.forEach(x=>{F('normal',8.3,[80,73,66]);pdf.text(x,M,ly);ly+=x.length*4+1.5})}
+  if(sign){ly+=2;drw([200,190,178]);pdf.setLineWidth(.35);pdf.setLineDashPattern([1.2,1],0);pdf.roundedRect(M,ly,lw,22,2.5,2.5,'S');pdf.setLineDashPattern([],0);F('bold',6.6,G);pdf.text('BON POUR ACCORD',M+4,ly+5.5,{charSpace:.45});F('normal',8,G);tx('Date, signature et cachet',M+4,ly+10.5);ly+=24}
+  y=Math.max(ly,y0+th)+4}
+ /* ===== mise en page selon le modèle ===== */
+ if(tpl==='classique'){F('bold',13.5,K);if(logo){brand(M,12);y=30}else{tx(s.nom||'',M,18);y=18}F('normal',8.6,[70,64,58]);[[s.forme,s.capital?'au capital de '+s.capital+' €':''].filter(Boolean).join(' '),...socLines.slice(0,2),[s.siren?'SIREN '+s.siren:'',s.rcs].filter(Boolean).join(' · '),s.tva?'N° TVA '+s.tva:'',socLines[2]||''].filter(Boolean).forEach((l,i)=>tx(l,M,y+5+i*4.2));
+  y=Math.max(54,y+34);F('bold',16,K);{let fz=16;const tt=(word+' '+num).toUpperCase();while(fz>10&&pdf.getTextWidth(pT(tt))>98){fz-=.5;pdf.setFontSize(fz)}tx(tt,M,y)}F('normal',8.8,K);const mm=[d.objet?'Objet : '+d.objet:'',...meta].filter(Boolean);mm.forEach((l,i)=>tx(l,M,y+6+i*4.4));
+  const bh=Math.max(30,cliLines.length*4.3+13);drw(L);pdf.setLineWidth(.35);pdf.roundedRect(118,y-5,76,bh,2,2,'S');lab(d.supplier?'Fournisseur':'Client',122,y-.5);F('bold',9.6,K);tx(c.name,122,y+4.6);F('normal',8.6,K);cliLines.forEach((l,i)=>tx(l,122,y+9.6+i*4.3));
+  y=Math.max(y+6+mm.length*4.4,y-5+bh)+9;table('classique');y+=4;bottom('classique')}
+ else if(tpl==='elegant'){brand(M,13);F('normal',27,K,'times');tx(word,W-M,23,{align:'right'});const nw=(F('bold',8.4,T),pdf.getTextWidth(pT(num))+8);fil(B);pdf.roundedRect(W-M-nw,27,nw,6.4,3.2,3.2,'F');F('bold',8.4,T);tx(num,W-M-nw/2,31.3,{align:'center'});
+  y=boxes(41)+8;if(d.objet){F('normal',10.5,G,'times');tx('Objet - ',M,y);const ow=pdf.getTextWidth('Objet - ');F('normal',10.5,K,'times');tx(d.objet,M+ow,y);y+=8}else y+=2;table('elegant');y+=3;bottom('elegant')}
+ else{brand(M,12);const big=d.kind==='devis'&&!d.supplier?'Votre projet lumière':word;F('normal',24,K,'times');tx(big,M,36);F('normal',9.6,G);tx(big===word?(d.objet||''):word+(d.objet?' - '+d.objet:''),M,42);
+  const mr=[[d.kind==='facture'?'Facture n°':word+' n°',d.num||num],['Émis le',d.date?d.date.toLocaleDateString('fr-FR'):''],d.due?[d.kind==='devis'?'Valable jusqu\'au':d.kind==='commande'?'Livraison prévue':'Échéance',d.due.toLocaleDateString('fr-FR')]:null].filter(Boolean);
+  let mx=M;mr.forEach(([a,b])=>{F('normal',7.6,G);const aw=pdf.getTextWidth(pT(a));tx(a,mx,49);F('bold',9.6,K);tx(b,mx,53.6);mx+=Math.max(30,aw+10,pdf.getTextWidth(pT(b))+10)});
+  const extra=meta.filter(m=>!/^(Date|Valable|Échéance|Livraison prévue) /.test(m));y=58;if(extra.length){F('normal',7.4,G);const el=wr(extra.join(' · '),W-2*M);pdf.text(el,M,y);y+=el.length*3.6+1}
+  fil(T);pdf.rect(0,y,W,.9,'F');y+=5;const ch=20;drw(L);pdf.setLineWidth(.3);pdf.roundedRect(M,y,W-2*M,ch,3,3,'S');lab(d.supplier?'Fournisseur':'Préparé pour',M+5,y+5.8);F('bold',9.6,K);tx(c.name,M+5,y+10.8);F('normal',8.4,K);tx(cliLines.join(', '),M+5,y+15.4);
+  lab('Votre contact',W-M-5,y+5.8,{align:'right'});F('bold',9.6,K);tx(s.nom||'',W-M-5,y+10.8,{align:'right'});F('normal',8.4,K);tx([s.email,s.tel].filter(Boolean).join(' · '),W-M-5,y+15.4,{align:'right'});y+=ch+5;cards();y+=1;bottom('catalogue')}
+ /* pied de page sur chaque page */
+ const n=pdf.getNumberOfPages();for(let i=1;i<=n;i++){pdf.setPage(i);if(tpl==='elegant'){fil(B);pdf.rect(0,285,W,12,'F')}else{drw(L);pdf.setLineWidth(.3);pdf.line(M,285,W-M,285)}F('normal',6.9,G);const leg=wr(socLegal(),W-2*M-24);pdf.text(leg,M,289.6);tx('Page '+i+' / '+n,W-M,289.6,{align:'right'})}
+ return pdf.output('arraybuffer')}
+/* ----- Choix du modèle et des photos dans l'éditeur de chaque pièce ----- */
+function dsEdRow(o,isA){const key=isA?'achat':o.t==='D'?'devis':o.t==='C'?'commande':'facture',c=dsCfg(),tp=DS_TPL[o.tpl]?o.tpl:'',phv=typeof o.ph==='boolean'?o.ph:c.ph[key];
+ return`<div class="row" id="dsEd" style="margin:10px 0 0;gap:12px;align-items:center;flex-wrap:wrap"><label for="ds_tpl" style="font-weight:600">Mise en page</label><select id="ds_tpl" data-dsa="${isA?1:0}" style="min-height:38px"><option value="">Par défaut (${esc(DS_TPL[c.tpl[key]])})</option>${Object.entries(DS_TPL).map(([k,v])=>`<option value="${k}" ${tp===k?'selected':''}>${esc(v)}</option>`).join('')}</select>
+ <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="ds_ph" data-dsa="${isA?1:0}" ${phv?'checked':''}> Afficher les photos des produits</label><button type="button" id="ds_prev" data-dsa="${isA?1:0}" style="min-height:38px">👁 Aperçu PDF</button></div>`}
+function dsEdInject(isA){const o=isA?AE:VE,m=document.getElementById('ve_m');if(!o||!m||document.getElementById('dsEd'))return;const g=m.closest('.g2');if(g)g.insertAdjacentHTML('afterend',dsEdRow(o,isA))}
+{const _ve=vEdit;vEdit=function(){const r=_ve.apply(this,arguments);try{dsEdInject(false)}catch(e){}return r}}
+{const _ae=aEdit;aEdit=function(){const r=_ae.apply(this,arguments);try{dsEdInject(true)}catch(e){}return r}}
+window.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.dsa==null)return;const o=t.dataset.dsa==='1'?AE:VE;if(!o)return;if(t.id==='ds_tpl')o.tpl=t.value||'';if(t.id==='ds_ph')o.ph=t.checked},true);
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#ds_prev');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const isA=b.dataset.dsa==='1',o=isA?AE:VE;if(!o)return;
+ try{if(isA){}else if(typeof vReadHead==='function')vReadHead()}catch(x){}const w=window.open('','_blank');b.disabled=true;b.textContent='Préparation…';
+ try{const out=isA?aDocOut(o):vDocOut(o);const blob=new Blob([await docPDF(out)],{type:'application/pdf'}),u=URL.createObjectURL(blob);if(w)w.location=u;else location.assign(u)}catch(x){if(w)w.close();toast('Aperçu impossible : '+(x.message||x))}finally{b.disabled=false;b.textContent='👁 Aperçu PDF'}},true);
+/* ----- Réglages → Ma société : « Mise en page des pièces » ----- */
+function dsBox(){const c=dsCfg();return`<div class="box" id="dsBox" style="margin:0 0 14px"><h3 style="margin:0 0 6px">Mise en page des pièces</h3><p class="sub" style="margin:0 0 10px">Logo, couleurs et pied de page communs à toutes les pièces, sans grande zone foncée (économe en encre). Choisissez un modèle par type de pièce ; il reste modifiable sur chaque pièce.</p>
+ <div class="lines">${Object.entries(DS_KIND).map(([k,v])=>`<div><span>${esc(v)}</span><span class="row" style="margin:0;gap:10px;flex-wrap:wrap"><select data-dsk="${k}" aria-label="Modèle des ${esc(v.toLowerCase())}" style="min-height:36px">${Object.entries(DS_TPL).map(([a,b])=>`<option value="${a}" ${c.tpl[k]===a?'selected':''}>${esc(b)}</option>`).join('')}</select><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-dsph="${k}" ${c.ph[k]?'checked':''}> Photos</label><button type="button" data-dstry="${k}" style="min-height:36px">Voir un exemple</button></span></div>`).join('')}</div>
+ <div class="row" style="margin-top:10px;gap:10px;align-items:center;flex-wrap:wrap"><label for="ds_slg">Phrase sous le nom</label><input id="ds_slg" value="${esc(S.soc.slogan||'Distribution de matériel d\'éclairage')}" style="flex:1;min-width:220px"></div>
+ <p class="est" style="margin:8px 0 0">${S.soc.logo?'Votre logo (Ma société) est utilisé en haut des pièces.':'Sans logo, un monogramme aux initiales est dessiné. Ajoutez votre logo dans Ma société pour le remplacer.'}</p></div>`}
+{const _ra2=renderAdm;renderAdm=function(){const r=_ra2.apply(this,arguments);try{if(S.tab==='soc'&&!document.getElementById('dsBox')){const v=document.getElementById('vitBox'),h=document.querySelector('#view h2');if(v)v.insertAdjacentHTML('afterend',dsBox());else if(h)h.insertAdjacentHTML('afterend',dsBox())}}catch(e){}return r}}
+window.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;const c=dsCfg();if(t.dataset.dsk){c.tpl[t.dataset.dsk]=t.value;saveSoon&&saveSoon();toast('Modèle enregistré')}else if(t.dataset.dsph){c.ph[t.dataset.dsph]=t.checked;saveSoon&&saveSoon()}else if(t.id==='ds_slg'){S.soc.slogan=t.value.trim();saveSoon&&saveSoon()}},true);
+function dsSample(k){const p=(S.products||[]).filter(x=>x.img&&!x.obs).slice(0,3),now=new Date(),cl=(S.clients||[])[0]||{name:'Client',adresse:'',cp:'',city:''};
+ const ln=p.length?p.map((x,i)=>({pid:x.id,ref:x.ref||'',name:x.name||'Article',qty:[4,6,20][i]||1,pu:+x.price||10,taux:20})):[{pid:null,ref:'REF-1',name:'Article',qty:2,pu:50,taux:20}];ln.push({pid:null,ref:'',name:'Pose et raccordement (forfait)',qty:1,pu:450,taux:20});
+ const base={num:'EXEMPLE',draft:false,date:now,objet:'Exemple de mise en page',client:cl,contact:'',lines:ln,extra:[],tpl:dsCfg().tpl[k],ph:dsCfg().ph[k]};
+ if(k==='achat')return Object.assign(base,{kind:'commande',title:'BON DE COMMANDE FOURNISSEUR',type:0,supplier:true,client:Object.assign({type:'Pro'},(S.suppliers||[])[0]||{name:'Fournisseur'}),due:plus(now,15)});
+ if(k==='facture')return Object.assign(base,{kind:'facture',type:380,due:plus(now,30)});return Object.assign(base,{kind:k,type:0,due:plus(now,30)})}
+window.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-dstry]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const w=window.open('','_blank');
+ try{const u=URL.createObjectURL(new Blob([await docPDF(dsSample(b.dataset.dstry))],{type:'application/pdf'}));if(w)w.location=u;else location.assign(u)}catch(x){if(w)w.close();toast('Exemple impossible : '+(x.message||x))}},true);
 
 /* Aucune donnée d'exemple : l'appli démarre vide, les vraies données viennent de la base en ligne (22/12/2026) */
 ['clients','orders','purchases','charges','boms','mos','staff','opps','campaigns','tickets','leaves','ecr','rec','mvts','log','releves','avoirs','vdocs','adocs','sdocs','cdocs','mcamps','mlists'].forEach(k=>{if(Array.isArray(S[k]))S[k]=[]});
