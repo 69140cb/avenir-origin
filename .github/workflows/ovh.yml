@@ -1,0 +1,43 @@
+# Mise en ligne automatique sur l'hébergement OVH (www.avenir-origin.com) à chaque modification.
+# Secrets GitHub à créer une fois (Settings → Secrets and variables → Actions) :
+#   OVH_FTP_HOST (ex. ftp.cluster0XX.hosting.ovh.net), OVH_FTP_USER, OVH_FTP_PASSWORD, MAIL_RELAY_SECRET
+# Seuls les fichiers de la boutique sont envoyés dans /www ; rien n'est supprimé chez OVH (ancien site, htdocs/ Dolibarr intacts).
+name: Mise en ligne OVH
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency: { group: ovh, cancel-in-progress: false }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les secrets
+        id: chk
+        env: { H: "${{ secrets.OVH_FTP_HOST }}", U: "${{ secrets.OVH_FTP_USER }}", P: "${{ secrets.OVH_FTP_PASSWORD }}" }
+        run: |
+          if [ -n "$H" ] && [ -n "$U" ] && [ -n "$P" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "Secrets OVH absents : mise en ligne OVH ignorée"; echo "ok=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Préparer les fichiers
+        if: steps.chk.outputs.ok == '1'
+        env: { S: "${{ secrets.MAIL_RELAY_SECRET }}" }
+        run: |
+          mkdir -p dist/api
+          cp index.html manifest.webmanifest sw.js robots.txt favicon-32.png apple-touch-icon.png icon-192.png icon-512.png icon-maskable-512.png dist/
+          [ -f push-sw.js ] && cp push-sw.js dist/ || true
+          cp -r data img dist/
+          cp ovh/mail.php dist/api/mail.php
+          printf '%s\n' 'Options -Indexes' '<Files "ao-config.php">' '  Require all denied' '</Files>' > dist/api/.htaccess
+          if [ -n "$S" ]; then printf "<?php define('AO_RELAY_SECRET', %s);\n" "$(php -r 'echo var_export(getenv("S"), true);')" > dist/api/ao-config.php; fi
+          ls -la dist dist/api
+      - name: Envoyer chez OVH (FTP sécurisé)
+        if: steps.chk.outputs.ok == '1'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.OVH_FTP_HOST }}
+          username: ${{ secrets.OVH_FTP_USER }}
+          password: ${{ secrets.OVH_FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./dist/
+          server-dir: ./www/
+          dangerous-clean-slate: false

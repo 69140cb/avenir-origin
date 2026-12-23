@@ -1,4 +1,4 @@
-// Avenir Origin · module E-mailing : envoi par Brevo (clé dans le secret BREVO_API_KEY), suivi des ouvertures / clics,
+// Avenir Origin · module E-mailing : envoi par l'hébergement OVH (relais mail.php, secrets MAIL_RELAY_URL + MAIL_RELAY_SECRET) ou par Brevo (BREVO_API_KEY), suivi des ouvertures / clics,
 // désinscription en un clic, SMS. « Verify JWT » désactivé : les routes publiques (pixel, clic, désinscription, envoi de la file)
 // ne révèlent rien et n'envoient que ce que l'équipe a mis en file ; les actions de gestion vérifient l'équipe dans le code.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -30,7 +30,7 @@ async function getAdmin() {
 const BASE = () => `${Deno.env.get("SUPABASE_URL")}/functions/v1/ao-mail`;
 // Page de désinscription affichée par l'appli (Supabase n'affiche pas de pages HTML sur son domaine)
 const SITE = () => Deno.env.get("APP_URL") || "https://69140cb.github.io/avenir-origin/";
-const DAILY = () => Math.max(1, Math.min(10000, Number(Deno.env.get("BREVO_DAILY_LIMIT")) || 290));
+const DAILY = () => Math.max(1, Math.min(10000, Number(Deno.env.get("BREVO_DAILY_LIMIT")) || (Deno.env.get("MAIL_RELAY_URL") ? 4000 : 290)));
 
 // Remplace les liens par des liens suivis, ajoute le pixel et le lien de désinscription
 function track(html: string, token: string) {
@@ -41,10 +41,28 @@ function track(html: string, token: string) {
   return h.includes("</body>") ? h.replace("</body>", px + "</body>") : h + px;
 }
 
+// Envoi par l'hébergement OVH (relais PHP mail.php sur www.avenir-origin.com, signé par HMAC) : MAIL_RELAY_URL + MAIL_RELAY_SECRET
+const RELAY = () => Deno.env.get("MAIL_RELAY_URL") || "";
+const RSEC = () => Deno.env.get("MAIL_RELAY_SECRET") || "";
+async function hmac(body: string) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(RSEC()), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return [...new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(body)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function relay(payload: Record<string, unknown>) {
+  const body = JSON.stringify({ ...payload, ts: Math.floor(Date.now() / 1000) });
+  const r = await fetch(RELAY(), { method: "POST", headers: { "content-type": "application/json", "x-ao-sign": await hmac(body) }, body });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok && j.ok === true, status: r.status, j };
+}
 // deno-lint-ignore no-explicit-any
 async function runQueue(admin: any, max = 40) {
-  const api = Deno.env.get("BREVO_API_KEY") || "";
-  if (!api) return { sent: 0, error: "BREVO_API_KEY manquant" };
+  const api = Deno.env.get("BREVO_API_KEY") || "", useRelay = !!(RELAY() && RSEC());
+  if (!api && !useRelay) return { sent: 0, error: "Aucun envoi configuré (relais OVH ou BREVO_API_KEY)" };
+  if (useRelay) { // OVH : environ 200 e-mails par heure et par adresse
+    const h1 = new Date(Date.now() - 3600e3).toISOString();
+    const { count: hc } = await admin.from("ao_mail_queue").select("id", { count: "exact", head: true }).eq("status", "envoye").neq("kind", "sms").gte("sent_at", h1);
+    max = Math.max(0, Math.min(max, 30, 190 - (hc || 0)));
+  }
   const since = new Date(); since.setUTCHours(0, 0, 0, 0);
   const { count } = await admin.from("ao_mail_queue").select("id", { count: "exact", head: true }).eq("status", "envoye").neq("kind", "sms").gte("sent_at", since.toISOString());
   const left = DAILY() - (count || 0);
@@ -58,6 +76,17 @@ async function runQueue(admin: any, max = 40) {
     const { data: un } = await admin.from("ao_unsub").select("email").eq("email", String(q.to_email || "").toLowerCase()).maybeSingle();
     if (un && q.kind !== "test") { await admin.from("ao_mail_queue").update({ status: "ignore", error: "désinscrit" }).eq("id", q.id); continue; }
     const unsub = `${BASE()}?a=u&t=${q.token}`;
+    if (useRelay) {
+      const rr = await relay({ to: q.to_email, to_name: q.to_name || "", from: q.from_email, from_name: q.from_name || "Avenir Origin", reply_to: q.reply_to || "", subject: q.subject, html: track(q.html, q.token), unsub: q.kind === "campagne" ? unsub : "" });
+      if (rr.ok) { sent++; await admin.from("ao_mail_queue").update({ status: "envoye", sent_at: new Date().toISOString(), message_id: "ovh", error: null }).eq("id", q.id); }
+      else {
+        errors++; const msg = String(rr.j.error || rr.status).slice(0, 300);
+        await admin.from("ao_mail_queue").update({ status: "erreur", error: msg }).eq("id", q.id);
+        await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "erreur", url: msg });
+        if (rr.status === 401 || rr.status === 403 || rr.status === 429 || rr.status >= 500) break;
+      }
+      continue;
+    }
     const r = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
       headers: { "api-key": api, "content-type": "application/json", accept: "application/json" },
@@ -135,7 +164,14 @@ Deno.serve(async (req) => {
   const api = Deno.env.get("BREVO_API_KEY") || "";
 
   if (b.action === "ping") {
-    if (!api) return json({ ok: false, error: "Clé Brevo absente (secret BREVO_API_KEY)" });
+    if (RELAY() && RSEC()) {
+      const rr = await relay({ ping: true });
+      const since = new Date(); since.setUTCHours(0, 0, 0, 0);
+      const { count } = await admin.from("ao_mail_queue").select("id", { count: "exact", head: true }).eq("status", "envoye").neq("kind", "sms").gte("sent_at", since.toISOString());
+      return rr.ok ? json({ ok: true, company: "OVH (" + (rr.j.from || "contact@avenir-origin.com") + ")", email: rr.j.from || "", plans: [], daily: 4000, sentToday: count || 0, relay: true })
+        : json({ ok: false, error: "Relais OVH injoignable ou refusé : " + (rr.j.error || rr.status) });
+    }
+    if (!api) return json({ ok: false, error: "Envoi pas encore branché (relais OVH)" });
     const r = await fetch("https://api.brevo.com/v3/account", { headers: { "api-key": api, accept: "application/json" } });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return json({ ok: false, error: "Clé Brevo refusée : " + (j.message || r.status) });
