@@ -50,3 +50,8 @@ end $$;
 drop trigger if exists ao_member_event on public.ao_members;
 create trigger ao_member_event after insert on public.ao_members for each row execute function public.ao_member_event();
 select 'v20 ok' as resultat;
+-- droits explicites (ce projet ne donne pas de droits par défaut aux nouvelles tables)
+grant select, insert, update, delete on public.ao_sign, public.ao_events, public.ao_push_subs, public.ao_kv to service_role;
+grant usage, select on sequence public.ao_events_id_seq to service_role;
+grant select on public.ao_sign to authenticated;
+grant select, update on public.ao_events to authenticated;
