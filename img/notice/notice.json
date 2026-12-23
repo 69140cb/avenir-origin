@@ -1,0 +1,166 @@
+[
+ [
+  "devis",
+  "Faire un devis avec sections",
+  [
+   [
+    "img/notice/devis-1.jpg",
+    "Devis clients → Nouveau devis"
+   ],
+   [
+    "img/notice/devis-2.jpg",
+    "« 🏷 + Titre de section » pour chaque pièce, puis les lignes en dessous"
+   ],
+   [
+    "img/notice/devis-3.jpg",
+    "« Σ + Sous-total » à la fin du bloc : calcul automatique"
+   ]
+  ]
+ ],
+ [
+  "signature",
+  "Faire signer un devis en ligne",
+  [
+   [
+    "img/notice/sign-1.jpg",
+    "Ouvrez le devis → Envoyer"
+   ],
+   [
+    "img/notice/sign-2.jpg",
+    "« ✍️ Envoyer pour signature » : le client signe au doigt"
+   ]
+  ]
+ ],
+ [
+  "push",
+  "Recevoir les alertes sur le téléphone",
+  [
+   [
+    "img/notice/push-1.jpg",
+    "Réglages → « 🔔 Activer les notifications sur cet appareil »"
+   ]
+  ]
+ ],
+ [
+  "notes",
+  "Écrire une note",
+  [
+   [
+    "img/notice/notes-1.jpg",
+    "Bouton 📝 en bas à droite"
+   ],
+   [
+    "img/notice/notes-2.jpg",
+    "👥 Équipe ou 🔒 Perso, puis « Ajouter »"
+   ]
+  ]
+ ],
+ [
+  "logo",
+  "Changer le logo",
+  [
+   [
+    "img/notice/logo-1.jpg",
+    "Réglages → Ma société → « Ajouter / Changer le logo »"
+   ],
+   [
+    "img/notice/logo-2.jpg",
+    "« 📁 Choisir une image » : fond transparent et recadrage automatiques"
+   ]
+  ]
+ ],
+ [
+  "charte",
+  "Choisir la mise en page des pièces",
+  [
+   [
+    "img/notice/charte-1.jpg",
+    "Réglages → « Mise en page des pièces » : modèle et photos"
+   ]
+  ]
+ ],
+ [
+  "tunnels",
+  "Activer un tunnel de vente",
+  [
+   [
+    "img/notice/tun-1.jpg",
+    "E-mailing → Tunnels → choisissez un tunnel"
+   ],
+   [
+    "img/notice/tun-2.jpg",
+    "« ⚙ Paramétrage » : remise, délais, mois…"
+   ],
+   [
+    "img/notice/tun-3.jpg",
+    "Cochez « Activé » : les e-mails partent tout seuls"
+   ]
+  ]
+ ],
+ [
+  "pages",
+  "Créer une page d'arrivée pour une publicité",
+  [
+   [
+    "img/notice/page-1.jpg",
+    "Prospection → Pages d'arrivée → « + Nouvelle page »"
+   ],
+   [
+    "img/notice/page-2.jpg",
+    "« Copier l'adresse » et collez-la dans votre publicité"
+   ],
+   [
+    "img/notice/page-3.jpg",
+    "Ce que voit la personne qui clique sur la publicité"
+   ]
+  ]
+ ],
+ [
+  "fenetre",
+  "Proposer le guide aux visiteurs",
+  [
+   [
+    "img/notice/fen-1.jpg",
+    "Prospection → Fenêtre de la boutique → cochez « Affichée »"
+   ]
+  ]
+ ],
+ [
+  "entrants",
+  "Suivre les contacts et les résultats",
+  [
+   [
+    "img/notice/in-1.jpg",
+    "Contacts entrants → « Créer le client »"
+   ],
+   [
+    "img/notice/in-2.jpg",
+    "Résultats par source : contacts, devis, CA, coût de la pub"
+   ]
+  ]
+ ],
+ [
+  "campagne",
+  "Envoyer une campagne e-mail",
+  [
+   [
+    "img/notice/camp-1.jpg",
+    "E-mailing → Campagnes → « Nouvelle campagne »"
+   ]
+  ]
+ ],
+ [
+  "demande",
+  "Demande de devis depuis la boutique",
+  [
+   [
+    "img/notice/dev-1.jpg",
+    "Boutique : bouton « 📝 Demander un devis »"
+   ],
+   [
+    "img/notice/dev-2.jpg",
+    "Le client décrit son projet : vous recevez une alerte"
+   ]
+  ]
+ ]
+]

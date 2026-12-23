@@ -1,0 +1,172 @@
+# Avenir Origin · fabrique les vignettes de la « Notice en images » (captures réelles de l'appli, format téléphone)
+# Usage : python3 build/vignettes.py   (après build.py ; écrit /home/claude/suite/img/notice/*.jpg et notice.json)
+# Données d'exemple fictives uniquement (aucun vrai client).
+import json, os, shutil, subprocess, sys
+from playwright.sync_api import sync_playwright
+from PIL import Image
+
+ROOT = '/home/claude/avenir-origin'
+OUT = '/home/claude/suite/img/notice'
+os.makedirs(OUT, exist_ok=True)
+s = open(ROOT + '/index.html').read()
+k = 'function exView(k){const x=EX[k];'
+open('/tmp/vg-index.html', 'w').write(s.replace(k, 'window.__E=c=>eval(c);' + k, 1))
+subprocess.run(['python3', ROOT + '/build/design.py', '/tmp/vg-index.html', '/tmp/vg.html'], check=True, stdout=subprocess.DEVNULL)
+if os.path.exists('/tmp/img'): shutil.rmtree('/tmp/img')
+shutil.copytree(ROOT + '/img', '/tmp/img')
+
+HL = r'''async (a)=>{document.querySelectorAll('.vg-hl').forEach(x=>x.remove());const [sel,txt,n]=a;let el=null;
+ if(sel)el=document.querySelector(sel);if(!el&&txt){el=[...document.querySelectorAll('button,label,a,summary')].find(b=>b.offsetParent&&b.textContent.trim().startsWith(txt))}
+ if(!el)return false;const dt=el.closest('details');if(dt)dt.open=true;el.scrollIntoView({block:'center',behavior:'instant'});await new Promise(r=>setTimeout(r,300));const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='vg-hl';
+ d.style.cssText=`position:fixed;left:${r.left-6}px;top:${r.top-6}px;width:${r.width+12}px;height:${r.height+12}px;border:3px solid #E0571F;border-radius:12px;box-shadow:0 0 0 4000px rgba(0,0,0,.18);z-index:99999;pointer-events:none`;
+ const b=document.createElement('div');b.className='vg-hl';b.textContent=n||'1';b.style.cssText=`position:fixed;left:${Math.max(4,r.left-18)}px;top:${Math.max(4,r.top-18)}px;width:28px;height:28px;border-radius:50%;background:#E0571F;color:#fff;font:700 15px/28px Arial;text-align:center;z-index:100000;pointer-events:none`;
+ document.body.append(d,b);return true}'''
+
+SETUP = r'''try{Object.defineProperty(Notification,'permission',{get:()=>'default'})}catch(e){}
+window.AO_SIGN={list:async()=>[],call:async()=>({ok:true}),events:async()=>[],seen:async()=>{},url:()=>''};
+window.AO_PUSH={call:async()=>({ok:true,on:false,kinds:[]})};
+window.AO_NOTES={db:[{id:1,at:new Date().toISOString(),scope:'team',body:'Rappeler M. Exemple pour la variante 4000 K',link:{k:'vdoc',id:77,label:'Devis PR2612-0077'},author_name:'Cyril',pinned:true,done:false}],async list(){return this.db.slice()},async add(n){const r={id:Date.now(),at:new Date().toISOString(),...n,author_name:n.author,pinned:false,done:false};this.db.unshift(r);return r},async upd(id,p){return p},async del(){},async me(){return 'u1'}};
+window.AO_TUN={stats:async()=>[{tunnel:'devis',entres:12,en_cours:5,convertis:4,sortis:3,finis:0,valeur:6420}],runs:async()=>[],exit:async()=>{},run:async()=>({ok:true})};
+window.AO_PRO_DATA={leads:async()=>[{id:1,at:new Date().toISOString(),email:'contact@exemple.fr',name:'Paul Exemple',phone:'06 00 00 00 00',company:'',project:'Salle de bain 6 m², 6 spots',source:'page',campaign:'spots-salle-de-bain',consent:true}],newKey:async()=>({key:'x'.repeat(48),url:'https://…/ao-tunnel?a=lead'})};
+window.AO_MAIL={enqueue:async()=>true,run:async()=>({}),stats:async()=>[],unsubs:async()=>[],ping:async()=>({ok:true,sentToday:12,daily:4000})};
+S.me=S.users[0].id;S.space='adm';S.mode='adm';
+S.clients=[{id:5,name:'Exemple Rénovation',type:'Pro',email:'contact@exemple.fr',city:'Lyon',stage:'Client'}];
+S.vdocs=(S.vdocs||[]).filter(d=>d.id!==77);
+S.vdocs.push({id:77,t:'D',num:'PR2612-0077',client:5,date:new Date(),valid:30,obj:'Éclairage appartement',lines:[{kind:'sec',name:'Cuisine'},{name:'Spot encastré 36° 4000 K',qty:6,pu:18.5,taux:20},{name:'Réglette LED sous meuble 60 cm',qty:2,pu:24,taux:20},{kind:'sub',name:'Sous-total Cuisine'},{kind:'sec',name:'Salle de bain'},{name:'Spot IP65 TBTS',qty:4,pu:22,taux:20},{name:'Miroir lumineux IP44',qty:1,pu:189,taux:20},{kind:'sub',name:'Sous-total Salle de bain'}],st:'Brouillon'});
+S.mtun=null;mtNorm();prNorm();S.mtun.pub.pages=[{id:'g1',slug:'spots-salle-de-bain',titre:'Spots salle de bain IP65',sous:'Devis gratuit sous 24 h ouvrées',texte:'Décrivez votre projet : nous vous répondons avec une proposition détaillée.',img:'',bouton:'Recevoir mon devis',canal:'Facebook',cout:240,on:true}];
+document.head.insertAdjacentHTML('beforeend','<style>.toast,#toast{opacity:0!important}</style>');renderAdm();'''
+
+TASKS = []  # [(id, titre, [(fichier, légende), ...])]
+
+def main():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={'width': 390, 'height': 760}, device_scale_factor=1.5, permissions=['notifications'])
+        pg = ctx.new_page()
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.route('**/jspdf.umd.min.js', lambda r: r.fulfill(path='/tmp/libs/jspdf-2.5.1/package/dist/jspdf.umd.min.js', content_type='application/javascript'))
+        pg.goto('http://localhost:8765/vg.html#gestion'); pg.wait_for_timeout(1500)
+        E = lambda c: pg.evaluate("c=>window.__E(c)", c)
+        E(SETUP); pg.wait_for_timeout(600)
+        def shot(name, sel=None, txt=None, n='1', wait=350):
+            pg.wait_for_timeout(wait)
+            ok = pg.evaluate(HL, [sel, txt, n])
+            if not ok: print('  ! cible introuvable', name, sel, txt)
+            pg.wait_for_timeout(150)
+            path = f'{OUT}/{name}.png'
+            pg.screenshot(path=path)
+            pg.evaluate("()=>document.querySelectorAll('.vg-hl').forEach(x=>x.remove())")
+            im = Image.open(path).convert('RGB'); im = im.resize((390, int(390 * im.height / im.width)))
+            im.save(f'{OUT}/{name}.jpg', quality=74, optimize=True); os.remove(path)
+            return f'img/notice/{name}.jpg'
+        def reset(js=''):
+            E("try{close()}catch(e){};document.querySelectorAll('#ntPan,#prLand,#prPop').forEach(x=>x.remove());NT.open=false;S.space='adm';S.mode='adm';" + js + ";renderAdm();scrollTo(0,0)")
+            pg.wait_for_timeout(400)
+
+        # 1. Devis avec sections
+        st = []
+        reset("S.tab='vdev'"); st.append((shot('devis-1', None, 'Nouveau devis'), 'Devis clients → Nouveau devis'))
+        E("vEdit(77)"); pg.wait_for_timeout(500)
+        st.append((shot('devis-2', '[data-vsadd]', None), '« 🏷 + Titre de section » pour chaque pièce, puis les lignes en dessous'))
+        st.append((shot('devis-3', '[data-vsadd]:nth-of-type(2)', 'Σ + Sous-total'), '« Σ + Sous-total » à la fin du bloc : calcul automatique'))
+        TASKS.append(('devis', 'Faire un devis avec sections', st))
+        # 2. Signature
+        st = []
+        reset("S.tab='vdev'"); E("vView(77)")
+        st.append((shot('sign-1', None, 'Envoyer'), 'Ouvrez le devis → Envoyer'))
+        E("close();vSend(77)"); pg.wait_for_timeout(900)
+        st.append((shot('sign-2', '[data-sg="send"]', None), '« ✍️ Envoyer pour signature » : le client signe au doigt'))
+        TASKS.append(('signature', 'Faire signer un devis en ligne', st))
+        # 3. Notifications
+        st = []
+        reset("S.tab='soc'"); pg.wait_for_timeout(500)
+        st.append((shot('push-1', '[data-pu="on"]', None), 'Réglages → « 🔔 Activer les notifications sur cet appareil »'))
+        TASKS.append(('push', 'Recevoir les alertes sur le téléphone', st))
+        # 4. Notes
+        st = []
+        reset("S.tab='dash'"); E("ntFab();NT.loaded=false;ntLoad()"); pg.wait_for_timeout(400)
+        st.append((shot('notes-1', '#ntFab', None), 'Bouton 📝 en bas à droite'))
+        pg.click('#ntFab'); pg.wait_for_timeout(500)
+        st.append((shot('notes-2', '[data-nt="tab"][data-v="perso"]', None), '👥 Équipe ou 🔒 Perso, puis « Ajouter »'))
+        TASKS.append(('notes', 'Écrire une note', st))
+        # 5. Logo
+        st = []
+        reset("S.tab='soc'"); pg.wait_for_timeout(500)
+        st.append((shot('logo-1', '[data-lg="open"]', None), 'Réglages → Ma société → « Ajouter / Changer le logo »'))
+        pg.evaluate("()=>document.querySelector('[data-lg=\"open\"]').click()"); pg.wait_for_timeout(600)
+        st.append((shot('logo-2', 'label.btn.pri', None), '« 📁 Choisir une image » : fond transparent et recadrage automatiques'))
+        TASKS.append(('logo', 'Changer le logo', st))
+        # 6. Mise en page
+        st = []
+        reset("S.tab='soc'"); pg.wait_for_timeout(500)
+        st.append((shot('charte-1', '#dsBox select', None), 'Réglages → « Mise en page des pièces » : modèle et photos'))
+        TASKS.append(('charte', 'Choisir la mise en page des pièces', st))
+        # 7. Tunnels
+        st = []
+        reset("S.tab='mkt';MT='tun';MTK='devis'"); pg.wait_for_timeout(500)
+        st.append((shot('tun-1', '[data-mtk="devis"]', None), 'E-mailing → Tunnels → choisissez un tunnel'))
+        st.append((shot('tun-2', '[data-mtx="param"]', None), '« ⚙ Paramétrage » : remise, délais, mois…'))
+        st.append((shot('tun-3', '.mt-sw', None), 'Cochez « Activé » : les e-mails partent tout seuls'))
+        TASKS.append(('tunnels', 'Activer un tunnel de vente', st))
+        # 8. Pages d'arrivée
+        st = []
+        reset("S.tab='mkt';MT='pro';PRT='pages';PRE=null"); pg.wait_for_timeout(400)
+        st.append((shot('page-1', '[data-prx="newpage"]', None), 'Prospection → Pages d\'arrivée → « + Nouvelle page »'))
+        st.append((shot('page-2', '[data-prx="copy"]', None), '« Copier l\'adresse » et collez-la dans votre publicité'))
+        E("prLanding('spots-salle-de-bain',true)"); pg.wait_for_timeout(500)
+        st.append((shot('page-3', '#prLandF button.pri', None), 'Ce que voit la personne qui clique sur la publicité'))
+        TASKS.append(('pages', 'Créer une page d\'arrivée pour une publicité', st))
+        # 9. Fenêtre de la boutique
+        st = []
+        reset("S.tab='mkt';MT='pro';PRT='fen'"); pg.wait_for_timeout(400)
+        st.append((shot('fen-1', '[data-prp="on"]', None), 'Prospection → Fenêtre de la boutique → cochez « Affichée »'))
+        TASKS.append(('fenetre', 'Proposer le guide aux visiteurs', st))
+        # 10. Contacts entrants
+        st = []
+        reset("S.tab='mkt';MT='pro';PRT='in'"); E("prLoad()"); pg.wait_for_timeout(500)
+        st.append((shot('in-1', '[data-prx="tocli"]', None), 'Contacts entrants → « Créer le client »'))
+        reset("S.tab='mkt';MT='pro';PRT='res'"); E("prLoad()"); pg.wait_for_timeout(500)
+        st.append((shot('in-2', '.box table', None), 'Résultats par source : contacts, devis, CA, coût de la pub'))
+        TASKS.append(('entrants', 'Suivre les contacts et les résultats', st))
+        # 11. Campagne
+        st = []
+        reset("S.tab='mkt';MT='camp'"); pg.wait_for_timeout(400)
+        st.append((shot('camp-1', '[data-mx="new"]', None), 'E-mailing → Campagnes → « Nouvelle campagne »'))
+        TASKS.append(('campagne', 'Envoyer une campagne e-mail', st))
+        # 12. Côté boutique : demande de devis
+        st = []
+        E("S.me=null;S.space='shop';S.mode='shop';document.body.classList.remove('space-adm');S.vit=S.vit||{};S.vit._pro={devisBtn:true};S.mtun=null;render();scrollTo(0,0)"); pg.wait_for_timeout(1600)
+        st.append((shot('dev-1', '#prDevisBtn', None), 'Boutique : bouton « 📝 Demander un devis »'))
+        pg.click('#prDevisBtn'); pg.wait_for_timeout(500)
+        st.append((shot('dev-2', '#prDevF button.pri', None), 'Le client décrit son projet : vous recevez une alerte'))
+        TASKS.append(('demande', 'Demande de devis depuis la boutique', st))
+        print('erreurs page :', errs[:3])
+        b.close()
+    json.dump(TASKS, open(OUT + '/notice.json', 'w'), ensure_ascii=False, indent=1)
+    print(len(TASKS), 'tâches,', sum(len(t[2]) for t in TASKS), 'vignettes')
+
+main()
+
+# Rubrique « Notice en images » de l'Aide, entre les repères <!--vg--> et <!--/vg--> (créés au premier passage)
+import html as H
+SRC = '/home/claude/suite/index.html'
+h = open(SRC).read()
+sec = ['<!--vg--><h2 id="h-images">Notice en images</h2>',
+       '<p>Les principales tâches en captures d\'écran de l\'appli, format téléphone. Le rond orange <b>1</b> montre où toucher. Les captures sont refaites à chaque nouvelle fonction.</p>',
+       '<div class="vg-list">']
+for tid, titre, steps in TASKS:
+    sec.append(f'<section class="vg-t" id="vg-{tid}"><h3>{H.escape(titre)}</h3><div class="vg-row">')
+    for i, (src, cap) in enumerate(steps, 1):
+        sec.append(f'<figure class="vg-f"><img src="{src}" alt="{H.escape(cap)}" loading="lazy" width="390" height="760"><figcaption><b>{i}.</b> {H.escape(cap)}</figcaption></figure>')
+    sec.append('</div></section>')
+sec.append('</div><!--/vg-->')
+block = '\n '.join(sec)
+if '<!--vg-->' in h:
+    a = h.find('<!--vg-->'); z = h.find('<!--/vg-->') + len('<!--/vg-->'); h = h[:a] + block + h[z:]
+else:
+    h = h.replace('<h2 id="h-notice">', block + '\n\n <h2 id="h-notice">', 1)
+    h = h.replace('<a href="#h-notice">Notice</a>', '<a href="#h-images">Notice en images</a><a href="#h-notice">Notice</a>', 1)
+    h = h.replace('</head>', '<style>.vg-list{display:grid;gap:18px}.vg-t h3{margin:0 0 8px}.vg-row{display:flex;gap:12px;overflow-x:auto;padding:0 0 8px;scroll-snap-type:x mandatory}.vg-f{margin:0;flex:0 0 200px;scroll-snap-align:start}.vg-f img{width:200px;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 8px #0001;display:block;background:#fff}.vg-f figcaption{font-size:13px;margin-top:6px;line-height:1.35}@media(min-width:900px){.vg-f{flex-basis:220px}.vg-f img{width:220px}}</style></head>', 1)
+open(SRC, 'w').write(h)
+print('rubrique Notice en images écrite')

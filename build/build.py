@@ -34,5 +34,7 @@ import sys;sys.path.insert(0,'/home/claude/avenir-origin/build')
 import design;h=design.apply(h)
 open(OUT,'w').write(h)
 os.makedirs('/home/claude/avenir-origin/img',exist_ok=True)
-for f in os.listdir('/home/claude/suite/img'): shutil.copy('/home/claude/suite/img/'+f,'/home/claude/avenir-origin/img/'+f)
+for f in os.listdir('/home/claude/suite/img'):
+    src='/home/claude/suite/img/'+f;dst='/home/claude/avenir-origin/img/'+f
+    shutil.copytree(src,dst,dirs_exist_ok=True) if os.path.isdir(src) else shutil.copy(src,dst)
 print('ok',len(h))

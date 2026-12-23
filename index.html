@@ -38,7 +38,7 @@ input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<style>.savebadge{font-size:12px;color:var(--ok);font-weight:550;white-space:nowrap;padding:0 6px}.savebadge.bad{color:var(--bad)}.acctb{min-height:40px;border-radius:99px;padding:0 14px}.acctb[hidden]{display:none}.lgdlg h2{font-size:24px}.lgdlg .lgk{margin-bottom:6px}body:not(.space-adm) .savebadge{display:none}@media(max-width:600px){.savebadge{display:none}}</style>
+<style>.vg-list{display:grid;gap:18px}.vg-t h3{margin:0 0 8px}.vg-row{display:flex;gap:12px;overflow-x:auto;padding:0 0 8px;scroll-snap-type:x mandatory}.vg-f{margin:0;flex:0 0 200px;scroll-snap-align:start}.vg-f img{width:200px;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:0 2px 8px #0001;display:block;background:#fff}.vg-f figcaption{font-size:13px;margin-top:6px;line-height:1.35}@media(min-width:900px){.vg-f{flex-basis:220px}.vg-f img{width:220px}}</style><style>.savebadge{font-size:12px;color:var(--ok);font-weight:550;white-space:nowrap;padding:0 6px}.savebadge.bad{color:var(--bad)}.acctb{min-height:40px;border-radius:99px;padding:0 14px}.acctb[hidden]{display:none}.lgdlg h2{font-size:24px}.lgdlg .lgk{margin-bottom:6px}body:not(.space-adm) .savebadge{display:none}@media(max-width:600px){.savebadge{display:none}}</style>
 </head>
 <body>
 <style>
@@ -447,7 +447,7 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-tunnels">Tunnels</a><a href="#h-prospection">Prospection</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-tunnels">Tunnels</a><a href="#h-prospection">Prospection</a><a href="#h-images">Notice en images</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -770,6 +770,58 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
  </tbody></table></div>
  <p class="est">Une tâche « appeler » apparaît dans les 📝 Notes, onglet 👥 Équipe, avec le lien vers le devis. Les codes de remise sont personnels, à usage unique, avec une date limite, et vérifiés au paiement. Le tableau « Personnes dans ce tunnel » montre où en est chacun ; le bouton <span class="kbd">Sortir</span> arrête les e-mails pour une personne.</p>
 
+ <!--vg--><h2 id="h-images">Notice en images</h2>
+ <p>Les principales tâches en captures d'écran de l'appli, format téléphone. Le rond orange <b>1</b> montre où toucher. Les captures sont refaites à chaque nouvelle fonction.</p>
+ <div class="vg-list">
+ <section class="vg-t" id="vg-devis"><h3>Faire un devis avec sections</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/devis-1.jpg" alt="Devis clients → Nouveau devis" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Devis clients → Nouveau devis</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/devis-2.jpg" alt="« 🏷 + Titre de section » pour chaque pièce, puis les lignes en dessous" loading="lazy" width="390" height="760"><figcaption><b>2.</b> « 🏷 + Titre de section » pour chaque pièce, puis les lignes en dessous</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/devis-3.jpg" alt="« Σ + Sous-total » à la fin du bloc : calcul automatique" loading="lazy" width="390" height="760"><figcaption><b>3.</b> « Σ + Sous-total » à la fin du bloc : calcul automatique</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-signature"><h3>Faire signer un devis en ligne</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/sign-1.jpg" alt="Ouvrez le devis → Envoyer" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Ouvrez le devis → Envoyer</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/sign-2.jpg" alt="« ✍️ Envoyer pour signature » : le client signe au doigt" loading="lazy" width="390" height="760"><figcaption><b>2.</b> « ✍️ Envoyer pour signature » : le client signe au doigt</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-push"><h3>Recevoir les alertes sur le téléphone</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/push-1.jpg" alt="Réglages → « 🔔 Activer les notifications sur cet appareil »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Réglages → « 🔔 Activer les notifications sur cet appareil »</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-notes"><h3>Écrire une note</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/notes-1.jpg" alt="Bouton 📝 en bas à droite" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Bouton 📝 en bas à droite</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/notes-2.jpg" alt="👥 Équipe ou 🔒 Perso, puis « Ajouter »" loading="lazy" width="390" height="760"><figcaption><b>2.</b> 👥 Équipe ou 🔒 Perso, puis « Ajouter »</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-logo"><h3>Changer le logo</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/logo-1.jpg" alt="Réglages → Ma société → « Ajouter / Changer le logo »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Réglages → Ma société → « Ajouter / Changer le logo »</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/logo-2.jpg" alt="« 📁 Choisir une image » : fond transparent et recadrage automatiques" loading="lazy" width="390" height="760"><figcaption><b>2.</b> « 📁 Choisir une image » : fond transparent et recadrage automatiques</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-charte"><h3>Choisir la mise en page des pièces</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/charte-1.jpg" alt="Réglages → « Mise en page des pièces » : modèle et photos" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Réglages → « Mise en page des pièces » : modèle et photos</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-tunnels"><h3>Activer un tunnel de vente</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/tun-1.jpg" alt="E-mailing → Tunnels → choisissez un tunnel" loading="lazy" width="390" height="760"><figcaption><b>1.</b> E-mailing → Tunnels → choisissez un tunnel</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/tun-2.jpg" alt="« ⚙ Paramétrage » : remise, délais, mois…" loading="lazy" width="390" height="760"><figcaption><b>2.</b> « ⚙ Paramétrage » : remise, délais, mois…</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/tun-3.jpg" alt="Cochez « Activé » : les e-mails partent tout seuls" loading="lazy" width="390" height="760"><figcaption><b>3.</b> Cochez « Activé » : les e-mails partent tout seuls</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-pages"><h3>Créer une page d&#x27;arrivée pour une publicité</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/page-1.jpg" alt="Prospection → Pages d&#x27;arrivée → « + Nouvelle page »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Prospection → Pages d&#x27;arrivée → « + Nouvelle page »</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/page-2.jpg" alt="« Copier l&#x27;adresse » et collez-la dans votre publicité" loading="lazy" width="390" height="760"><figcaption><b>2.</b> « Copier l&#x27;adresse » et collez-la dans votre publicité</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/page-3.jpg" alt="Ce que voit la personne qui clique sur la publicité" loading="lazy" width="390" height="760"><figcaption><b>3.</b> Ce que voit la personne qui clique sur la publicité</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-fenetre"><h3>Proposer le guide aux visiteurs</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/fen-1.jpg" alt="Prospection → Fenêtre de la boutique → cochez « Affichée »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Prospection → Fenêtre de la boutique → cochez « Affichée »</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-entrants"><h3>Suivre les contacts et les résultats</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/in-1.jpg" alt="Contacts entrants → « Créer le client »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Contacts entrants → « Créer le client »</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/in-2.jpg" alt="Résultats par source : contacts, devis, CA, coût de la pub" loading="lazy" width="390" height="760"><figcaption><b>2.</b> Résultats par source : contacts, devis, CA, coût de la pub</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-campagne"><h3>Envoyer une campagne e-mail</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/camp-1.jpg" alt="E-mailing → Campagnes → « Nouvelle campagne »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> E-mailing → Campagnes → « Nouvelle campagne »</figcaption></figure>
+ </div></section>
+ <section class="vg-t" id="vg-demande"><h3>Demande de devis depuis la boutique</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/dev-1.jpg" alt="Boutique : bouton « 📝 Demander un devis »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Boutique : bouton « 📝 Demander un devis »</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/dev-2.jpg" alt="Le client décrit son projet : vous recevez une alerte" loading="lazy" width="390" height="760"><figcaption><b>2.</b> Le client décrit son projet : vous recevez une alerte</figcaption></figure>
+ </div></section>
+ </div><!--/vg-->
+
  <h2 id="h-notice">Notice pas à pas</h2>
  <h3>Côté boutique (vos clients)</h3>
  <ol class="steps">
@@ -907,6 +959,63 @@ body.space-adm .logo::after{background:var(--panel);color:var(--sup)}
   <li>Fin de mois : <span class="kbd">Copier le CSV des écritures</span> ou <span class="kbd">Journal en partie double</span> pour le comptable, puis <span class="kbd">Marquer les pièces reçues comme envoyées</span>.</li>
  </ol>
  <p class="loop"><b>Circuit d'une pièce :</b> photo ou PDF → lecture par Claude → brouillon → vous validez → rapprochement avec la banque → pack comptable envoyé.</p>
+ <h3>Devis avec sections et sous-totaux</h3>
+ <ol class="steps">
+  <li><span class="kbd">Devis clients</span> → <span class="kbd">Nouveau devis</span> : choisissez le client, l'objet et la validité.</li>
+  <li><span class="kbd">🏷 + Titre de section</span> : tapez le nom du bloc (ex. Cuisine), puis ajoutez les lignes de ce bloc en dessous.</li>
+  <li><span class="kbd">Σ + Sous-total</span> à la fin du bloc : le montant HT du bloc se calcule tout seul. Recommencez pour les autres pièces.</li>
+  <li>Faites glisser les lignes par la poignée ⠿ pour changer l'ordre. Cochez « Récapitulatif par section » pour un tableau en bas de la pièce.</li>
+  <li><span class="kbd">Enregistrer</span>, puis <span class="kbd">PDF</span> ou <span class="kbd">👁 Aperçu PDF</span> : chaque bloc est encadré, bords arrondis.</li>
+ </ol>
+ <h3>Mise en page des pièces (charte graphique)</h3>
+ <ol class="steps">
+  <li><span class="kbd">Réglages</span> → encadré « Mise en page des pièces » : choisissez le modèle par type de pièce (Classique, Élégant, Catalogue) et les photos produits.</li>
+  <li><span class="kbd">Voir un exemple</span> pour un aperçu PDF. Sur une pièce, le menu « Mise en page » change le modèle pour cette pièce seulement.</li>
+ </ol>
+ <h3>Faire signer un devis en ligne</h3>
+ <ol class="steps">
+  <li>Ouvrez le devis → <span class="kbd">Envoyer</span> → <span class="kbd">✍️ Envoyer pour signature</span>.</li>
+  <li>Le client reçoit un e-mail (depuis contact@avenir-origin.com), ouvre le devis, signe au doigt ou à la souris et confirme avec un code à 6 chiffres reçu par e-mail.</li>
+  <li>Vous êtes prévenu à l'ouverture, à la signature ou au refus (🔔 dans la gestion, e-mail, téléphone). Le devis passe en « Accepté » et le PDF signé (avec certificat) est gardé.</li>
+  <li>Dans la même fenêtre : <span class="kbd">Relancer</span>, <span class="kbd">Copier le lien</span>, <span class="kbd">Renvoyer (nouveau lien)</span> ou <span class="kbd">Annuler le lien</span>.</li>
+ </ol>
+ <h3>Notifications sur le téléphone</h3>
+ <ol class="steps">
+  <li>iPhone : Safari → www.avenir-origin.com → <span class="kbd">Partager</span> → <span class="kbd">Sur l'écran d'accueil</span> → <span class="kbd">Ajouter</span>, puis ouvrez l'appli par cette icône.</li>
+  <li><span class="kbd">Réglages</span> → encadré « Notifications sur le téléphone » → <span class="kbd">🔔 Activer les notifications sur cet appareil</span> → <span class="kbd">Autoriser</span>, puis <span class="kbd">Envoyer une notification d'essai</span>.</li>
+  <li>Toucher une notification ouvre directement le devis, les commandes, les entreprises ou les contacts entrants concernés.</li>
+ </ol>
+ <h3>Notes d'équipe et notes perso</h3>
+ <ol class="steps">
+  <li>Bouton <span class="kbd">📝</span> en bas à droite de la gestion.</li>
+  <li>Onglet <span class="kbd">👥 Équipe</span> (jamais vu par les clients) ou <span class="kbd">🔒 Perso</span> (vous seul). Écrivez, cochez « 🔗 Lier à… » pour rattacher la note au devis ouvert, puis <span class="kbd">Ajouter</span>.</li>
+  <li>📌 épingler, ✓ fait, ✕ supprimer, recherche en haut de la liste.</li>
+ </ol>
+ <h3>Changer le logo</h3>
+ <ol class="steps">
+  <li><span class="kbd">Réglages</span> → <span class="kbd">Ma société</span> → encadré Logo → <span class="kbd">Changer le logo</span> → <span class="kbd">📁 Choisir une image</span>.</li>
+  <li>Fond transparent automatique, recadrage par les coins, puis <span class="kbd">Enregistrer</span> : le logo est repris sur les pièces, la boutique, les e-mails et l'icône de l'appli.</li>
+ </ol>
+ <h3>Activer un tunnel de vente</h3>
+ <ol class="steps">
+  <li><span class="kbd">E-mailing</span> → onglet <span class="kbd">Tunnels</span> → cliquez la carte du tunnel (ex. Relance de devis).</li>
+  <li><span class="kbd">⚙ Paramétrage</span> : remise, panier minimum, durée du code, mois d'inactivité, dates d'une opération, liste de prospects.</li>
+  <li>Sur chaque étape : délai, type (e-mail ou tâche « appeler »), condition, objet, texte, bouton. <span class="kbd">M'envoyer cet e-mail en test</span> pour le voir.</li>
+  <li>Cochez <span class="kbd">Activé</span>. Le tableau « Personnes dans ce tunnel » montre où en est chacun ; <span class="kbd">Sortir</span> arrête les e-mails pour une personne.</li>
+ </ol>
+ <h3>Prospection : pages d'arrivée, fenêtre de la boutique, demandes de devis</h3>
+ <ol class="steps">
+  <li><span class="kbd">E-mailing</span> → onglet <span class="kbd">Prospection</span> → <span class="kbd">🎯 Pages d'arrivée</span> → <span class="kbd">+ Nouvelle page d'arrivée</span> : titre, texte, photo, canal et coût de la publicité.</li>
+  <li><span class="kbd">Copier l'adresse</span> et collez-la dans votre publicité (Facebook, Instagram, Google…). <span class="kbd">Aperçu</span> pour voir la page.</li>
+  <li><span class="kbd">🎁 Fenêtre de la boutique</span> : cochez « Affichée aux visiteurs » pour proposer le guide PDF et la remise de bienvenue.</li>
+  <li><span class="kbd">📝 Demande de devis</span> : bouton dans la boutique ; chaque demande crée une alerte et une tâche dans les Notes.</li>
+  <li><span class="kbd">📥 Contacts entrants</span> → <span class="kbd">Créer le client</span> ; <span class="kbd">📊 Résultats par source</span> pour voir ce que rapporte chaque publicité.</li>
+ </ol>
+ <h3>Référence sur les devis clients</h3>
+ <ol class="steps">
+  <li>Fiche produit → champ « Réf. sur les devis clients » : la référence imprimée sur les devis à la place de la vraie référence fournisseur (sinon AO-… automatique).</li>
+ </ol>
+ <p class="est">Chaque rubrique existe aussi en images : voir « Notice en images ».</p>
  <h3>Modèles Excel pour chaque import</h3>
  <ol class="steps"><li>À côté de chaque import, cliquez sur <span class="kbd">Modèle Excel</span> puis <span class="kbd">Télécharger le modèle Excel</span>.</li><li>Ouvrez le fichier dans Excel ou Numbers : onglet <b>À remplir</b> (lignes d'exemple à remplacer), onglet <b>Mode d'emploi</b> (rôle de chaque colonne) et, pour le catalogue, onglet <b>Catégories</b>.</li><li>Remplissez sans toucher à la première ligne, enregistrez en .xlsx.</li><li>Revenez sur <span class="kbd">Importer (Excel ou CSV)</span> et choisissez le fichier : les produits existants (même référence) sont mis à jour, les nouveaux ajoutés.</li></ol>
  <p>Astuce catalogue : <span class="kbd">Exporter en Excel</span> sort tout votre catalogue au même format ; modifiez les prix ou les stocks dans Excel et réimportez.</p>
