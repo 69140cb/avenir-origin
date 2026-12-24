@@ -138,6 +138,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
 /* ---- E-mailing (v13) : file d'envoi Supabase + fonction ao-mail (Brevo) ---- */
 window.AO_MAIL={
  enqueue:async rows=>{const r=await sb.from('ao_mail_queue').insert(rows);if(r.error)throw r.error;return true},
+ enqueue1:async row=>{const r=await sb.from('ao_mail_queue').insert([row]).select('id').single();if(r.error)throw new Error(r.error.message);return r.data.id},
+ status:async id=>{const r=await sb.from('ao_mail_queue').select('status,error').eq('id',id).maybeSingle();return r.error?null:r.data},
  run:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'run'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
  ping:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'ping'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}return{ok:false,error:(b&&b.error)||'Fonction e-mailing indisponible'}}return data},
  sms:async(items,opt)=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'sms',items,...(opt||{})}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},

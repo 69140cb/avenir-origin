@@ -179,11 +179,15 @@
  ],
  [
   "fiches",
-  "Envoyer les fiches techniques avec un devis",
+  "Envoyer un devis par e-mail avec le PDF et les fiches techniques",
   [
    [
     "img/notice/doc-1.jpg",
     "Fiche produit → onglet Documents : fiche technique et notice ; « 📎 Ajouter un PDF » pour une fiche publicitaire"
+   ],
+   [
+    "img/notice/doc-m.jpg",
+    "Devis → Envoyer : « 📧 Envoyer par e-mail » ; PDF et fiches joints par le serveur"
    ],
    [
     "img/notice/doc-2.jpg",

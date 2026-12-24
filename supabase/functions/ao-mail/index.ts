@@ -54,6 +54,18 @@ async function relay(payload: Record<string, unknown>) {
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok && j.ok === true, status: r.status, j };
 }
+// Pièces jointes (comme Dolibarr) : la file garde { bucket, path, name } ; le relais OVH reçoit des liens signés 15 min et télécharge lui-même les fichiers
+// deno-lint-ignore no-explicit-any
+async function attUrls(admin: any, att: unknown) {
+  if (!Array.isArray(att) || !att.length) return [];
+  const outA: { name: string; url: string }[] = [];
+  for (const x of att.slice(0, 12) as { bucket?: string; path?: string; name?: string }[]) {
+    if (!x || !x.path || !["ao-files", "ao-docs"].includes(String(x.bucket))) continue;
+    const { data } = await admin.storage.from(String(x.bucket)).createSignedUrl(String(x.path), 900);
+    if (data?.signedUrl) outA.push({ name: String(x.name || "document.pdf").slice(0, 120), url: data.signedUrl });
+  }
+  return outA;
+}
 // deno-lint-ignore no-explicit-any
 async function runQueue(admin: any, max = 40) {
   const api = Deno.env.get("BREVO_API_KEY") || "", useRelay = !!(RELAY() && RSEC());
@@ -77,7 +89,7 @@ async function runQueue(admin: any, max = 40) {
     if (un && q.kind !== "test") { await admin.from("ao_mail_queue").update({ status: "ignore", error: "désinscrit" }).eq("id", q.id); continue; }
     const unsub = `${BASE()}?a=u&t=${q.token}`;
     if (useRelay) {
-      const rr = await relay({ to: q.to_email, to_name: q.to_name || "", from: q.from_email, from_name: q.from_name || "Avenir Origin", reply_to: q.reply_to || "", subject: q.subject, html: track(q.html, q.token), unsub: q.kind === "campagne" ? unsub : "" });
+      const rr = await relay({ to: q.to_email, to_name: q.to_name || "", from: q.from_email, from_name: q.from_name || "Avenir Origin", reply_to: q.reply_to || "", cc: q.cc || "", bcc: q.bcc || "", subject: q.subject, html: q.att ? q.html : track(q.html, q.token), unsub: q.kind === "campagne" ? unsub : "", att: await attUrls(admin, q.att) });
       if (rr.ok) { sent++; await admin.from("ao_mail_queue").update({ status: "envoye", sent_at: new Date().toISOString(), message_id: "ovh", error: null }).eq("id", q.id); }
       else {
         errors++; const msg = String(rr.j.error || rr.status).slice(0, 300);
