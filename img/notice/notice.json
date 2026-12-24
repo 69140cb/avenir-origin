@@ -162,5 +162,19 @@
     "Le client décrit son projet : vous recevez une alerte"
    ]
   ]
+ ],
+ [
+  "ticket",
+  "Valider un ticket : numéro SI et nom du PDF",
+  [
+   [
+    "img/notice/tk-1.jpg",
+    "Comptabilité → Brouillons à vérifier : contrôlez puis « Valider »"
+   ],
+   [
+    "img/notice/tk-2.jpg",
+    "N° SI donné (ex. SI2612-0873) ; ⬇ télécharge le PDF nommé ff_…"
+   ]
+  ]
  ]
 ]

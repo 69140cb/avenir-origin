@@ -403,7 +403,7 @@ if(sb)window.AO_FILES={
  async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
   const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
   if(error)throw new Error(error.message==='new row violates row-level security policy'?'accès réservé à l\'équipe connectée':error.message);setTimeout(saveNow,300);return path},
- async url(path,sec){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,sec||600);if(error)throw error;return data.signedUrl},
+ async url(path,sec,dl){const {data,error}=await sb.storage.from('ao-files').createSignedUrl(path,sec||600,dl?{download:dl}:undefined);if(error)throw error;return data.signedUrl},
  async del(path){await sb.storage.from('ao-files').remove([path])}
 };
 
