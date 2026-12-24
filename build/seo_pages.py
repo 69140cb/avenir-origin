@@ -150,7 +150,7 @@ def build(out, data):
             body = f"""{bc}<div class="pg"><div>{ph}</div><div><h1>{E(p['name'])}</h1>
 <p class="ref">Réf. {E(p.get('ref'))}{(' · EAN ' + E(p.get('ean'))) if p.get('ean') else ''}</p>
 <p class="px">{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(float(p.get('price') or 0))} HT</p>
-<a class="bt" href="/#produit-{E(p.get('url'))}">Commander sur la boutique</a>
+<a class="bt" href="/#produit-{E(p.get('url'))}">Voir dans la boutique</a>
 {desc_html(p.get('desc'))}</div></div>
 <h2>Dans la même catégorie</h2><div class="gr">{''.join(card(q) for q in [q for q in L if q is not p][:8])}</div>"""
             ld = [{'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'sku': p.get('ref') or str(p['id']),
