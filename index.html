@@ -456,6 +456,11 @@ body{max-width:100%}
  #saveBadge{font-size:0!important;width:12px;height:12px;min-width:12px;padding:0!important;border-radius:50%;background:#2e8b57}
  #saveBadge.bad{background:#c0392b}
 }
+
+#bq .bdocs{margin:18px 0 6px}#bq .bdocs h2{font-size:20px;margin:0 0 8px}
+#bq .bdl{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;margin:0 0 6px;border:1px solid var(--b-line);border-radius:10px;background:#fff;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#bq .bdl span{flex:1}#bq .bdl small{color:var(--b-mute);font-size:13px}#bq .bdl.lock{background:var(--b-sable);cursor:default}
+#bq .bsec2{min-height:44px;padding:0 18px;border:1px solid var(--b-brun);border-radius:999px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
 /*BOUTIQUE-FIN*/</style>
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
@@ -837,6 +842,11 @@ body{max-width:100%}
  <figure class="vg-f"><img src="img/notice/tk-1.jpg" alt="Comptabilité → Brouillons à vérifier : contrôlez puis « Valider »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Comptabilité → Brouillons à vérifier : contrôlez puis « Valider »</figcaption></figure>
  <figure class="vg-f"><img src="img/notice/tk-2.jpg" alt="N° SI donné (ex. SI2612-0873) ; ⬇ télécharge le PDF nommé ff_…" loading="lazy" width="390" height="760"><figcaption><b>2.</b> N° SI donné (ex. SI2612-0873) ; ⬇ télécharge le PDF nommé ff_…</figcaption></figure>
  </div></section>
+ <section class="vg-t" id="vg-fiches"><h3>Envoyer les fiches techniques avec un devis</h3><div class="vg-row">
+ <figure class="vg-f"><img src="img/notice/doc-1.jpg" alt="Fiche produit → onglet Documents : fiche technique et notice ; « 📎 Ajouter un PDF » pour une fiche publicitaire" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Fiche produit → onglet Documents : fiche technique et notice ; « 📎 Ajouter un PDF » pour une fiche publicitaire</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/doc-2.jpg" alt="Devis → Envoyer : « Fiches à joindre », toutes cochées ; décochez au besoin" loading="lazy" width="390" height="760"><figcaption><b>2.</b> Devis → Envoyer : « Fiches à joindre », toutes cochées ; décochez au besoin</figcaption></figure>
+ <figure class="vg-f"><img src="img/notice/doc-3.jpg" alt="Mode d&#x27;envoi : liens, pièces jointes ou un seul PDF devis + fiches" loading="lazy" width="390" height="760"><figcaption><b>3.</b> Mode d&#x27;envoi : liens, pièces jointes ou un seul PDF devis + fiches</figcaption></figure>
+ </div></section>
  </div><!--/vg-->
 
  <h2 id="h-notice">Notice pas à pas</h2>
@@ -1039,6 +1049,8 @@ body{max-width:100%}
   <li>Fiche produit → champ « Réf. sur les devis clients » : la référence imprimée sur les devis à la place de la vraie référence fournisseur (sinon AO-… automatique).</li>
  </ol>
  <p class="est">Chaque rubrique existe aussi en images : voir « Notice en images ».</p>
+ <h3>Fiches techniques, notices et fiches publicitaires</h3>
+ <ol class="steps"><li>Produits & stock → cliquez sur un produit → onglet <span class="kbd">Documents</span> : la liste des fichiers joints au produit. Produits Miidex : la fiche technique et la notice sont copiées automatiquement (fichier FAB-DIS ou fiche miidex.com) quand elles existent.</li><li>Pour ajouter un document (fiche publicitaire, fiche d'un autre fournisseur…) : choisissez le type, puis <span class="kbd">📎 Ajouter un PDF</span>. <span class="kbd">Voir</span> l'ouvre, <span class="kbd">✕</span> le retire (deux touches pour confirmer).</li><li>Devis → <span class="kbd">Envoyer</span> : sous les boutons, le cadre <b>Fiches à joindre</b> liste les documents des produits du devis, tous cochés. Décochez ceux à ne pas envoyer.</li><li>Choisissez le <b>mode d'envoi</b> (le mode conseillé dépend du poids) : <b>Liens de téléchargement</b> (lignes ajoutées au message, valables 30 jours), <b>Pièces jointes PDF</b> (avec « Partager le fichier » sur le téléphone : devis et fiches partent ensemble) ou <b>Un seul PDF devis + fiches</b>. Le message en bas se met à jour, puis envoyez comme d'habitude.</li><li>Sur ordinateur, <span class="kbd">⬇ Télécharger les fiches</span> les enregistre pour les joindre à votre e-mail.</li><li>Boutique : la fiche produit affiche un bloc <b>Documents</b>. Seuls les comptes connectés peuvent télécharger ; un visiteur voit « Se connecter pour télécharger ».</li></ol>
  <h3>Modèles Excel pour chaque import</h3>
  <ol class="steps"><li>À côté de chaque import, cliquez sur <span class="kbd">Modèle Excel</span> puis <span class="kbd">Télécharger le modèle Excel</span>.</li><li>Ouvrez le fichier dans Excel ou Numbers : onglet <b>À remplir</b> (lignes d'exemple à remplacer), onglet <b>Mode d'emploi</b> (rôle de chaque colonne) et, pour le catalogue, onglet <b>Catégories</b>.</li><li>Remplissez sans toucher à la première ligne, enregistrez en .xlsx.</li><li>Revenez sur <span class="kbd">Importer (Excel ou CSV)</span> et choisissez le fichier : les produits existants (même référence) sont mis à jour, les nouveaux ajoutés.</li></ol>
  <p>Astuce catalogue : <span class="kbd">Exporter en Excel</span> sort tout votre catalogue au même format ; modifiez les prix ou les stocks dans Excel et réimportez.</p>
@@ -1114,6 +1126,7 @@ body{max-width:100%}
   <tr><td>Remplir la fiche société depuis le Kbis (version en ligne)</td><td>30 s (PDF lu + Annuaire des entreprises)</td><td>10 à 15 min de saisie</td></tr>
   <tr><td>Créer la page Google d'un produit (adresse, titre, méta, données produit, sitemap)</td><td>automatique, refaite toutes les 4 h</td><td>5 à 10 min par fiche dans PrestaShop, sitemap à régénérer</td></tr>
   <tr><td>Rédiger nom, catégorie et description SEO de 1 280 produits fournisseur depuis un FAB-DIS</td><td>une passe automatique, puis relecture des fiches clés</td><td>plusieurs semaines de saisie</td></tr>
+  <tr><td>Joindre les fiches techniques des produits à un devis</td><td>automatique, cases à décocher si besoin</td><td>5 à 10 min (chercher chaque fiche chez le fournisseur, l'enregistrer, la joindre)</td></tr>
  </tbody></table></div>
  <p class="est">Estimations à vérifier sur votre propre activité : chronométrez une semaine type avant de décider.</p>
  <h3>Temps des prochaines étapes</h3>
@@ -1273,6 +1286,9 @@ body{max-width:100%}
  <details><summary>Comment brancher Instagram ou Facebook ?</summary><p>Plus tard, avec un compte Instagram professionnel relié à une page Facebook. En attendant, E-mailing → Prospection → 📱 Réseaux sociaux → « Créer la clé d'entrée » : un outil comme n8n ou Make peut déjà envoyer les contacts venus d'Instagram ou de Facebook dans l'appli, avec leur source.</p></details>
  <details><summary>D'où viennent les photos des produits Miidex ?</summary><p>Du site du fabricant, miidex.com : pour chaque référence, la fiche produit est recherchée et vérifiée (elle doit afficher exactement la même référence) avant de copier ses photos sur votre stockage. Les liens photos du fichier FAB-DIS 2026 ne fonctionnent plus. Un produit dont la fiche est introuvable n'est pas mis en vente.</p></details>
  <details><summary>Quel numéro reçoivent mes tickets et factures saisis en Comptabilité ?</summary><p>À la validation, chaque pièce reçoit un n° comme dans Dolibarr : <b>SI</b> + année et mois de la pièce + compteur (ex. SI2612-0874), ou <b>SA</b> pour un avoir. Le compteur est le même que celui des factures fournisseurs et continue après le dernier n° indiqué dans Réglages → Ma société → « Numérotation comme Dolibarr » (SI 872 au 24/12/2026). Le n° imprimé sur le ticket reste visible en « réf. fournisseur ». Le bouton ⬇ à côté du PDF télécharge la pièce sous le nom ff_fournisseur_reference_jj_mm_aaaa_montant.pdf. Pour que les n° restent identiques à la reprise dans Dolibarr, ne créez pas de facture fournisseur directement dans Dolibarr d'ici là.</p></details>
+ <details><summary>Comment envoyer les fiches techniques avec un devis ?</summary><p>Ouvrez le devis → Envoyer. Le cadre « Fiches à joindre » reprend les documents de chaque produit du devis (onglet Documents du produit), tous cochés : décochez ceux à ne pas envoyer, choisissez le mode (liens, pièces jointes ou un seul PDF) puis envoyez. Les liens restent valables 30 jours. Un e-mail ouvert dans votre messagerie (bouton E-mail) ne peut pas recevoir de pièce jointe automatiquement : utilisez alors les liens, « Partager le fichier » sur le téléphone, ou « ⬇ Télécharger les fiches » sur ordinateur.</p></details>
+ <details><summary>Pourquoi un visiteur ne peut-il pas télécharger la fiche technique sur la boutique ?</summary><p>C'est voulu : les documents des produits sont réservés aux comptes connectés (clients et installateurs). Le visiteur voit combien de documents existent et un bouton « Se connecter pour télécharger ». Les fichiers sont dans un stockage privé : leur adresse ne fonctionne pas sans connexion.</p></details>
+ <details><summary>Un produit Miidex n'a pas de fiche technique : pourquoi ?</summary><p>Miidex ne la publie pas pour toutes les références (lien du FAB-DIS absent ou hors ligne, et rien sur la fiche miidex.com). Ajoutez-la à la main dans l'onglet Documents du produit si vous l'avez.</p></details>
  <details><summary>Mes produits apparaissent-ils sur Google ?</summary><p>Oui, à partir du moment où Google passe sur le site : chaque produit en vente a sa page (adresse en .html), listée dans le sitemap. Comptez quelques jours à quelques semaines pour les premières apparitions. Pour accélérer, déclarez le site et le sitemap dans Google Search Console. Un produit retiré de la vente disparaît du sitemap à la mise à jour suivante (toutes les 4 heures).</p></details>
  <details><summary>Je change un prix ou un texte : quand la page Google change-t-elle ?</summary><p>La boutique change tout de suite. La page Google du produit est refaite dans les 4 heures au plus tard, et Google la relit à son propre rythme.</p></details>
  <details><summary>Pourquoi un client ne peut-il pas payer depuis la page Google ?</summary><p>La page présente le produit ; le bouton <b>Voir dans la boutique</b> ouvre la fiche de la boutique, où il ajoute au panier ou demande un devis (commandes en ligne prévues à partir du 1er avril 2027).</p></details>
@@ -2823,7 +2839,53 @@ async function vSend(id){const d=VD(id),c=C(d.client)||{},ct=d.contact?CT(c).fin
  <div class="g3"><label class="fld"><span style="font-size:14px;font-weight:600">E-mail du destinataire</span><input id="sdMail" type="email" value="${esc((ct&&ct.email)||c.email||'')}"></label><label class="fld"><span style="font-size:14px;font-weight:600">Mobile du destinataire</span><input id="sdTel" type="tel" value="${esc((ct&&(ct.mobile||ct.tel))||c.tel||'')}"></label></div>
  <div class="row"><button data-act="sdgo" data-v="mail">E-mail</button><button data-act="sdgo" data-v="wa">WhatsApp</button><button data-act="sdgo" data-v="sms">SMS</button><button data-act="sdgo" data-v="copy">Copier le message</button><button data-va="pdf" data-v="${d.id}">Télécharger le PDF</button></div>
  <p class="est">${link?'E-mail, WhatsApp et SMS envoient un lien de téléchargement sécurisé, valable 7 jours. « Partager le fichier » joint directement le PDF.':'Le message part sans lien : joignez le PDF (bouton « Télécharger le PDF ») ou utilisez « Partager le fichier ».'}</p>
- <pre class="inv" id="invTxt" style="white-space:pre-wrap">${esc(body)}</pre>`}
+ <div id="vdocBox"></div><pre class="inv" id="invTxt" style="white-space:pre-wrap">${esc(body)}</pre>`;vDocsUI(d)}
+/* ---------- FICHES TECHNIQUES JOINTES AU DEVIS (note 22) ----------
+   Une case par document des produits du devis, toutes cochées ; mode d'envoi proposé selon le poids :
+   liens de téléchargement (30 jours) · pièces jointes (avec « Partager le fichier ») · un seul PDF devis + fiches. */
+const VDOC={list:[],mode:'liens',files:{},urls:{},merged:null,busy:false,base:null};
+function vDocItems(d){const seen=new Set(),out=[];(d.lines||[]).forEach(l=>{if(l.kind)return;const p=(l.pid&&P(l.pid))||(l.ref&&S.products.find(x=>x.ref===l.ref));if(!p||seen.has(p.id))return;seen.add(p.id);(p.docs||[]).forEach((x,k)=>{if(x&&x.path)out.push({key:p.id+':'+k,pid:p.id,ref:p.refCli||p.ref||'',pname:p.name||'',t:x.t,n:x.n||docLab(x.t),s:+x.s||0,path:x.path,on:true})})});return out}
+const vDocSel=()=>VDOC.list.filter(x=>x.on);
+const vDocSize=()=>vDocSel().reduce((a,x)=>a+x.s,0);
+const vDocAuto=()=>{const n=vDocSel().length,sz=vDocSize();return !n?'liens':(sz>8*1048576||n>8)?'liens':(navigator.canShare?'pj':'liens')};
+const vDocName=x=>(x.ref?x.ref+' - ':'')+x.n+(/\.ldt$/i.test(x.path)?'.ldt':'.pdf');
+function vDocsUI(d){const box=$('#vdocBox');if(!box)return;const z=window._sdS;
+ VDOC.list=vDocItems(d);VDOC.files={};VDOC.urls={};VDOC.merged=null;VDOC.mode=vDocAuto();if(z){VDOC.base={body:z.body,short:z.short,L:z.L.slice(),links:z.links.slice()}}
+ vDocDraw();vDocPrep()}
+function vDocDraw(){const box=$('#vdocBox');if(!box)return;const L=VDOC.list;
+ if(!L.length){box.innerHTML='<p class="est" style="margin:10px 0 0">Aucune fiche technique pour les produits de ce devis (onglet « Documents » de chaque produit).</p>';return}
+ const n=vDocSel().length,sz=vDocSize(),auto=vDocAuto();
+ box.innerHTML=`<div class="box" style="margin:12px 0 0"><h3 style="margin:0 0 6px">Fiches à joindre <small class="est">${n} / ${L.length} · ${kb(sz)||'0 Ko'}</small></h3>
+ ${L.map((x,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-vdoc="${i}" ${x.on?'checked':''} style="width:auto;margin-top:3px"><span><b>${esc(x.ref||x.pname)}</b> · ${docIco(x.t)} ${esc(x.n)} <small class="est">${kb(x.s)}</small><br><small class="est">${esc(x.pname)}</small></span></label>`).join('')}
+ <div class="row" style="margin-top:8px"><button type="button" data-vdocall="1" title="Cocher toutes les fiches">Tout cocher</button><button type="button" data-vdocall="0" title="Décocher toutes les fiches">Tout décocher</button></div>
+ <h3 style="margin:12px 0 6px">Mode d'envoi des fiches</h3>
+ ${[['liens','Liens de téléchargement','Une ligne par fiche sous le message, liens valables 30 jours ; e-mail léger'],['pj','Pièces jointes PDF','Avec « Partager le fichier » : le devis et les fiches partent ensemble (jusqu\'à 8 Mo conseillé)'],['pdf1','Un seul PDF devis + fiches','Les fiches sont ajoutées à la suite du devis dans un seul fichier']].map(([k,l,h])=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:5px 0"><input type="radio" name="vdocm" data-vdocm="${k}" ${VDOC.mode===k?'checked':''} style="width:auto;margin-top:3px"><span><b>${l}</b>${k===auto?' <small class="tag" style="min-height:0;padding:1px 6px">conseillé</small>':''}<br><small class="est">${h}</small></span></label>`).join('')}
+ ${VDOC.mode==='pj'&&!navigator.canShare?'<p class="est">Sur ordinateur, le partage de fichiers n\'existe pas : téléchargez les fiches puis joignez-les à votre e-mail.</p>':''}<div class="row"><button type="button" data-vdocdl title="Télécharger les fiches cochées sur cet appareil">⬇ Télécharger les fiches</button></div>
+ <p class="est" id="vdocMsg" aria-live="polite">${VDOC.busy?'Préparation des fiches…':''}</p></div>`}
+async function vDocPrep(){const z=window._sdS;if(!z||!VDOC.base||!window.AO_DOCS)return;const sel=vDocSel();VDOC.busy=true;const m=$('#vdocMsg');if(m)m.textContent='Préparation des fiches…';
+ try{for(const x of sel){if(!VDOC.urls[x.key])VDOC.urls[x.key]=await window.AO_DOCS.url(x.path,2592000);if((VDOC.mode==='pj'||VDOC.mode==='pdf1')&&!VDOC.files[x.key]){const r=await fetch(VDOC.urls[x.key]);if(r.ok){const b=await r.blob();VDOC.files[x.key]=new File([b],vDocName(x),{type:b.type||'application/pdf'})}}}
+  if(VDOC.mode==='pdf1'){VDOC.merged=await vDocMerge(sel)}
+  if(m)m.textContent=sel.length?'Fiches prêtes.':''}catch(e){if(m)m.textContent='Fiches non préparées : '+(e.message||e)}VDOC.busy=false;vDocApply()}
+async function vDocMerge(sel){if(!window.PDFLib){await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';sc.onload=ok;sc.onerror=()=>ko(new Error('outil PDF indisponible'));document.head.appendChild(sc)})}
+ const z=window._sdS,B=VDOC.base,out=await PDFLib.PDFDocument.create();const add=async bytes=>{try{const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true});(await out.copyPages(src,src.getPageIndices())).forEach(pg=>out.addPage(pg));return true}catch(e){return false}};
+ const dv=await (await fetch(B.L[0].url)).arrayBuffer();await add(dv);let skip=0;for(const x of sel){const f=VDOC.files[x.key];if(!f||/\.ldt$/i.test(f.name)){skip++;continue}if(!(await add(await f.arrayBuffer())))skip++}
+ const bytes=await out.save(),nom=B.L[0].nom.replace(/\.pdf$/i,'')+' + fiches techniques.pdf',file=new File([bytes],nom,{type:'application/pdf'});let link=null;
+ if(window.AO_FILES){try{const pth=await window.AO_FILES.put(file,'ventes');link=await window.AO_FILES.url(pth,604800)}catch(e){}}
+ return{file,nom,url:URL.createObjectURL(file),link,skip}}
+function vDocApply(kind){const z=window._sdS,B=VDOC.base;if(!z||!B)return;const sel=vDocSel();z.body=B.body;z.short=B.short;z.L=B.L.slice();z.links=B.links.slice();if(!sel.length)return vDocShow();
+ const lines='\n\nFiches techniques (liens valables 30 jours) :\n'+sel.map(x=>'- '+vDocName(x).replace(/\.(pdf|ldt)$/i,'')+' : '+(VDOC.urls[x.key]||'(en préparation)')).join('\n');
+ if(VDOC.mode==='pdf1'&&VDOC.merged){const M=VDOC.merged;z.L=[{nom:M.nom,url:M.url,mime:'application/pdf'}];z.links=[M.link];if(M.link&&B.links[0])z.body=B.body.split(B.links[0]).join(M.link);else z.body=B.body;z.body=z.body.replace('Veuillez trouver','Veuillez trouver, avec les fiches techniques,');if(M.skip)z.body=vDocIns(z.body,lines)}
+ else if(VDOC.mode==='pj'&&(kind==='file'||!kind)){sel.forEach(x=>{const f=VDOC.files[x.key];if(f){z.L.push({nom:f.name,url:URL.createObjectURL(f),mime:f.type});z.links.push(null)}});z.body=vDocIns(B.body,'\n\nLes fiches techniques sont jointes à ce message.'+lines.replace('Fiches techniques (liens valables 30 jours) :','Si les pièces jointes ne s\'affichent pas, liens valables 30 jours :'))}
+ else z.body=vDocIns(B.body,lines);
+ z.short=B.short+(sel.length?' · fiches : '+sel.map(x=>VDOC.urls[x.key]).filter(Boolean).join(' '):'');vDocShow()}
+const vDocIns=(body,txt)=>{const k=body.indexOf('\n\nVous retrouvez aussi');if(k>=0)return body.slice(0,k)+txt+body.slice(k);const c=body.indexOf('\n\nCordialement');return c>=0?body.slice(0,c)+txt+body.slice(c):body+txt};
+function vDocShow(){const t=$('#invTxt'),z=window._sdS;if(t&&z)t.textContent=z.body}
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.vdoc!=null){const x=VDOC.list[+t.dataset.vdoc];if(x)x.on=t.checked;vDocDraw();vDocPrep();return}if(t.dataset.vdocm){VDOC.mode=t.dataset.vdocm;VDOC.merged=null;vDocDraw();vDocPrep()}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-vdocdl]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();if(!window.AO_DOCS)return toast('Disponible sur le site en ligne');const sel=vDocSel();if(!sel.length)return toast('Aucune fiche cochée');
+ for(const x of sel){try{const u=await window.AO_DOCS.url(x.path,600,vDocName(x));const a=document.createElement('a');a.href=u;a.download=vDocName(x);document.body.appendChild(a);a.click();a.remove();await new Promise(r=>setTimeout(r,400))}catch(err){toast('Fiche indisponible : '+x.n)}}toast(sel.length+' fiche(s) téléchargée(s)')},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-vdocall]');if(!b)return;e.preventDefault();VDOC.list.forEach(x=>x.on=b.dataset.vdocall==='1');VDOC.merged=null;vDocDraw();vDocPrep()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="sdgo"]');if(!b||!window._sdS||!window._sdS.vid||!VDOC.list.length)return;if(VDOC.busy){e.stopImmediatePropagation();e.preventDefault();toast('Préparation des fiches en cours, réessayez dans un instant');return}vDocApply(b.dataset.v)},true);
+
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="sdgo"]');const z=window._sdS;if(!b||!z||!z.vid)return;const d=VD(z.vid);if(d&&d.t==='D'&&d.st==='Brouillon'){d.st='Envoyé';d.sent=new Date();renderAdm()}},true);
 
 /* --- import des lignes (Modèle Excel) --- */
@@ -4174,10 +4236,24 @@ const PSH={id:null,tab:'ess',d:null};
 function catTree(){const T=new Map();const add=(path)=>{let k='';path.forEach((l,i)=>{const nk=k?k+' › '+l:l;if(!T.has(nk))T.set(nk,{l,parent:k,depth:i});k=nk})};
  S.products.forEach(p=>{if(p.cpath&&p.cpath.length)add(p.cpath);else if(p.cat)add([p.cat])});(S.ncats||[]).forEach(x=>add(x.split(' › ')));(SEO.tree||[]).forEach(x=>add(x.split(' › ')));
  return[...T.entries()].sort((a,b)=>a[0].localeCompare(b[0],'fr')).map(([k,v])=>({k,...v}))}
+/* ---------- DOCUMENTS DES PRODUITS (fiche technique, notice, fiche publicitaire…) ---------- */
+const DOCT=[['ft','Fiche technique'],['notice','Notice de pose'],['pub','Fiche publicitaire'],['ldt','Photométrie (LDT)'],['autre','Autre document']];
+const docLab=t=>(DOCT.find(x=>x[0]===t)||['', 'Document'])[1];
+const docIco=t=>({ft:'📄',notice:'🔧',pub:'📣',ldt:'💡'})[t]||'📎';
+const kb=n=>!n?'':n<1048576?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(1).replace('.',',')+' Mo';
+function docTab(p,w){const L=p.docs||[];return`<p class="sub">Documents joints au produit : ils s'envoient avec les devis (cases à cocher à l'envoi) et se téléchargent sur la boutique par les comptes connectés.</p>
+ <div class="lines">${L.map((x,i)=>`<div><span>${docIco(x.t)} <b>${esc(x.n||docLab(x.t))}</b> <small class="est">${(x.n&&x.n!==docLab(x.t))?esc(docLab(x.t))+' · ':''}${x.s?kb(x.s):''}${x.src==='miidex'?' · copié du FAB-DIS / miidex.com':''}</small></span><span class="row" style="margin:0;gap:6px"><button type="button" data-pdoc="see" data-v="${i}" style="min-height:34px" title="Ouvrir le document">Voir</button>${w?`<button type="button" data-pdoc="rm" data-v="${i}" style="min-height:34px" aria-label="Retirer le document" title="Retirer ce document du produit">✕</button>`:''}</span></div>`).join('')||'<div><span class="est">Aucun document pour ce produit.</span></div>'}</div>
+ ${w?`<div class="row" style="margin-top:10px"><select id="pdocT" aria-label="Type de document" style="width:auto">${DOCT.map(([k,l])=>`<option value="${k}" ${k==='pub'?'selected':''}>${l}</option>`).join('')}</select><label class="tag" style="min-height:44px;display:inline-flex;align-items:center;cursor:pointer" title="Choisir un PDF à joindre au produit">📎 Ajouter un PDF<input type="file" id="pdocF" accept="application/pdf,.pdf,.ldt,.ies" class="vh"></label></div><p class="est">Produits Miidex : fiche technique et notice sont copiées automatiquement quand elles existent.</p>`:''}`}
+document.addEventListener('change',async e=>{const f=e.target;if(!f||f.id!=='pdocF'||!f.files||!f.files[0])return;const p=P(PSH.id);if(!p)return;if(!window.AO_DOCS)return toast('Ajout de documents disponible sur le site en ligne');
+ const file=f.files[0];if(file.size>25*1048576)return toast('Fichier trop lourd (25 Mo maximum)');const t=($('#pdocT')||{}).value||'autre';
+ try{toast('Envoi du document…');const path=await window.AO_DOCS.put(file,p.id);p.docs=[...(p.docs||[]),{t,n:docLab(t),s:file.size,path,src:'manuel',file:file.name,at:new Date().toISOString()}];PSH.tab='doc';pshDraw();if(typeof saveNow==='function')saveNow();toast('Document ajouté')}catch(x){toast('Document non envoyé : '+(x.message||x))}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-pdoc]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const p=P(PSH.id);if(!p)return;const L=p.docs||[],x=L[+b.dataset.v];if(!x)return;
+ if(b.dataset.pdoc==='see'){if(!window.AO_DOCS)return toast('Disponible sur le site en ligne');const w=window.open('','_blank');try{const u=await window.AO_DOCS.url(x.path,600);if(w)w.location=u;else location.href=u}catch(err){w&&w.close();toast('Document indisponible : '+(err.message||err))}return}
+ if(b.dataset.pdoc==='rm'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}p.docs=L.filter(y=>y!==x);if(x.src!=='miidex'&&window.AO_DOCS)window.AO_DOCS.del(x.path).catch(()=>{});pshDraw();if(typeof saveNow==='function')saveNow();toast('Document retiré')}},true);
 function pshOpen(id,tab){const p=P(id);if(!p)return;PSH.id=id;PSH.tab=tab||'ess';
  const main=p.cpath&&p.cpath.length?p.cpath.join(' › '):(p.cat||'');const others=(p.cats||[]).map(l=>{const n=catTree().find(c=>c.l===l);return n?n.k:l});
  PSH.d={name:p.name||'',ref:p.ref||'',refCli:p.refCli||'',ean:p.ean||'',desc:p.desc||'',imgs:[p.img,...(p.imgs||[])].filter(Boolean),web:!!p.web,buy:p.buy!==false,star:!!p.star,obs:!!p.obs,aud:p.aud||'all',cost:+p.cost||0,price:+p.price||0,stock:+p.stock||0,min:+p.min||0,dly:p.dly||'',mt:p.mt||'',md:p.md||'',kw:p.kw||'',url:p.url||'',alt:p.alt||'',main,cats:new Set([main,...others].filter(Boolean))};pshDraw()}
-function pshDraw(){const p=P(PSH.id),d=PSH.d,w=rightOf('stock')==='w',T=[['ess','Essentiel'],['cat','Catégories'],['prix','Prix'],['qte','Quantités'],['seo','Référencement']];
+function pshDraw(){const p=P(PSH.id),d=PSH.d,w=rightOf('stock')==='w',T=[['ess','Essentiel'],['cat','Catégories'],['prix','Prix'],['qte','Quantités'],['doc','Documents'+((p.docs||[]).length?' ('+p.docs.length+')':'')],['seo','Référencement']];
  const ttc=Math.round(d.price*(1+TVA)*100)/100,mg=d.price?Math.round((1-d.cost/d.price)*100):0;let body='';
  if(PSH.tab==='ess')body=`<div class="fld"><label for="psn">Nom du produit</label><input id="psn" data-psh="name" value="${esc(d.name)}"></div>
   <div class="row"><div class="fld"><label for="psr">Référence</label><input id="psr" data-psh="ref" value="${esc(d.ref)}"></div><div class="fld"><label for="psq">Réf. sur les devis clients</label><input id="psq" data-psh="refCli" value="${esc(d.refCli)}" placeholder="${esc(refCliAuto(p))}"><small class="est">À la place de la vraie référence. Vide = ${esc(refCliAuto(p))}</small></div><div class="fld"><label for="pse">Code-barres EAN</label><input id="pse" data-psh="ean" value="${esc(d.ean)}"></div></div>
@@ -4192,6 +4268,7 @@ function pshDraw(){const p=P(PSH.id),d=PSH.d,w=rightOf('stock')==='w',T=[['ess',
  else if(PSH.tab==='prix')body=`<div class="row"><div class="fld"><label for="psc">Prix d'achat HT</label><input id="psc" type="number" step="0.01" data-psh="cost" value="${d.cost}"></div><div class="fld"><label for="psp">Prix de vente HT</label><input id="psp" type="number" step="0.01" data-psh="price" value="${d.price}"></div><div class="fld"><label for="pst">Prix de vente TTC</label><input id="pst" type="number" step="0.01" data-pshttc value="${ttc}"></div></div>
   <p class="sub">Marge : <b>${mg} %</b> · ${eur(d.price-d.cost)} HT par pièce · TVA ${Math.round(TVA*100)} %</p>
   ${(p.sups||[]).length?`<div class="scroll"><table class="stack"><thead><tr><th>Fournisseur</th><th>Réf. fournisseur</th><th class="num">Prix d'achat HT</th><th class="num">Qté minimum</th></tr></thead><tbody>${p.sups.map(x=>`<tr><td>${esc(x.sup||'')}</td><td>${esc(x.ref||'')}</td><td class="num">${eur(+x.pu||+x.cost||0)}</td><td class="num">${x.q||x.qmin||''}</td></tr>`).join('')}</tbody></table></div>`:p.sup?`<p class="est">Fournisseur : ${esc(p.sup)}${p.supRef?' · réf. '+esc(p.supRef):''}</p>`:''}`;
+ else if(PSH.tab==='doc')body=docTab(p,w);
  else if(PSH.tab==='qte')body=`<div class="row"><div class="fld"><label for="psq">Stock</label><input id="psq" type="number" data-psh="stock" value="${d.stock}"></div><div class="fld"><label for="psm">Seuil d'alerte (0 = pas d'alerte)</label><input id="psm" type="number" min="0" data-psh="min" value="${d.min}"></div></div>
   <div class="fld"><label for="psy">Délai quand le stock est à 0 (sur commande)</label><input id="psy" data-psh="dly" value="${esc(d.dly)}" placeholder="${esc(DLY())}"></div><p class="est">Le stock n'est jamais montré aux clients sur la boutique.</p>`;
  else body=`<div class="fld"><label for="psmt">Titre pour Google <small class="est">${d.mt.length}/60</small></label><input id="psmt" data-psh="mt" value="${esc(d.mt)}" maxlength="70"></div>
@@ -5630,6 +5707,16 @@ function bList(A){const l=bLieu(),q=(S.q||'').trim(),v=vit(),cat=S.cat;let L,t,d
  ${R.length?`<div class="bgrid">${R.slice(0,BF.n).map(bCard).join('')}</div>`:'<p class="bvide">Aucun produit avec ces filtres. Retirez-en un pour élargir.</p>'}${R.length>BF.n?`<button data-bplus style="align-self:center">Voir plus (${R.length-BF.n} restants)</button>`:''}</div></section>`
  :`<section class="blist"><p class="bvide">${q?'Aucun produit trouvé. Essayez une référence ou un seul mot, par exemple « applique ».':'Pas encore de produit en ligne ici.'} Écrivez-nous à ${esc(S.soc.email)}, nous vous répondons avec un prix.</p></section>`)}
 const bPhotos=p=>[p.img,...(p.imgs||[])].filter(Boolean);
+/* Documents du produit (fiche technique, notice…) : téléchargement réservé aux comptes connectés (note 22) */
+const bLogged=()=>{try{return!!(typeof me==='function'&&me())}catch(e){return false}};
+const bDocLab=t=>({ft:'Fiche technique',notice:'Notice de pose',pub:'Fiche publicitaire',ldt:'Photométrie (LDT)'})[t]||'Document';
+const bKb=n=>!n?'':n<1048576?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(1).replace('.',',')+' Mo';
+function bDocs(p){const L=(p.docs||[]).filter(x=>x&&x.path);if(!L.length)return'';
+ if(!bLogged())return`<div class="bdocs"><h2>Documents</h2><p class="bdl lock">🔒 ${L.length} document${L.length>1?'s':''} : ${esc([...new Set(L.map(x=>(x.n||bDocLab(x.t)).toLowerCase()))].join(', '))}</p><button class="bsec2" data-bacc>Se connecter pour télécharger</button></div>`;
+ return`<div class="bdocs"><h2>Documents</h2>${L.map((x,i)=>`<button class="bdl" data-bdoc="${p.id}:${i}" aria-label="Télécharger ${esc(x.n||bDocLab(x.t))}">⬇ <span>${esc(x.n||bDocLab(x.t))}</span><small>${/\.ldt$/i.test(x.path)?'LDT':'PDF'}${x.s?' · '+bKb(x.s):''}</small></button>`).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bdoc]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const [pid,i]=b.dataset.bdoc.split(':');const p=S.products.find(x=>String(x.id)===pid);const x=p&&(p.docs||[]).filter(y=>y&&y.path)[+i];if(!x)return;
+ if(!window.AO_DOCS||!bLogged())return toast('Connectez-vous pour télécharger les documents');const nm=((p.ref?p.ref+' - ':'')+(x.n||bDocLab(x.t))).replace(/[^\p{L}\p{N} ._-]+/gu,'')+(/\.ldt$/i.test(x.path)?'.ldt':'.pdf');
+ try{const u=await window.AO_DOCS.url(x.path,600,nm);const a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove()}catch(err){toast('Document indisponible pour le moment')}},true);
 function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.length-1)),paras=(p.desc||'').split('\n').filter(Boolean),f=bFam(p),l=vit().lieux.find(l=>lieuProds(l,[p]).length);
  const rel=[...new Set([...A.filter(x=>x!==p&&x.cat===p.cat),...(l?lieuProds(l,A).filter(x=>x!==p):[])])].slice(0,4);
  const rows=[['Couleur de lumière',s.k?s.k+' K, '+kNom(s.k):''],['Puissance',s.w],['Étanchéité',s.ip],['Culot',s.c],['Pose',s.pose],['Référence',p.ref],['Code EAN',p.ean],['Catégorie',p.cat],['Livraison','France métropolitaine']].filter(x=>x[1]);
@@ -5639,7 +5726,7 @@ function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.le
  ${!bTeam()?'':p.stock<1?`<p class="bstk att">Sur commande · visible par l'équipe seulement</p>`:`<p class="bstk">En stock : ${p.stock} · visible par l'équipe seulement</p>`}
  <div class="bach"><label><span>Quantité</span> <input type="number" id="bqty" value="1" min="1" max="999" aria-label="Quantité"></label><button class="bmain" data-badd="${p.id}">Ajouter au panier</button></div>
  ${shopPro()?'':'<p class="bnote">Installateur ? <button data-bacc>Connectez-vous</button> pour voir votre prix pro.</p>'}
- <dl class="bspec">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="bdesc">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div></section>
+ <dl class="bspec">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${bDocs(p)}<div class="bdesc">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div></section>
  ${rel.length?`<section class="bsec" style="padding-top:0;padding-bottom:72px"><h2>Dans la même gamme</h2><div class="bgrid">${rel.map(bCard).join('')}</div></section>`:''}`}
 renderShop=function(){
  document.body.classList.add('vshop');const A=S.products.filter(shopOK),root=$('#shop');let bq=document.getElementById('bq');if(!bq){bq=document.createElement('div');bq.id='bq';bq.innerHTML='<div id="bprev"></div><nav id="bnavM" class="bnav" aria-label="Catégories"></nav><div id="bbody"></div><footer class="bfoot"></footer>';root.appendChild(bq)}
@@ -5726,7 +5813,7 @@ const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.
 const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:(S[k]===undefined?(k==='mtun'?(S.mtun={}):null):S[k]);
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
 /* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
-const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
+const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),docs:(p.docs||[]).filter(x=>x&&x.path).map(x=>({t:x.t,n:x.n,s:x.s||0,path:x.path})),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
 /* Les réglages d'apparence (S.vit) voyagent dans le catalogue public, sur une ligne « id −1 » jamais en vente : les visiteurs les lisent sans droit supplémentaire */
 function publicCatalog(){const L=S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem);const PB=S.mtun&&S.mtun.pub,V=Object.assign({},S.vit||{},S.soc&&S.soc.logo?{_logo:S.soc.logo,_logoMark:S.soc.logoMark||''}:{},{_seo:{cats:SEO.cats||{},redirs:(SEO.redirs||[]).slice(0,500).map(r=>({from:r.from,to:r.to}))}},PB?{_pro:{popup:PB.popup||null,devisBtn:PB.devisBtn!==false,pages:(PB.pages||[]).map(g=>({slug:g.slug,titre:g.titre,sous:g.sous||'',texte:g.texte||'',img:g.img||'',bouton:g.bouton||'',on:g.on!==false,fin:g.fin||''}))}}:{});if(Object.keys(V).length)L.push({id:-1,ref:'',name:'',cat:'',url:'',price:0,stock:0,web:false,_vit:V});return L}
 function proCatalog(){return S.products.filter(p=>p.web===true&&p.aud==='pro').map(pubItem)}
@@ -6117,7 +6204,15 @@ const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.clien
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
 if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};
-if(sb)window.AO_FILES={
+if(sb)/* Fiches techniques, notices… des produits : stockage privé « ao-docs », lisible par tout compte connecté (équipe et clients) */
+window.AO_DOCS={
+ async put(f,pid){if(!sb)throw new Error('connexion requise');const nm=(f.name||'document').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
+  const path=`p/${pid}-${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-docs').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
+  if(error)throw new Error(/row-level security/.test(error.message)?'accès réservé à l\'équipe connectée':error.message);return path},
+ async url(path,sec,dl){if(!sb)throw new Error('connexion requise');const {data,error}=await sb.storage.from('ao-docs').createSignedUrl(path,sec||600,dl?{download:dl}:undefined);if(error)throw new Error(/not found|Object not found/i.test(error.message)?'fichier introuvable':error.message);return data.signedUrl},
+ async del(path){if(sb)await sb.storage.from('ao-docs').remove([path])}
+};
+window.AO_FILES={
  async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
   const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
   if(error)throw new Error(error.message==='new row violates row-level security policy'?'accès réservé à l\'équipe connectée':error.message);setTimeout(saveNow,300);return path},

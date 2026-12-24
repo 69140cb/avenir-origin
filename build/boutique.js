@@ -68,6 +68,16 @@ function bList(A){const l=bLieu(),q=(S.q||'').trim(),v=vit(),cat=S.cat;let L,t,d
  ${R.length?`<div class="bgrid">${R.slice(0,BF.n).map(bCard).join('')}</div>`:'<p class="bvide">Aucun produit avec ces filtres. Retirez-en un pour élargir.</p>'}${R.length>BF.n?`<button data-bplus style="align-self:center">Voir plus (${R.length-BF.n} restants)</button>`:''}</div></section>`
  :`<section class="blist"><p class="bvide">${q?'Aucun produit trouvé. Essayez une référence ou un seul mot, par exemple « applique ».':'Pas encore de produit en ligne ici.'} Écrivez-nous à ${esc(S.soc.email)}, nous vous répondons avec un prix.</p></section>`)}
 const bPhotos=p=>[p.img,...(p.imgs||[])].filter(Boolean);
+/* Documents du produit (fiche technique, notice…) : téléchargement réservé aux comptes connectés (note 22) */
+const bLogged=()=>{try{return!!(typeof me==='function'&&me())}catch(e){return false}};
+const bDocLab=t=>({ft:'Fiche technique',notice:'Notice de pose',pub:'Fiche publicitaire',ldt:'Photométrie (LDT)'})[t]||'Document';
+const bKb=n=>!n?'':n<1048576?Math.max(1,Math.round(n/1024))+' Ko':(n/1048576).toFixed(1).replace('.',',')+' Mo';
+function bDocs(p){const L=(p.docs||[]).filter(x=>x&&x.path);if(!L.length)return'';
+ if(!bLogged())return`<div class="bdocs"><h2>Documents</h2><p class="bdl lock">🔒 ${L.length} document${L.length>1?'s':''} : ${esc([...new Set(L.map(x=>(x.n||bDocLab(x.t)).toLowerCase()))].join(', '))}</p><button class="bsec2" data-bacc>Se connecter pour télécharger</button></div>`;
+ return`<div class="bdocs"><h2>Documents</h2>${L.map((x,i)=>`<button class="bdl" data-bdoc="${p.id}:${i}" aria-label="Télécharger ${esc(x.n||bDocLab(x.t))}">⬇ <span>${esc(x.n||bDocLab(x.t))}</span><small>${/\.ldt$/i.test(x.path)?'LDT':'PDF'}${x.s?' · '+bKb(x.s):''}</small></button>`).join('')}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-bdoc]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const [pid,i]=b.dataset.bdoc.split(':');const p=S.products.find(x=>String(x.id)===pid);const x=p&&(p.docs||[]).filter(y=>y&&y.path)[+i];if(!x)return;
+ if(!window.AO_DOCS||!bLogged())return toast('Connectez-vous pour télécharger les documents');const nm=((p.ref?p.ref+' - ':'')+(x.n||bDocLab(x.t))).replace(/[^\p{L}\p{N} ._-]+/gu,'')+(/\.ldt$/i.test(x.path)?'.ldt':'.pdf');
+ try{const u=await window.AO_DOCS.url(x.path,600,nm);const a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove()}catch(err){toast('Document indisponible pour le moment')}},true);
 function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.length-1)),paras=(p.desc||'').split('\n').filter(Boolean),f=bFam(p),l=vit().lieux.find(l=>lieuProds(l,[p]).length);
  const rel=[...new Set([...A.filter(x=>x!==p&&x.cat===p.cat),...(l?lieuProds(l,A).filter(x=>x!==p):[])])].slice(0,4);
  const rows=[['Couleur de lumière',s.k?s.k+' K, '+kNom(s.k):''],['Puissance',s.w],['Étanchéité',s.ip],['Culot',s.c],['Pose',s.pose],['Référence',p.ref],['Code EAN',p.ean],['Catégorie',p.cat],['Livraison','France métropolitaine']].filter(x=>x[1]);
@@ -77,7 +87,7 @@ function bProd(p,A){const s=spec(p),G=bPhotos(p),i=Math.min(BF.g,Math.max(0,G.le
  ${!bTeam()?'':p.stock<1?`<p class="bstk att">Sur commande · visible par l'équipe seulement</p>`:`<p class="bstk">En stock : ${p.stock} · visible par l'équipe seulement</p>`}
  <div class="bach"><label><span>Quantité</span> <input type="number" id="bqty" value="1" min="1" max="999" aria-label="Quantité"></label><button class="bmain" data-badd="${p.id}">Ajouter au panier</button></div>
  ${shopPro()?'':'<p class="bnote">Installateur ? <button data-bacc>Connectez-vous</button> pour voir votre prix pro.</p>'}
- <dl class="bspec">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="bdesc">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div></section>
+ <dl class="bspec">${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${bDocs(p)}<div class="bdesc">${paras.map(x=>`<p>${esc(x)}</p>`).join('')}</div></div></section>
  ${rel.length?`<section class="bsec" style="padding-top:0;padding-bottom:72px"><h2>Dans la même gamme</h2><div class="bgrid">${rel.map(bCard).join('')}</div></section>`:''}`}
 renderShop=function(){
  document.body.classList.add('vshop');const A=S.products.filter(shopOK),root=$('#shop');let bq=document.getElementById('bq');if(!bq){bq=document.createElement('div');bq.id='bq';bq.innerHTML='<div id="bprev"></div><nav id="bnavM" class="bnav" aria-label="Catégories"></nav><div id="bbody"></div><footer class="bfoot"></footer>';root.appendChild(bq)}

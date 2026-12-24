@@ -8,7 +8,7 @@ const dec=v=>JSON.parse(JSON.stringify(v),(k,x)=>x&&typeof x==='object'&&!Array.
 const getKey=k=>k==='misc'?{cash:S.cash,auto:S.auto,lockDate:S.lockDate,seo:SEO}:(S[k]===undefined?(k==='mtun'?(S.mtun={}):null):S[k]);
 function setKey(k,v){if(k==='misc'){if(v){if(v.cash!=null)S.cash=v.cash;S.auto=!!v.auto;S.lockDate=v.lockDate||null;if(v.seo)Object.assign(SEO,v.seo)}return}if(k==='roles'){Object.keys(v||{}).forEach(r=>{if(S.roles[r])S.roles[r]=v[r]});return}S[k]=v}
 /* Catalogue public : seulement les produits « en vente » pour tout le monde ; les « pros seulement » vont dans pro_catalog (lisible des comptes pros) */
-const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
+const pubItem=p=>({id:p.id,ref:p.ref,ean:p.ean,name:p.name,cat:p.cat,cpath:p.cpath,price:p.price,stock:0,min:0,cost:0,sup:'',img:p.img,src:p.src,url:p.url,mt:p.mt,md:p.md,kw:p.kw,alt:p.alt,desc:p.desc,web:true,aud:p.aud==='pro'?'pro':'all',dly:p.dly||'',imgs:(p.imgs||[]).slice(0,5),docs:(p.docs||[]).filter(x=>x&&x.path).map(x=>({t:x.t,n:x.n,s:x.s||0,path:x.path})),star:!!p.star,sord:p.sord||0,starAt:p.starAt||0});
 /* Les réglages d'apparence (S.vit) voyagent dans le catalogue public, sur une ligne « id −1 » jamais en vente : les visiteurs les lisent sans droit supplémentaire */
 function publicCatalog(){const L=S.products.filter(p=>p.web===true&&p.aud!=='pro').map(pubItem);const PB=S.mtun&&S.mtun.pub,V=Object.assign({},S.vit||{},S.soc&&S.soc.logo?{_logo:S.soc.logo,_logoMark:S.soc.logoMark||''}:{},{_seo:{cats:SEO.cats||{},redirs:(SEO.redirs||[]).slice(0,500).map(r=>({from:r.from,to:r.to}))}},PB?{_pro:{popup:PB.popup||null,devisBtn:PB.devisBtn!==false,pages:(PB.pages||[]).map(g=>({slug:g.slug,titre:g.titre,sous:g.sous||'',texte:g.texte||'',img:g.img||'',bouton:g.bouton||'',on:g.on!==false,fin:g.fin||''}))}}:{});if(Object.keys(V).length)L.push({id:-1,ref:'',name:'',cat:'',url:'',price:0,stock:0,web:false,_vit:V});return L}
 function proCatalog(){return S.products.filter(p=>p.web===true&&p.aud==='pro').map(pubItem)}
@@ -399,7 +399,15 @@ const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.clien
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
 if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};
-if(sb)window.AO_FILES={
+if(sb)/* Fiches techniques, notices… des produits : stockage privé « ao-docs », lisible par tout compte connecté (équipe et clients) */
+window.AO_DOCS={
+ async put(f,pid){if(!sb)throw new Error('connexion requise');const nm=(f.name||'document').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
+  const path=`p/${pid}-${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-docs').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
+  if(error)throw new Error(/row-level security/.test(error.message)?'accès réservé à l\'équipe connectée':error.message);return path},
+ async url(path,sec,dl){if(!sb)throw new Error('connexion requise');const {data,error}=await sb.storage.from('ao-docs').createSignedUrl(path,sec||600,dl?{download:dl}:undefined);if(error)throw new Error(/not found|Object not found/i.test(error.message)?'fichier introuvable':error.message);return data.signedUrl},
+ async del(path){if(sb)await sb.storage.from('ao-docs').remove([path])}
+};
+window.AO_FILES={
  async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
   const path=`${k||'doc'}/${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-files').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
   if(error)throw new Error(error.message==='new row violates row-level security policy'?'accès réservé à l\'équipe connectée':error.message);setTimeout(saveNow,300);return path},

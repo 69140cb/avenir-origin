@@ -176,5 +176,23 @@
     "N° SI donné (ex. SI2612-0873) ; ⬇ télécharge le PDF nommé ff_…"
    ]
   ]
+ ],
+ [
+  "fiches",
+  "Envoyer les fiches techniques avec un devis",
+  [
+   [
+    "img/notice/doc-1.jpg",
+    "Fiche produit → onglet Documents : fiche technique et notice ; « 📎 Ajouter un PDF » pour une fiche publicitaire"
+   ],
+   [
+    "img/notice/doc-2.jpg",
+    "Devis → Envoyer : « Fiches à joindre », toutes cochées ; décochez au besoin"
+   ],
+   [
+    "img/notice/doc-3.jpg",
+    "Mode d'envoi : liens, pièces jointes ou un seul PDF devis + fiches"
+   ]
+  ]
  ]
 ]
