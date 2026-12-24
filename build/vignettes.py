@@ -152,7 +152,11 @@ def main():
         # Fiches techniques : onglet Documents + envoi du devis (données fictives)
         st = []
         reset("S.me=S.users[0].id;document.body.classList.add('space-adm');render();S.tab='stock';S.products=S.products.filter(x=>x.id!==99001);S.products.push({id:99001,ref:'EX-1001',name:'Hublot exemple 11 W 4000 K IP65',cat:'Hublots LED',price:46.9,cost:20,stock:0,min:0,web:true,url:'hublot-exemple',desc:'Hublot étanche pour garage et cave.',mt:'',md:'',kw:'',alt:'',img:'',imgs:[],ean:'',sup:'Exemple',cats:[],cpath:['Luminaires intérieur','Hublots LED'],docs:[{t:'ft',n:'Fiche technique',s:368000,path:'m/ex-ft.pdf',src:'miidex'},{t:'notice',n:'Notice de pose',s:1240000,path:'m/ex-notice.pdf',src:'miidex'}]})")
-        E("pshOpen(99001,'doc')"); pg.wait_for_timeout(500)
+        E("const p=P(99001);p.eco=0.08;p.fab={gar:24,qmc:1,ub:'EA',douane:'9405119090',fam:'FAMILLE REMISE A',dateT:'01/01/2026',rohs:true,art:{h:22,l:8.4,p:22.4,u:'cm',kg:0.408},condit:[{n:1,q:1,ean:'',h:22,l:8.4,p:22.4,u:'cm',kg:0.41},{n:2,q:10,ean:'43700000000000',h:46,l:25,p:45,u:'cm',kg:4.7}],src:'FAB-DIS Exemple 2026'};pshOpen(99001,'fab')"); pg.wait_for_timeout(500)
+        stf = [(shot('fab-1', '#pfeco', None), 'Fiche produit → onglet FAB-DIS : éco-participation, garantie, minimum, conditionnements')]
+        E("const t=[...document.querySelectorAll('#dlg table')].pop();if(t)t.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
+        stf.append((shot('fab-2', '#dlg table', None), 'Conditionnements : carton de 10, palette… avec code-barres et poids'))
+        E("PSH.tab='doc';pshDraw()"); pg.wait_for_timeout(400)
         E("const x=document.querySelector('#pdocF');if(x)x.closest('label').scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         st.append((shot('doc-1', 'label[title^="Choisir un PDF"]', None), 'Fiche produit → onglet Documents : fiche technique et notice ; « 📎 Ajouter un PDF » pour une fiche publicitaire'))
         E("close();S.vdocs=S.vdocs.filter(d=>d.id!==78);S.vdocs.push({id:78,t:'D',num:'PR2612-0078',client:5,date:new Date(),valid:30,obj:'Éclairage garage',lines:[{pid:99001,ref:'EX-1001',name:'Hublot exemple 11 W 4000 K IP65',qty:4,pu:46.9,taux:20}],st:'Brouillon'});vSend(78)"); pg.wait_for_timeout(1800)
@@ -163,6 +167,7 @@ def main():
         E("const b=document.querySelector('[data-vdocm]');if(b)b.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         st.append((shot('doc-3', '[data-vdocm="liens"]', None), 'Mode d\'envoi : liens, pièces jointes ou un seul PDF devis + fiches'))
         TASKS.append(('fiches', 'Envoyer un devis par e-mail avec le PDF et les fiches techniques', st))
+        TASKS.append(('fabdis', 'Infos FAB-DIS et éco-participation d\'un produit', stf))
         print('erreurs page :', errs[:3])
         b.close()
     json.dump(TASKS, open(OUT + '/notice.json', 'w'), ensure_ascii=False, indent=1)

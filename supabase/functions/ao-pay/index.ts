@@ -109,6 +109,15 @@ Deno.serve(async (req) => {
         i++;
       }
       if (cp && b.__min && ht < b.__min) return out({ error: "Ce code demande une commande d'au moins " + b.__min + " € HT" }, 400);
+      // Éco-participation DEEE : somme des produits, ligne à part (jamais remisée ni incluse dans le prix)
+      const eco = Math.round(L.reduce((s, l) => s + (+(cat.get(l.pid)!.eco as number) || 0) * l.qty, 0) * 100) / 100;
+      if (eco > 0) {
+        p.set(`line_items[${i}][quantity]`, "1");
+        p.set(`line_items[${i}][price_data][currency]`, "eur");
+        p.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(eco * 1.2 * 100)));
+        p.set(`line_items[${i}][price_data][product_data][name]`, "Éco-participation DEEE (recyclage)");
+        i++;
+      }
       const port = vit.port || {}; const pht = ht <= 0 || ht >= +(port.franco ?? 300) ? 0 : Math.max(0, +(port.ht ?? 12));
       if (pht > 0) {
         p.set(`line_items[${i}][quantity]`, "1");

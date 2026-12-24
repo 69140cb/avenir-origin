@@ -198,5 +198,19 @@
     "Mode d'envoi : liens, pièces jointes ou un seul PDF devis + fiches"
    ]
   ]
+ ],
+ [
+  "fabdis",
+  "Infos FAB-DIS et éco-participation d'un produit",
+  [
+   [
+    "img/notice/fab-1.jpg",
+    "Fiche produit → onglet FAB-DIS : éco-participation, garantie, minimum, conditionnements"
+   ],
+   [
+    "img/notice/fab-2.jpg",
+    "Conditionnements : carton de 10, palette… avec code-barres et poids"
+   ]
+  ]
  ]
 ]

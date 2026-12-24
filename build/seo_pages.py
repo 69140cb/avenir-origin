@@ -149,7 +149,7 @@ def build(out, data):
             bc = f'<p class="ari"><a href="/">Accueil</a> › <a href="/{cs}/">{E(ct)}</a> › {E(p["name"])}</p>'
             body = f"""{bc}<div class="pg"><div>{ph}</div><div><h1>{E(p['name'])}</h1>
 <p class="ref">Réf. {E(p.get('ref'))}{(' · EAN ' + E(p.get('ean'))) if p.get('ean') else ''}</p>
-<p class="px">{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(float(p.get('price') or 0))} HT</p>
+<p class="px">{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(float(p.get('price') or 0))} HT{eco_txt(p)}</p>
 <a class="bt" href="/#produit-{E(p.get('url'))}">Voir dans la boutique</a>
 {desc_html(p.get('desc'))}</div></div>
 <h2>Dans la même catégorie</h2><div class="gr">{''.join(card(q) for q in [q for q in L if q is not p][:8])}</div>"""
@@ -195,6 +195,10 @@ def build(out, data):
     for cs, R in rules.items():
         wr(f"{cs}/.htaccess", '\n'.join(R) + '\n')
     return len(P), len(bycat)
+
+def eco_txt(p):
+    e = float(p.get('eco') or 0)
+    return f"<br>+ {eur(e * (1 + TVA))} TTC d'éco-participation DEEE, en plus du prix" if e > 0 else ''
 
 def card(q):
     pr = float(q.get('price') or 0) * (1 + TVA)
