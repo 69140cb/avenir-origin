@@ -1,5 +1,5 @@
 -- v24 · Photos Miidex depuis le FAB-DIS 2026 (fonction ao-miidex, tâche planifiée « ao-miidex-photos »)
--- L'adresse du dossier photos (miidex_media) est enregistrée à part, directement dans l'éditeur SQL, jamais dans le dépôt.
+-- Photos prises sur les fiches du site miidex.com (les liens du FAB-DIS ne répondent plus).
 create or replace function public.ao_miidex_todo(lim int) returns table(id bigint, data jsonb)
 language sql security definer set search_path = public as $$
   select p.id, p.data from ao_products p
@@ -22,7 +22,7 @@ insert into public.ao_kv (k, v) values ('miidex_key', replace(gen_random_uuid():
 select cron.unschedule('ao-miidex-photos') where exists (select 1 from cron.job where jobname = 'ao-miidex-photos');
 select cron.schedule('ao-miidex-photos', '* * * * *', $c$
   select net.http_post(
-    url := 'https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-miidex?n=25',
+    url := 'https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-miidex?n=10',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-ao-key', (select v from public.ao_kv where k = 'miidex_key')),
     body := '{}'::jsonb, timeout_milliseconds := 120000)
   where (select public.ao_miidex_todo_count()) > 0
