@@ -147,7 +147,7 @@ async function run(admin: any) {
         if (!EMAIL.test(e) || !m.societe || m.optin === "non" || unsub.has(e) || known.has(e) || done.has("PR:" + e)) continue;
         done.add("PR:" + e);
         const before = entries.length;
-        add("prospect", "PR:" + e, { email: e, name: [m.prenom, m.nom].filter(Boolean).join(" ") || m.societe, prenom: m.prenom || "", nom: m.nom || "", societe: m.societe, client_id: null, pro: true }, now, { liste: L.name || "" });
+        add("prospect", "PR:" + e, { email: e, name: [m.prenom, m.nom].filter(Boolean).join(" ") || m.societe, prenom: m.prenom || "", nom: m.nom || "", societe: m.societe, client_id: null, pro: true }, now, { liste: L.name || "", origine: String(m.origine || "").slice(0, 200) });
         if (entries.length > before) room--;
       }
     }
@@ -284,8 +284,8 @@ async function run(admin: any) {
       else if (st.link === "devis") { lien = SITE() + "#demande-devis"; }
       else { lien = SITE(); const sug = [...cat.values()].filter((x) => x.img && x.web !== false).sort((a, b) => +b.id - +a.id).slice(0, 3); if (st.link === "nouveautes") bloc = sug.map((x) => card(x)).join(""); }
       const fill = (s: string, html: boolean) => {
-        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || ""), guide: SITE() + "guide-eclairage-avenir-origin.pdf", operation: String(p.nom || data.op || ""), debut: p.debut ? frD(dayStart(p.debut)!) : "", finop: p.fin ? frD(dayEnd(p.fin)!) : "" };
-        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois|guide|operation|debut|finop)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
+        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || ""), guide: SITE() + "guide-eclairage-avenir-origin.pdf", operation: String(p.nom || data.op || ""), origine: String(data.origine || ""), debut: p.debut ? frD(dayStart(p.debut)!) : "", finop: p.fin ? frD(dayEnd(p.fin)!) : "" };
+        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois|guide|operation|debut|finop|origine)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
         if (html) o = o.split("%%BLOC%%").join(bloc);
         return o.replace(/Bonjour ,/g, "Bonjour,");
       };

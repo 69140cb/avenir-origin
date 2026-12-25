@@ -230,5 +230,23 @@
     "Réglages : durées de pause, quarantaine des inactifs, e-mail « Voulez-vous continuer ? »"
    ]
   ]
+ ],
+ [
+  "sirene",
+  "Trouver des entreprises à prospecter (base Sirene)",
+  [
+   [
+    "img/notice/sir-1.jpg",
+    "Prospection → 🏢 Entreprises (Sirene) : activité, zone, taille → « Rechercher »"
+   ],
+   [
+    "img/notice/sir-2.jpg",
+    "Cochez les entreprises, puis « Importer » dans la liste « Prospects Sirene »"
+   ],
+   [
+    "img/notice/sir-3.jpg",
+    "« Chercher le site », collez l'e-mail pro, choisissez son origine → « Enregistrer »"
+   ]
+  ]
  ]
 ]
