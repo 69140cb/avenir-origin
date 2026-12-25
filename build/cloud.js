@@ -144,7 +144,14 @@ window.AO_MAIL={
  ping:async()=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'ping'}});if(error){let b=null;try{b=await error.context.json()}catch(x){}return{ok:false,error:(b&&b.error)||'Fonction e-mailing indisponible'}}return data},
  sms:async(items,opt)=>{const {data,error}=await sb.functions.invoke('ao-mail',{body:{action:'sms',items,...(opt||{})}});if(error){let b=null;try{b=await error.context.json()}catch(x){}throw new Error((b&&b.error)||error.message)}return data},
  stats:async()=>{const r=await sb.rpc('ao_mail_stats');if(r.error)throw r.error;return r.data},
- unsubs:async()=>{const r=await sb.from('ao_unsub').select('email').limit(10000);if(r.error)return[];return(r.data||[]).map(x=>x.email)}};
+ unsubs:async()=>{const r=await sb.from('ao_unsub').select('email').limit(10000);if(r.error)return[];return(r.data||[]).map(x=>x.email)},
+ /* v28 : statuts e-mail (stop, pause, quarantaine, invalide) */
+ statuts:async()=>{let r=await sb.from('ao_unsub').select('email,mode,until,reason,at,source').limit(20000);if(r.error){r=await sb.from('ao_unsub').select('email,at,source').limit(20000);if(r.error)return[];return(r.data||[]).map(x=>({...x,mode:'stop'}))}return r.data||[]},
+ mark:async(email,mode,reason)=>{const r=await sb.from('ao_unsub').insert([{email:String(email).toLowerCase(),mode,reason:reason||null,source:'équipe'}]);if(r.error)throw new Error(r.error.message);return true},
+ unmark:async email=>{const r=await sb.from('ao_unsub').delete().eq('email',String(email).toLowerCase()).in('mode',['quarantaine','invalide']);if(r.error)throw new Error(r.error.message);return true},
+ hyg:async()=>{const r=await sb.from('ao_docs').select('data').eq('key','mhyg').maybeSingle();return r.data&&r.data.data||null},
+ reeng:async()=>{const r=await sb.from('ao_mail_reeng').select('email,sent_at').limit(5000);return r.error?[]:r.data||[]}};
+window.AO_SUBSCRIBE=async(email,source)=>{const r=await fetch('https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-mail?a=s',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,consent:true,source:source||'boutique'})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur');return true};
 
 /* ---- v15 Produits : une ligne par produit (table ao_products) — 32 000 références sans tout réécrire à chaque modification ---- */
 cloud.pBase=new Map();cloud.pTs=null;
@@ -458,7 +465,25 @@ async function enableApiRead(){if(window.claude||!sb||!cloud.member)return;try{c
 /* ---- Page de désinscription (lien « Se désinscrire » des e-mails) ---- */
 (function(){const t=new URLSearchParams(location.search).get('desinscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
  const F='https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-mail?a=u&t='+t;
- const show=async()=>{let em='';try{const r=await fetch(F);const j=await r.json();if(!r.ok)throw new Error(j.error||'Lien invalide');em=j.email}catch(e){open('<h2>Lien de désinscription</h2><p>'+esc(e.message||'Lien invalide ou expiré')+'</p><p class="est">Écrivez-nous à '+esc(S.soc.email||'contact@avenir-origin.com')+' : nous vous retirons de la liste.</p>');return}
-  open(`<h2>Se désinscrire</h2><p>Ne plus recevoir les e-mails d'information de ${esc(S.soc.nom)} à l'adresse <b>${esc(em)}</b> ?</p><div class="row"><button class="pri" id="unsubgo">Confirmer la désinscription</button><button data-act="close">Annuler</button></div><p class="est" id="unsubmsg"></p>`);
-  $('#unsubgo').onclick=async()=>{const b=$('#unsubgo');b.disabled=true;try{const r=await fetch(F,{method:'POST',headers:{'content-type':'application/json'},body:'{}'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Erreur');$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button><h2>C\'est fait</h2><p>L\'adresse <b>'+esc(j.email)+'</b> ne recevra plus nos e-mails d\'information. Vous recevrez toujours vos factures et confirmations de commande.</p>';history.replaceState(null,'',location.pathname)}catch(e){$('#unsubmsg').textContent='Impossible : '+(e.message||e);b.disabled=false}}};
+ const RS=['Trop d\'e-mails','Le contenu ne m\'intéresse pas','Je ne me suis jamais inscrit','Je n\'ai plus besoin de ces produits','Autre raison'];
+ const TP=[['nouveautes','Nouveautés produits'],['offres','Offres et promotions'],['lettre','Lettre mensuelle']];
+ const done=(h)=>{$('#dlg').innerHTML='<button class="x" data-act="close" aria-label="Fermer">✕</button>'+h;history.replaceState(null,'',location.pathname)};
+ const show=async()=>{let j={};try{const r=await fetch(F);j=await r.json();if(!r.ok)throw new Error(j.error||'Lien invalide')}catch(e){open('<h2>Lien de désinscription</h2><p>'+esc(e.message||'Lien invalide ou expiré')+'</p><p class="est">Écrivez-nous à '+esc(S.soc.email||'contact@avenir-origin.com')+' : nous vous retirons de la liste.</p>');return}
+  const em=j.email,opts=(j.opts&&j.opts.length?j.opts:[3,6,12]);
+  if(j.mode==='stop'){open(`<h2>Vous êtes déjà désinscrit</h2><p>L'adresse <b>${esc(em)}</b> ne reçoit plus nos e-mails d'information. Vous recevez toujours vos factures et confirmations de commande.</p>`);return}
+  open(`<h2>Gérer mes e-mails</h2><p>Adresse : <b>${esc(em)}</b>${j.mode==='pause'&&j.until?' · en pause jusqu\'au '+new Date(j.until).toLocaleDateString('fr-FR'):''}</p>
+  <fieldset class="unsf" style="border:0;padding:0;margin:0 0 12px"><legend style="font-weight:700;margin-bottom:6px">Que souhaitez-vous ?</legend>
+  ${opts.map((m,i)=>`<label class="unso"><input type="radio" name="unsm" value="p${m}" ${i===0?'checked':''}> Faire une pause de ${m} mois, puis recevoir à nouveau nos e-mails</label>`).join('')}
+  <label class="unso"><input type="radio" name="unsm" value="stop"> Ne plus jamais recevoir vos e-mails d'information</label></fieldset>
+  <div class="fld"><label for="unsr">Pourquoi ? (facultatif)</label><select id="unsr"><option value="">—</option>${RS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>
+  <details style="margin:0 0 12px"><summary>Choisir les sujets qui m'intéressent pour plus tard</summary>${TP.map(([k,l])=>`<label class="unso"><input type="checkbox" data-unst="${k}" checked> ${l}</label>`).join('')}</details>
+  <div class="row"><button class="pri" id="unsubgo" title="Enregistrer votre choix">Valider mon choix</button><button data-act="close" title="Fermer sans rien changer">Annuler</button></div><p class="est" id="unsubmsg">Vous recevrez toujours vos devis, factures et confirmations de commande.</p>`);
+  $('#unsubgo').onclick=async()=>{const b=$('#unsubgo'),v=(document.querySelector('input[name=unsm]:checked')||{}).value||'stop',pause=v!=='stop',months=pause?+v.slice(1):0,topics=[...document.querySelectorAll('[data-unst]:checked')].map(x=>x.dataset.unst);b.disabled=true;
+   try{const r=await fetch(F,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode:pause?'pause':'stop',months,reason:$('#unsr').value,topics})});const k=await r.json();if(!r.ok)throw new Error(k.error||'Erreur');
+    if(k.mode==='pause')done('<h2>C\'est noté</h2><p>Nous ne vous écrirons plus jusqu\'au <b>'+new Date(k.until).toLocaleDateString('fr-FR')+'</b>. Ensuite, vous recevrez à nouveau nos nouveautés. Vous pouvez à tout moment vous désinscrire définitivement par le lien en bas de nos e-mails.</p>');
+    else done('<h2>C\'est fait</h2><p>L\'adresse <b>'+esc(k.email)+'</b> ne recevra plus nos e-mails d\'information. Vous recevrez toujours vos factures et confirmations de commande. Pour revenir un jour : « Recevoir nos nouveautés » en bas de la boutique.</p>')}
+   catch(e){$('#unsubmsg').textContent='Impossible : '+(e.message||e);b.disabled=false}}};
  if(document.readyState==='complete')setTimeout(show,300);else window.addEventListener('load',()=>setTimeout(show,300))})();
+(function(){const t=new URLSearchParams(location.search).get('inscription');if(!t||!/^[0-9a-f-]{36}$/i.test(t))return;
+ const go=async()=>{try{const r=await fetch('https://zbubfzdisxzfiqvowrss.supabase.co/functions/v1/ao-mail?a=sc&t='+t);const j=await r.json();if(!r.ok)throw new Error(j.error||'Lien invalide');open('<h2>Inscription confirmée</h2><p>L\'adresse <b>'+esc(j.email)+'</b> recevra nos nouveautés. Vous pourrez vous désinscrire à tout moment par le lien en bas de chaque e-mail.</p>')}catch(e){open('<h2>Confirmation impossible</h2><p>'+esc(e.message||'Lien invalide ou expiré')+'</p><p class="est">Refaites la demande depuis « Recevoir nos nouveautés » en bas de la boutique.</p>')}history.replaceState(null,'',location.pathname)};
+ if(document.readyState==='complete')setTimeout(go,300);else window.addEventListener('load',()=>setTimeout(go,300))})();

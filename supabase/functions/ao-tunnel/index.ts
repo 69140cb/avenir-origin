@@ -49,7 +49,7 @@ async function run(admin: any) {
   const clients = arr(docs.clients), byId = new Map<number, A>(clients.map((c) => [+c.id, c]));
   const vdocs = arr(docs.vdocs), orders = arr(docs.orders);
   const cat = new Map<number, A>(); [...arr(docs.public_catalog), ...arr(docs.pro_catalog)].forEach((p) => { if (p && !p._vit && !cat.has(+p.id)) cat.set(+p.id, p); });
-  const { data: un } = await admin.from("ao_unsub").select("email"); const unsub = new Set((un || []).map((x: A) => String(x.email).toLowerCase()));
+  const { data: un } = await admin.from("ao_unsub").select("email,mode,until"); const unsub = new Set((un || []).filter((x: A) => !(x.mode === "pause" && x.until && new Date(x.until) <= now)).map((x: A) => String(x.email).toLowerCase())); // v28 : stop, invalide, quarantaine et pause en cours = pas de tunnel
   const isPro = (c: A) => !!c && (c.type === "Pro" || !!c.siren || !!c.forme);
   const person = (c: A, contactName?: string) => {
     if (!c) return null;

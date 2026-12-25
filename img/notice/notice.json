@@ -212,5 +212,23 @@
     "Conditionnements : carton de 10, palette… avec code-barres et poids"
    ]
   ]
+ ],
+ [
+  "statuts",
+  "Pause, quarantaine et désinscription des contacts",
+  [
+   [
+    "img/notice/st-1.jpg",
+    "E-mailing → Contacts & accord : filtre et colonne « Statut e-mail »"
+   ],
+   [
+    "img/notice/st-2.jpg",
+    "« Changer… » : adresse invalide, ne plus écrire, sortir de la quarantaine"
+   ],
+   [
+    "img/notice/st-3.jpg",
+    "Réglages : durées de pause, quarantaine des inactifs, e-mail « Voulez-vous continuer ? »"
+   ]
+  ]
  ]
 ]

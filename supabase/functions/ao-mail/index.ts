@@ -67,7 +67,90 @@ async function attUrls(admin: any, att: unknown) {
   return outA;
 }
 // deno-lint-ignore no-explicit-any
+// ---- Statuts e-mail (v28) : stop = opposition définitive ; pause = choisie par la personne jusqu'à « until » ;
+// quarantaine = inactif, hors campagnes et tunnels ; invalide = adresse qui ne reçoit pas.
+// Les e-mails « trans » (devis, factures, confirmations) et « test » partent toujours.
+const BADADDR = /(invalid|unknown|does not exist|n'existe pas|introuvable|user unknown|no such user|mailbox unavailable|adresse.*(invalide|incorrecte))/i;
+// deno-lint-ignore no-explicit-any
+async function blocked(admin: any, q: any): Promise<string> {
+  if (q.kind === "test" || q.kind === "trans" || String(q.campaign || "").startsWith("doc-")) return "";
+  const { data: u } = await admin.from("ao_unsub").select("mode,until").eq("email", String(q.to_email || "").toLowerCase()).maybeSingle();
+  if (!u) return "";
+  const m = u.mode || "stop";
+  if (m === "stop") return "désinscrit";
+  if (m === "invalide") return "adresse invalide";
+  if (m === "pause") return u.until && new Date(u.until) > new Date() ? "en pause" : "";
+  if (m === "quarantaine") return q.kind === "campagne" ? "quarantaine" : "";
+  return "";
+}
+// deno-lint-ignore no-explicit-any
+async function markInvalid(admin: any, email: string, why: string) {
+  const em = String(email || "").toLowerCase(); if (!em) return;
+  const { data: u } = await admin.from("ao_unsub").select("mode").eq("email", em).maybeSingle();
+  if (u && u.mode === "stop") return;
+  await admin.from("ao_unsub").upsert({ email: em, mode: "invalide", until: null, reason: why.slice(0, 200), source: "envoi" }, { onConflict: "email" });
+}
+// deno-lint-ignore no-explicit-any
+async function settings(admin: any) {
+  const { data } = await admin.from("ao_docs").select("data").eq("key", "msets").maybeSingle();
+  return (data && data.data) || {};
+}
+// Une fois par jour : fin des pauses, sorties de quarantaine, e-mail de réengagement, mise en quarantaine
+// deno-lint-ignore no-explicit-any
+async function hygiene(admin: any) {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data: st } = await admin.from("ao_docs").select("data").eq("key", "mhyg").maybeSingle();
+  if (st && st.data && st.data.day === today) return;
+  await admin.from("ao_docs").upsert({ key: "mhyg", data: { day: today, at: new Date().toISOString() } }, { onConflict: "key" });
+  const now = new Date(), S = await settings(admin), log: Record<string, number> = { reprises: 0, sorties: 0, reeng: 0, quarantaine: 0 };
+  // 1. Pauses arrivées à échéance : la personne reprend les campagnes (c'est elle qui a choisi la date)
+  const { data: ps } = await admin.from("ao_unsub").select("email,until").eq("mode", "pause").lt("until", now.toISOString());
+  for (const p of ps || []) { await admin.from("ao_unsub").delete().eq("email", p.email).eq("mode", "pause"); await admin.from("ao_mail_events").insert({ email: p.email, event: "reprise" }); log.reprises++; }
+  const on = S.quarOn !== false && S.quarOn !== "non", months = Math.max(1, Math.min(36, +S.quarMonths || 6)), grace = Math.max(3, Math.min(60, +S.reengDays || 14));
+  // 2. Quarantaine levée dès qu'une ouverture ou un clic arrive après la mise en quarantaine
+  const { data: qs } = await admin.from("ao_unsub").select("email,at").eq("mode", "quarantaine").limit(2000);
+  if (qs && qs.length) {
+    const { data: le } = await admin.rpc("ao_mail_last_eng", { p_emails: qs.map((x: { email: string }) => x.email) });
+    const L = new Map((le || []).map((x: { email: string; last: string }) => [x.email, new Date(x.last)]));
+    for (const x of qs) { const l = L.get(x.email) as Date | undefined; if (l && l > new Date(x.at)) { await admin.from("ao_unsub").delete().eq("email", x.email).eq("mode", "quarantaine"); await admin.from("ao_mail_events").insert({ email: x.email, event: "sortie-quarantaine" }); log.sorties++; } }
+  }
+  if (!on) return log;
+  // 3. Réengagement envoyé il y a plus de « grace » jours : clic ou ouverture depuis = reste abonné ; sinon quarantaine
+  const { data: rs } = await admin.from("ao_mail_reeng").select("email,sent_at").lt("sent_at", new Date(+now - grace * 864e5).toISOString()).limit(1000);
+  if (rs && rs.length) {
+    const { data: le } = await admin.rpc("ao_mail_last_eng", { p_emails: rs.map((x: { email: string }) => x.email) });
+    const L = new Map((le || []).map((x: { email: string; last: string }) => [x.email, new Date(x.last)]));
+    for (const x of rs) {
+      const l = L.get(x.email) as Date | undefined;
+      if (!(l && l > new Date(x.sent_at))) {
+        const { data: u } = await admin.from("ao_unsub").select("mode").eq("email", x.email).maybeSingle();
+        if (!u) { await admin.from("ao_unsub").insert({ email: x.email, mode: "quarantaine", reason: `aucune ouverture depuis ${months} mois`, source: "hygiene" }); await admin.from("ao_mail_events").insert({ email: x.email, event: "quarantaine" }); log.quarantaine++; }
+      }
+      await admin.from("ao_mail_reeng").delete().eq("email", x.email);
+    }
+  }
+  // 4. Nouveaux inactifs : e-mail « Voulez-vous continuer à nous lire ? »
+  const { data: ins } = await admin.rpc("ao_mail_inactive", { p_months: months });
+  if (ins && ins.length) {
+    const subj = String(S.reengSubject || "Voulez-vous continuer à recevoir nos nouveautés ?").slice(0, 150);
+    const txt = String(S.reengText || "Bonjour,\n\nNous ne savons pas si nos e-mails vous intéressent encore. Un clic sur le bouton ci-dessous et vous continuez à recevoir nos nouveautés et nos offres pros.\n\nSans nouvelles de votre part, nous arrêterons de vous écrire d'ici quelques semaines.\n\nBien cordialement,\n{signature}");
+    const sig = String(S.signature || S.fromName || "Avenir Origin"), color = /^#[0-9a-f]{6}$/i.test(S.color || "") ? S.color : "#1e3a5f";
+    const site = String(S.site || "https://www.avenir-origin.com/");
+    const rows = (ins as { email: string }[]).map((x) => ({
+      kind: "auto", campaign: "reengagement", to_email: x.email, from_name: S.fromName || "Avenir Origin", from_email: S.fromEmail || "newsletter@avenir-origin.com", reply_to: S.replyTo || null,
+      subject: subj, send_after: now.toISOString(), by_who: "Automatique",
+      html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px 12px;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#2b2a27"><div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;padding:24px"><div style="font-size:15px;line-height:1.6">${esc(txt.replace(/\{signature\}/g, sig)).replace(/\n/g, "<br>")}</div><p style="text-align:center;margin:24px 0"><a href="${esc(site)}" style="background:${color};color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">Oui, je reste inscrit</a></p><p style="font-size:12px;color:#7a6f63;text-align:center">Vous ne souhaitez plus rien recevoir ? <a href="{{DESINSCRIPTION}}" style="color:#7a6f63">Se désinscrire</a></p></div></body></html>`,
+    }));
+    for (let i = 0; i < rows.length; i += 100) await admin.from("ao_mail_queue").insert(rows.slice(i, i + 100));
+    await admin.from("ao_mail_reeng").upsert((ins as { email: string }[]).map((x) => ({ email: x.email, sent_at: now.toISOString() })), { onConflict: "email" });
+    log.reeng = rows.length;
+  }
+  await admin.from("ao_docs").upsert({ key: "mhyg", data: { day: today, at: new Date().toISOString(), ...log } }, { onConflict: "key" });
+  return log;
+}
+
 async function runQueue(admin: any, max = 40) {
+  try { await hygiene(admin); } catch (e) { console.error("hygiene", e); }
   const api = Deno.env.get("BREVO_API_KEY") || "", useRelay = !!(RELAY() && RSEC());
   if (!api && !useRelay) return { sent: 0, error: "Aucun envoi configuré (relais OVH ou BREVO_API_KEY)" };
   if (useRelay) { // OVH : environ 200 e-mails par heure et par adresse
@@ -80,19 +163,20 @@ async function runQueue(admin: any, max = 40) {
   const left = DAILY() - (count || 0);
   const lim = Math.max(0, Math.min(max, left)), now = new Date().toISOString();
   // priorité : tests et e-mails automatiques, puis campagnes
-  const { data: r1 } = await admin.from("ao_mail_queue").select("*").eq("status", "attente").in("kind", ["test", "auto"]).lte("send_after", now).order("id").limit(lim);
+  const { data: r1 } = await admin.from("ao_mail_queue").select("*").eq("status", "attente").in("kind", ["test", "auto", "trans"]).lte("send_after", now).order("id").limit(lim);
   const { data: r2 } = lim - (r1 || []).length > 0 ? await admin.from("ao_mail_queue").select("*").eq("status", "attente").eq("kind", "campagne").lte("send_after", now).order("id").limit(lim - (r1 || []).length) : { data: [] };
   const rows = [...(r1 || []), ...(r2 || [])];
   let sent = 0, errors = 0;
   for (const q of rows || []) {
-    const { data: un } = await admin.from("ao_unsub").select("email").eq("email", String(q.to_email || "").toLowerCase()).maybeSingle();
-    if (un && q.kind !== "test") { await admin.from("ao_mail_queue").update({ status: "ignore", error: "désinscrit" }).eq("id", q.id); continue; }
+    const why = await blocked(admin, q);
+    if (why) { await admin.from("ao_mail_queue").update({ status: "ignore", error: why }).eq("id", q.id); continue; }
     const unsub = `${BASE()}?a=u&t=${q.token}`;
     if (useRelay) {
       const rr = await relay({ to: q.to_email, to_name: q.to_name || "", from: q.from_email, from_name: q.from_name || "Avenir Origin", reply_to: q.reply_to || "", cc: q.cc || "", bcc: q.bcc || "", subject: q.subject, html: q.att ? q.html : track(q.html, q.token), unsub: q.kind === "campagne" ? unsub : "", att: await attUrls(admin, q.att) });
       if (rr.ok) { sent++; await admin.from("ao_mail_queue").update({ status: "envoye", sent_at: new Date().toISOString(), message_id: "ovh", error: null }).eq("id", q.id); }
       else {
         errors++; const msg = String(rr.j.error || rr.status).slice(0, 300);
+        if (BADADDR.test(msg)) await markInvalid(admin, q.to_email, msg);
         await admin.from("ao_mail_queue").update({ status: "erreur", error: msg }).eq("id", q.id);
         await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "erreur", url: msg });
         if (rr.status === 401 || rr.status === 403 || rr.status === 429 || rr.status >= 500) break;
@@ -116,6 +200,7 @@ async function runQueue(admin: any, max = 40) {
     else {
       errors++;
       const msg = String(j.message || j.code || r.status).slice(0, 300);
+      if (BADADDR.test(msg)) await markInvalid(admin, q.to_email, msg);
       await admin.from("ao_mail_queue").update({ status: "erreur", error: msg }).eq("id", q.id);
       await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "erreur", url: msg });
       if (r.status === 401 || r.status === 402 || r.status === 429) break; // clé refusée, quota ou crédits épuisés : on s'arrête
@@ -154,13 +239,60 @@ Deno.serve(async (req) => {
     const { data: q } = await admin.from("ao_mail_queue").select("id,campaign,to_email").eq("token", t).maybeSingle();
     if (!q || !q.to_email) return json({ error: "Lien invalide ou expiré" }, 404);
     const em = String(q.to_email).toLowerCase(), masked = em.replace(/^(.)(.*)(.@.*)$/, (_m, x, y, z) => x + "•".repeat(Math.min(6, y.length)) + z);
+    const S = await settings(admin);
+    const opts = (Array.isArray(S.pauseOpts) ? S.pauseOpts : String(S.pauseOpts || "3, 6, 12").split(/[\s,;]+/)).map((x: unknown) => Math.round(+(x as number))).filter((x: number) => x >= 1 && x <= 24).slice(0, 4);
+    const { data: cur } = await admin.from("ao_unsub").select("mode,until").eq("email", em).maybeSingle();
     if (req.method === "POST") {
-      await admin.from("ao_unsub").upsert({ email: em, source: q.campaign || "e-mail" }, { onConflict: "email" });
-      await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "desinscription" });
-      await admin.from("ao_mail_queue").update({ status: "ignore", error: "désinscrit" }).eq("status", "attente").ilike("to_email", em.replace(/[%_\\]/g, (x) => "\\" + x));
-      return json({ ok: true, email: masked });
+      // deno-lint-ignore no-explicit-any
+      let b: any = {};
+      const ct = req.headers.get("content-type") || "";
+      if (ct.includes("json")) { try { b = await req.json(); } catch { b = {}; } } // un clic depuis la messagerie (formulaire) = arrêt définitif
+      const months = Math.round(+b.months || 0), pause = b.mode === "pause" && opts.includes(months);
+      const reason = String(b.reason || "").slice(0, 120), topics = Array.isArray(b.topics) ? b.topics.map((x: unknown) => String(x).slice(0, 40)).slice(0, 10) : null;
+      if (cur && cur.mode === "stop" && pause) return json({ ok: true, email: masked, mode: "stop" }); // une opposition ne redevient jamais une pause
+      if (pause) {
+        const until = new Date(); until.setMonth(until.getMonth() + months);
+        await admin.from("ao_unsub").upsert({ email: em, mode: "pause", until: until.toISOString(), reason: reason || null, topics, source: q.campaign || "e-mail", at: new Date().toISOString() }, { onConflict: "email" });
+        await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "pause", url: months + " mois" });
+        await admin.from("ao_mail_queue").update({ status: "ignore", error: "en pause" }).eq("status", "attente").eq("kind", "campagne").ilike("to_email", em.replace(/[%_\\]/g, (x) => "\\" + x));
+        return json({ ok: true, email: masked, mode: "pause", until: until.toISOString() });
+      }
+      await admin.from("ao_unsub").upsert({ email: em, mode: "stop", until: null, reason: reason || null, topics: null, source: q.campaign || "e-mail", at: new Date().toISOString() }, { onConflict: "email" });
+      await admin.from("ao_mail_events").insert({ qid: q.id, campaign: q.campaign, email: q.to_email, event: "desinscription", url: reason || null });
+      await admin.from("ao_mail_queue").update({ status: "ignore", error: "désinscrit" }).eq("status", "attente").in("kind", ["campagne", "auto"]).not("campaign", "like", "doc-%").ilike("to_email", em.replace(/[%_\\]/g, (x) => "\\" + x));
+      return json({ ok: true, email: masked, mode: "stop" });
     }
-    return json({ ok: true, email: masked });
+    return json({ ok: true, email: masked, opts, mode: cur ? cur.mode : null, until: cur ? cur.until : null });
+  }
+  if (a === "s" && req.method === "POST") { // demande d'inscription ou de réinscription depuis la boutique : e-mail de confirmation (double accord)
+    // deno-lint-ignore no-explicit-any
+    let b: any = {}; try { b = await req.json(); } catch { return json({ error: "Requête illisible" }, 400); }
+    const em = String(b.email || "").trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em) || em.length > 120) return json({ error: "Adresse e-mail invalide" }, 400);
+    if (b.consent !== true) return json({ error: "Cochez la case d'accord" }, 400);
+    const day = new Date(Date.now() - 864e5).toISOString();
+    const { count: n1 } = await admin.from("ao_optin").select("token", { count: "exact", head: true }).eq("email", em).gte("at", day);
+    const { count: n2 } = await admin.from("ao_optin").select("token", { count: "exact", head: true }).gte("at", day);
+    if ((n1 || 0) >= 2 || (n2 || 0) >= 60) return json({ ok: true }); // limite silencieuse contre les abus
+    const { data: o } = await admin.from("ao_optin").insert({ email: em, source: String(b.source || "boutique").slice(0, 40), ip: (req.headers.get("x-forwarded-for") || "").split(",")[0].slice(0, 60) }).select("token").single();
+    const S = await settings(admin), color = /^#[0-9a-f]{6}$/i.test(S.color || "") ? S.color : "#1e3a5f", link = `${SITE()}?inscription=${o.token}`;
+    await admin.from("ao_mail_queue").insert({ kind: "trans", campaign: "confirmation-inscription", to_email: em, from_name: S.fromName || "Avenir Origin", from_email: S.fromEmail || "newsletter@avenir-origin.com", reply_to: S.replyTo || null,
+      subject: "Confirmez votre inscription", by_who: "Boutique",
+      html: `<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body style="margin:0;padding:24px 12px;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif;color:#2b2a27"><div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;padding:24px;font-size:15px;line-height:1.6"><p>Bonjour,</p><p>Vous avez demandé à recevoir les nouveautés et offres d'${esc(S.fromName || "Avenir Origin")}. Pour confirmer, cliquez sur le bouton :</p><p style="text-align:center;margin:24px 0"><a href="${link}" style="background:${color};color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;display:inline-block">Je confirme mon inscription</a></p><p style="font-size:13px;color:#7a6f63">Vous n'êtes pas à l'origine de cette demande ? Ignorez cet e-mail : rien ne sera enregistré.</p></div></body></html>` });
+    runQueue(admin, 5).catch(() => {});
+    return json({ ok: true });
+  }
+  if (a === "sc") { // confirmation d'inscription (lien de l'e-mail)
+    if (!UUID.test(t)) return json({ error: "Lien invalide" }, 400);
+    const { data: o } = await admin.from("ao_optin").select("email,at,confirmed_at").eq("token", t).maybeSingle();
+    if (!o || Date.now() - +new Date(o.at) > 7 * 864e5) return json({ error: "Lien invalide ou expiré" }, 404);
+    if (!o.confirmed_at) {
+      await admin.from("ao_optin").update({ confirmed_at: new Date().toISOString() }).eq("token", t);
+      await admin.from("ao_unsub").delete().eq("email", o.email).neq("mode", "invalide");
+      await admin.from("ao_unsub").delete().eq("email", o.email).eq("mode", "invalide");
+      await admin.from("ao_mail_events").insert({ email: o.email, event: "inscription" });
+    }
+    return json({ ok: true, email: String(o.email).replace(/^(.)(.*)(.@.*)$/, (_m, x, y, z) => x + "•".repeat(Math.min(6, y.length)) + z) });
   }
   if (a === "run") return json(await runQueue(admin)); // appelé toutes les 10 min ; n'envoie que la file existante, dans la limite du jour
 
