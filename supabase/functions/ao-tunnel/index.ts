@@ -14,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 type A = any;
 const D = (x: A): Date | null => { if (x == null) return null; if (typeof x === "object" && typeof x.__d === "number") return new Date(x.__d); const d = new Date(x); return isNaN(+d) ? null : d; };
 const arr = (v: A): A[] => Array.isArray(v) ? v : [];
-const LABEL: Record<string, string> = { devis: "Relance de devis", panier: "Panier abandonné", bienvenue: "Bienvenue", apres: "Après achat", stock: "De nouveau en stock", inactif: "Client inactif", prospect: "Prospection pro", cadeau: "Cadeau contre contact", pub: "Campagne publicitaire", demande: "Demande de devis", operation: "Opération spéciale" };
+const LABEL: Record<string, string> = { devis: "Relance de devis", panier: "Panier abandonné", bienvenue: "Bienvenue", apres: "Après achat", stock: "De nouveau en stock", inactif: "Client inactif", prospect: "Prospection pro", cadeau: "Cadeau contre contact", pub: "Campagne publicitaire", demande: "Demande de devis", operation: "Opération spéciale", impaye: "Facture impayée" };
 const dayEnd = (s: string) => { const d = new Date(String(s || "") + "T23:59:00+01:00"); return isNaN(+d) ? null : d; };
 const dayStart = (s: string) => { const d = new Date(String(s || "") + "T08:00:00+01:00"); return isNaN(+d) ? null : d; };
 
@@ -63,6 +63,19 @@ async function run(admin: any) {
     const prenom = ct ? (ct.prenom || "") : pro ? "" : String(c.name || "").split(" ")[0];
     return { email, name: ct ? [ct.prenom, ct.nom].filter(Boolean).join(" ") : c.name || "", prenom, nom: ct ? ct.nom || "" : "", societe: pro ? c.name || "" : "", client_id: +c.id, pro };
   };
+  // Facture impayée : e-mail de gestion (contrat), envoyé même si la personne refuse les e-mails commerciaux
+  const personAny = (c: A, contactName?: string) => {
+    if (!c) return null;
+    const cts = arr(c.contacts);
+    const ct = (contactName && cts.find((p) => [p.prenom, p.nom].filter(Boolean).join(" ") === contactName)) || cts.find((p) => p.email && /compta|factur/i.test(String(p.role || ""))) || cts.find((p) => p.email && (p.role === "Principal" || !p.role)) || null;
+    const email = String((ct && ct.email) || c.email || "").trim().toLowerCase();
+    if (!EMAIL.test(email)) return null;
+    const pro = isPro(c);
+    return { email, name: ct ? [ct.prenom, ct.nom].filter(Boolean).join(" ") : c.name || "", prenom: ct ? (ct.prenom || "") : pro ? "" : String(c.name || "").split(" ")[0], nom: ct ? ct.nom || "" : "", societe: pro ? c.name || "" : "", client_id: +c.id, pro };
+  };
+  const echeanceOf = (d: A) => d.ech ? D(d.ech) : (D(d.date) ? new Date(+D(d.date)! + (+soc.echeance || 30) * 864e5) : null);
+  // Montant TTC figé à la validation (ttcF) ; reste dû = TTC − paiements − avoirs validés
+  const dueOf = (d: A) => { if (d.ttcF == null) return null; const paid = arr(d.pays).reduce((s, x) => s + (+x.m || 0), 0); const av = vdocs.filter((x) => x.t === "F" && x.sub === "avoir" && x.num && +x.orig === +d.id).reduce((s, x) => s + (+x.ttcF || 0), 0); return Math.round((+d.ttcF - paid - av) * 100) / 100; };
   const lastBuy = new Map<number, Date>();
   const bump = (id: number, d: Date | null) => { if (!d) return; const x = lastBuy.get(id); if (!x || d > x) lastBuy.set(id, d); };
   orders.forEach((o) => { if (!["Annulée", "À vérifier"].includes(o.status)) bump(+o.client, D(o.date)); });
@@ -83,6 +96,14 @@ async function run(admin: any) {
     const fin = new Date(+(D(d.date) || sent) + (+d.valid || 30) * 864e5); if (fin < now) return;
     add("devis", "D:" + d.id, person(byId.get(+d.client), d.contact), sent, { numero: d.num || "", doc: +d.id, fin: fin.toISOString(), ht: htOf(d) });
   });
+  if (T.impaye?.on) {
+    const retro = Math.max(0, Math.min(365, +(T.impaye.p?.retro) || 0)), from0 = new Date(+since("impaye") - retro * 864e5);
+    vdocs.forEach((d) => {
+      if (d.t !== "F" || !d.num || d.sub === "avoir" || d.relance === false) return;
+      const ech = echeanceOf(d), due = dueOf(d); if (!ech || due == null || due <= 0.005 || ech > now || ech < from0) return;
+      add("impaye", "I:" + d.id, personAny(byId.get(+d.client), d.contact), ech, { numero: d.num || "", doc: +d.id, ech: ech.toISOString(), due, ttc: +d.ttcF || 0 });
+    });
+  }
   if (T.panier?.on) {
     const { data: carts } = await admin.from("ao_carts").select("*").lte("updated_at", new Date(+now - 45 * 60e3).toISOString()).gte("updated_at", since("panier").toISOString());
     for (const c of carts || []) {
@@ -180,6 +201,16 @@ async function run(admin: any) {
   let exits = 0;
   for (const r of runs || []) {
     const at = new Date(r.entered_at);
+    if (r.tunnel === "impaye") {
+      const d = vdocs.find((x) => +x.id === +r.data?.doc && x.t === "F");
+      if (!d) { await exitR(r, "sorti", "Facture introuvable"); exits++; continue; }
+      if (d.relance === false) { await exitR(r, "sorti", "Relances arrêtées sur cette facture"); exits++; continue; }
+      const due = dueOf(d);
+      if (due != null && due <= 0.005) { await exitR(r, "converti", "Facture réglée", +r.data?.due || 0); exits++; continue; }
+      if (due != null) r.data.due = due;
+      if (!T[r.tunnel]?.on) r._pause = true;
+      continue;
+    }
     if (unsub.has(r.email)) { await exitR(r, "sorti", "Désinscrit"); exits++; continue; }
     if (r.tunnel === "devis") {
       const d = vdocs.find((x) => +x.id === +r.data?.doc), s = signs.get(+r.data?.doc);
@@ -258,7 +289,7 @@ async function run(admin: any) {
         if (!author) continue;
         const who = [r.name || r.email, r.name ? "(" + r.email + ")" : ""].join(" ").trim();
         const body = `📞 À appeler : ${who}\n${LABEL[r.tunnel]}${data.numero ? " · " + data.numero : ""} — ${st.note || "a cliqué dans un e-mail du tunnel"}.`;
-        await admin.from("ao_notes").insert({ scope: "team", body, author_id: author.user_id, author_name: "Tunnel de vente", link: data.doc ? { k: "vdoc", id: data.doc, label: "Devis " + (data.numero || "") } : (r.client_id ? { k: "tab", tab: "ent", label: "Client" } : null) });
+        await admin.from("ao_notes").insert({ scope: "team", body, author_id: author.user_id, author_name: "Tunnel de vente", link: data.doc ? { k: "vdoc", id: data.doc, label: (r.tunnel === "impaye" ? "Facture " : "Devis ") + (data.numero || "") } : (r.client_id ? { k: "tab", tab: "ent", label: "Client" } : null) });
         calls++; continue;
       }
       // Offre (code personnel)
@@ -277,6 +308,7 @@ async function run(admin: any) {
       let lien = SITE(), bloc = "";
       const card = (pp: A, qty?: number) => { const pr = priceFor(pp, r.pro); return `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px;margin:0 0 8px"><tr>${pp.img ? `<td width="96" style="padding:10px"><img src="${esc(abs(pp.img))}" alt="" width="76" style="display:block;width:76px;height:auto;border:0;border-radius:6px"></td>` : ""}<td style="padding:10px;font:15px/1.4 Arial,sans-serif;color:#2b2a27"><b>${esc(pp.name)}</b>${qty ? `<br><span style="color:#8a8579">Quantité : ${qty}</span>` : ""}<br>${eur(pr)} HT${r.pro && remPro ? " (prix pro)" : ""}</td></tr></table>`; };
       if (r.tunnel === "devis") { lien = data.sign ? SITE() + "?signer=" + data.sign : SITE() + "#compte"; bloc = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px"><tr><td style="padding:12px 14px;font:15px/1.5 Arial,sans-serif;color:#2b2a27">Devis <b>${esc(data.numero)}</b> · ${eur(+data.ht || 0)} HT<br><span style="color:#8a8579">Valable jusqu'au ${frD(new Date(data.fin))}</span></td></tr></table>`; }
+      else if (r.tunnel === "impaye") { lien = SITE() + "#compte"; bloc = `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #e8e1d3;border-radius:10px"><tr><td style="padding:12px 14px;font:15px/1.5 Arial,sans-serif;color:#2b2a27">Facture <b>${esc(data.numero)}</b> · échéance ${frD(new Date(data.ech))}<br>Reste à régler : <b>${eur(+data.due || 0)}</b>${soc.iban ? `<br><span style="color:#8a8579">Virement : IBAN ${esc(soc.iban)}${soc.bic ? " · BIC " + esc(soc.bic) : ""} · référence ${esc(data.numero)}</span>` : ""}</td></tr></table>`; }
       else if (r.tunnel === "panier") { lien = SITE() + "?panier=1"; bloc = arr(data.items).map((x: number[]) => cat.get(+x[0]) ? card(cat.get(+x[0]), +x[1]) : "").join(""); }
       else if (r.tunnel === "stock") { const pp = cat.get(+data.pid); lien = SITE() + "#produit-" + (pp?.url || data.pid); bloc = pp ? card(pp) : ""; }
       else if (r.tunnel === "apres") { lien = st.link === "avis" && p.avis ? p.avis : SITE(); if (st.link === "lies") { const cats = new Set(arr(data.pids).map((id) => cat.get(id)?.cat).filter(Boolean)); const sug = [...cat.values()].filter((x) => cats.has(x.cat) && !arr(data.pids).includes(+x.id) && x.img).slice(0, 3); bloc = sug.map((x) => card(x)).join(""); } }
@@ -284,13 +316,13 @@ async function run(admin: any) {
       else if (st.link === "devis") { lien = SITE() + "#demande-devis"; }
       else { lien = SITE(); const sug = [...cat.values()].filter((x) => x.img && x.web !== false).sort((a, b) => +b.id - +a.id).slice(0, 3); if (st.link === "nouveautes") bloc = sug.map((x) => card(x)).join(""); }
       const fill = (s: string, html: boolean) => {
-        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || ""), guide: SITE() + "guide-eclairage-avenir-origin.pdf", operation: String(p.nom || data.op || ""), origine: String(data.origine || ""), debut: p.debut ? frD(dayStart(p.debut)!) : "", finop: p.fin ? frD(dayEnd(p.fin)!) : "" };
-        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois|guide|operation|debut|finop|origine)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
+        const v: Record<string, string> = { prenom: r.prenom || "", nom: data.nom || "", societe: data.societe || "", numero: data.numero || "", lien, code, remise: pct ? pct + " %" : "", fin: data.fin && r.tunnel === "devis" ? frD(new Date(data.fin)) : fin, nbmois: String(p.mois || ""), guide: SITE() + "guide-eclairage-avenir-origin.pdf", operation: String(p.nom || data.op || ""), origine: String(data.origine || ""), debut: p.debut ? frD(dayStart(p.debut)!) : "", finop: p.fin ? frD(dayEnd(p.fin)!) : "", montant: data.due != null ? eur(+data.due) : "", echeance: data.ech ? frD(new Date(data.ech)) : "", iban: String(soc.iban || "") };
+        let o = String(s || "").replace(/\{\{(prenom|nom|societe|numero|lien|code|remise|fin|nbmois|guide|operation|debut|finop|origine|montant|echeance|iban)\}\}/g, (_m, k) => html ? esc(v[k]) : v[k]);
         if (html) o = o.split("%%BLOC%%").join(bloc);
         return o.replace(/Bonjour ,/g, "Bonjour,");
       };
       if (!st.html || !st.subject) continue;
-      const ins = { kind: "auto", campaign: `tun-${r.tunnel}-${i - 1}`, to_email: r.email, to_name: r.name || null, client_id: r.client_id || null, from_name: from.name || soc.nom || "Avenir Origin", from_email: from.email || "contact@avenir-origin.com", reply_to: from.reply || null, subject: fill(st.subject, false).slice(0, 200), html: fill(st.html, true), send_after: now.toISOString(), by_who: "Tunnel " + LABEL[r.tunnel] };
+      const ins = { kind: r.tunnel === "impaye" ? "trans" : "auto", campaign: `tun-${r.tunnel}-${i - 1}`, to_email: r.email, to_name: r.name || null, client_id: r.client_id || null, from_name: from.name || soc.nom || "Avenir Origin", from_email: from.email || "contact@avenir-origin.com", reply_to: from.reply || null, subject: fill(st.subject, false).slice(0, 200), html: fill(st.html, true), send_after: now.toISOString(), by_who: "Tunnel " + LABEL[r.tunnel] };
       const { data: qq, error } = await admin.from("ao_mail_queue").insert(ins).select("id").single();
       if (error) { log.push("file : " + error.message); continue; }
       q.push(qq.id); mails++;
