@@ -54,13 +54,15 @@ async function relay(payload: Record<string, unknown>) {
   const j = await r.json().catch(() => ({}));
   return { ok: r.ok && j.ok === true, status: r.status, j };
 }
-// Pièces jointes (comme Dolibarr) : la file garde { bucket, path, name } ; le relais OVH reçoit des liens signés 15 min et télécharge lui-même les fichiers
+// Pièces jointes (comme Dolibarr) : la file garde { bucket, path, name } ; le relais OVH reçoit des liens (signés 15 min pour Supabase, directs pour les fiches OVH) et télécharge lui-même les fichiers
 // deno-lint-ignore no-explicit-any
 async function attUrls(admin: any, att: unknown) {
   if (!Array.isArray(att) || !att.length) return [];
   const outA: { name: string; url: string }[] = [];
   for (const x of att.slice(0, 12) as { bucket?: string; path?: string; name?: string }[]) {
     if (!x || !x.path || !["ao-files", "ao-docs"].includes(String(x.bucket))) continue;
+    // Fiches produits « m/… » : hébergées chez OVH en lecture libre (https://avenir-origin.com/docs/m/…), plus dans Supabase
+    if (String(x.bucket) === "ao-docs" && /^m\/[A-Za-z0-9][A-Za-z0-9._-]*$/.test(String(x.path))) { outA.push({ name: String(x.name || "document.pdf").slice(0, 120), url: "https://avenir-origin.com/docs/" + String(x.path) }); continue; }
     const { data } = await admin.storage.from(String(x.bucket)).createSignedUrl(String(x.path), 900);
     if (data?.signedUrl) outA.push({ name: String(x.name || "document.pdf").slice(0, 120), url: data.signedUrl });
   }

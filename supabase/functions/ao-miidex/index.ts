@@ -117,7 +117,20 @@ Deno.serve(async (req) => {
 // ---------- Fiches techniques et notices (?a=docs) ----------
 // Source 1 : liens du FAB-DIS 2026 (ao_kv « miidex_root » + FICHES_TECHNIQUES/<ref>-FT.pdf, NOTICE/<ref>-notice.pdf).
 // Source 2 (si un fichier manque) : pièces jointes de la fiche miidex.com (« <ref> - FICHE TECHNIQUE », « NOTICE », « LDT »).
-// Fichiers copiés dans le stockage privé « ao-docs » (m/<id>-ft.pdf…), lisibles par les comptes connectés.
+// Fichiers déposés chez OVH dans www/docs/m/ (m/<id>-ft.pdf…), lisibles par tous : https://avenir-origin.com/docs/m/<fichier>.
+// Dépôt par www/api/docs.php, demande signée (HMAC SHA-256) avec le secret du relais e-mail MAIL_RELAY_SECRET.
+const DOCS_API = () => (Deno.env.get("MAIL_RELAY_URL") || "https://www.avenir-origin.com/api/mail.php").replace(/mail\.php.*$/, "docs.php");
+async function ovhPut(path: string, buf: Uint8Array) {
+  const sec = Deno.env.get("MAIL_RELAY_SECRET") || ""; if (sec.length < 16) throw new Error("MAIL_RELAY_SECRET absent : dépôt OVH impossible");
+  const name = path.replace(/^m\//, ""), ts = Math.floor(Date.now() / 1000);
+  const hx = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const sha = hx(await crypto.subtle.digest("SHA-256", buf));
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(sec), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = hx(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(`put|${name}|${ts}|${sha}`)));
+  const r = await fetch(`${DOCS_API()}?a=put&upsert=1&name=${encodeURIComponent(name)}`, { method: "POST", headers: { "content-type": "application/octet-stream", "x-ao-sign": sig, "x-ao-ts": String(ts) }, body: buf });
+  let j: Record<string, unknown> = {}; try { j = await r.json(); } catch (_) { /* */ }
+  if (!r.ok || j.ok !== true) throw new Error("OVH : " + String(j.error || r.status));
+}
 type Doc = { t: string; n: string; s: number; path: string; src: string; at: string };
 const LAB: Record<string, string> = { ft: "Fiche technique", notice: "Notice de pose", ldt: "Photométrie (LDT)" };
 // deno-lint-ignore no-explicit-any
@@ -137,8 +150,7 @@ async function docsRun(admin: any, url: string, n: number, SITE: string) {
     const buf = new Uint8Array(await r.arrayBuffer());
     if (buf.length < 800 || buf.length > 25_000_000) return 0;
     if (ext === "pdf" && !(buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46)) return 0;
-    const up = await admin.storage.from("ao-docs").upload(path, buf, { contentType: ext === "pdf" ? "application/pdf" : "application/octet-stream", upsert: true, cacheControl: "604800" });
-    if (up.error) throw new Error(up.error.message);
+    await ovhPut(path, buf);
     return buf.length;
   }
   async function pageDocs(ref: string): Promise<Record<string, string>> {

@@ -31,6 +31,8 @@ jobs:
           [ -f guide-eclairage-avenir-origin.pdf ] && cp guide-eclairage-avenir-origin.pdf dist/ || true
           python3 build/seo_pages.py dist || echo "Pages SEO non générées (catalogue injoignable)"
           cp ovh/mail.php dist/api/mail.php
+          cp ovh/docs.php dist/api/docs.php
+          mkdir -p dist/docs && cp ovh/docs.htaccess dist/docs/.htaccess   # fiches produits : www/docs/m/ (déposées par l'appli, jamais supprimées au déploiement)
           printf '%s\n' 'Options -Indexes' '<Files "ao-config.php">' '  Require all denied' '</Files>' > dist/api/.htaccess
           if [ -n "$S" ]; then printf "<?php define('AO_RELAY_SECRET', %s);\n" "$(php -r 'echo var_export(getenv("S"), true);')" > dist/api/ao-config.php; fi
           ls -la dist dist/api

@@ -491,13 +491,22 @@ const _checkout=checkout;checkout=function(e){if(sb&&!cloud.member&&!cloud.clien
 
 /* ---------- Fichiers : stockage privé Supabase (bucket ao-files, équipe seulement) ---------- */
 if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion requise');const path='boutique/'+String(nom||'photo').replace(/[^\w-]+/g,'_')+'-'+Date.now()+'.jpg';const {error}=await sb.storage.from('ao-photos').upload(path,bl,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw error;return sb.storage.from('ao-photos').getPublicUrl(path).data.publicUrl};
-if(sb)/* Fiches techniques, notices… des produits : stockage privé « ao-docs », lisible par tout compte connecté (équipe et clients) */
+/* Fiches techniques, notices… des produits : hébergées chez OVH, en lecture libre, https://avenir-origin.com/docs/m/<fichier>.
+   Dépôt et suppression par la page www/api/docs.php (équipe connectée seulement). Les anciens fichiers « p/… » restent lus dans Supabase « ao-docs ». */
+const AO_DOCS_BASE='https://avenir-origin.com/docs/';
+const aoDocsApi=()=>(/(^|\.)avenir-origin\.com$/.test(location.hostname)?'':'https://www.avenir-origin.com')+'/api/docs.php';
+async function aoDocsCall(a,name,body,extra){if(!sb)throw new Error('connexion requise');const s=await sb.auth.getSession(),t=s.data&&s.data.session&&s.data.session.access_token;if(!t)throw new Error('connexion requise');
+ let r;try{r=await fetch(aoDocsApi()+'?a='+a+'&name='+encodeURIComponent(name)+(extra||''),{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream'},body:body||''})}catch(e){throw new Error('hébergement OVH injoignable')}
+ let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.ok)throw new Error(j.error||('erreur '+r.status));return j}
 window.AO_DOCS={
- async put(f,pid){if(!sb)throw new Error('connexion requise');const nm=(f.name||'document').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);
-  const path=`p/${pid}-${Date.now()}-${nm}`;const {error}=await sb.storage.from('ao-docs').upload(path,f,{contentType:f.type||'application/pdf',upsert:false});
-  if(error)throw new Error(/row-level security/.test(error.message)?'accès réservé à l\'équipe connectée':error.message);return path},
- async url(path,sec,dl){if(!sb)throw new Error('connexion requise');const {data,error}=await sb.storage.from('ao-docs').createSignedUrl(path,sec||600,dl?{download:dl}:undefined);if(error)throw new Error(/not found|Object not found/i.test(error.message)?'fichier introuvable':error.message);return data.signedUrl},
- async del(path){if(sb)await sb.storage.from('ao-docs').remove([path])}
+ base:AO_DOCS_BASE,
+ async put(f,pid){const nm=(f.name||'document.pdf').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w.-]+/g,'_').replace(/^[._-]+/,'').slice(-80);
+  const ext=(nm.match(/\.(pdf|ldt|ies|zip)$/i)||[])[1];if(!ext)throw new Error('formats acceptés : PDF, LDT, IES ou ZIP');
+  if(f.size>25e6)throw new Error('fichier trop lourd (25 Mo au plus)');
+  const name=`p${pid}-${Date.now()}-${nm}`;const j=await aoDocsCall('put',name,f);return j.path||('m/'+name)},
+ url(path,sec,dl){path=String(path||'');if(/^m\//.test(path))return Promise.resolve(AO_DOCS_BASE+'m/'+encodeURIComponent(path.slice(2)));
+  if(!sb)return Promise.reject(new Error('connexion requise'));return sb.storage.from('ao-docs').createSignedUrl(path,sec||600,dl?{download:dl}:undefined).then(({data,error})=>{if(error)throw new Error(/not found|Object not found/i.test(error.message)?'fichier introuvable':error.message);return data.signedUrl})},
+ async del(path){path=String(path||'');if(/^m\//.test(path)){try{await aoDocsCall('del',path.slice(2))}catch(e){}return}if(sb)await sb.storage.from('ao-docs').remove([path])}
 };
 window.AO_FILES={
  async put(f,k){const nm=(f.name||'document').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w.-]+/g,'_').slice(-80);

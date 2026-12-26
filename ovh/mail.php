@@ -44,10 +44,16 @@ if (!empty($m['att']) && is_array($m['att'])) {
   $tot = 0;
   foreach (array_slice($m['att'], 0, 12) as $a) {
     $u = isset($a['url']) ? (string)$a['url'] : '';
+    // Fiches produits hébergées ici même (www/docs/m/) : lues directement sur le disque
+    if (preg_match('#^https://(www\.)?avenir-origin\.com/docs/m/([A-Za-z0-9][A-Za-z0-9._-]{0,150}\.(pdf|ldt|ies|zip))$#i', $u, $dm)) {
+      $f = dirname(__DIR__) . '/docs/m/' . $dm[2];
+      $data = is_file($f) ? @file_get_contents($f) : false;
+    } else {
     if (!preg_match('#^https://zbubfzdisxzfiqvowrss\.supabase\.co/storage/v1/object/sign/#', $u)) continue;
     $data = false;
     if (function_exists('curl_init')) { $c = curl_init($u); curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 40, CURLOPT_SSL_VERIFYPEER => true]); $data = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c); if ($code !== 200) $data = false; }
     else { $data = @file_get_contents($u); }
+    }
     if ($data === false || $data === '') out(['ok' => false, 'error' => 'pièce jointe introuvable : ' . (isset($a['name']) ? $a['name'] : '')], 502);
     $tot += strlen($data); if ($tot > 15 * 1048576) out(['ok' => false, 'error' => 'pièces jointes trop lourdes (15 Mo au plus)'], 413);
     $nm = preg_replace('/[\r\n"\\\\]+/', '', isset($a['name']) ? (string)$a['name'] : 'document.pdf');

@@ -1,0 +1,13 @@
+# Fiches techniques et notices produits (lecture publique). Aucun script ne s'exécute ici.
+Options -Indexes
+<FilesMatch "\.(php[0-9]?|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp|htaccess|part[0-9]*)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Access-Control-Allow-Origin "*"
+  <FilesMatch "\.(ldt|ies)$">
+    Header set Content-Disposition "attachment"
+  </FilesMatch>
+</IfModule>
+AddType application/pdf .pdf
