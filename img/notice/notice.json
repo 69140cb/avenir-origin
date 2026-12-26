@@ -248,5 +248,83 @@
     "« Chercher le site », collez l'e-mail pro, choisissez son origine → « Enregistrer »"
    ]
   ]
+ ],
+ [
+  "impayes",
+  "Relancer automatiquement les factures impayées",
+  [
+   [
+    "img/notice/imp-1.jpg",
+    "E-mailing → Tunnels → « Facture impayée » (rubrique Gestion)"
+   ],
+   [
+    "img/notice/imp-2.jpg",
+    "Réglez délais et textes (J+7, J+15, appel, J+31) puis cochez « Activé »"
+   ],
+   [
+    "img/notice/imp-3.jpg",
+    "Litige ou échéancier : ouvrez la facture → « 🔕 Arrêter les relances »"
+   ]
+  ]
+ ],
+ [
+  "promo",
+  "Créer un code promo pour la boutique",
+  [
+   [
+    "img/notice/pm-1.jpg",
+    "E-mailing → 🏷 Codes promo → « + Nouveau code »"
+   ],
+   [
+    "img/notice/pm-2.jpg",
+    "Code, type (%, € ou livraison offerte), valeur, minimum, dates, limites → Enregistrer"
+   ]
+  ]
+ ],
+ [
+  "marges",
+  "Voir ses marges par produit et par fournisseur",
+  [
+   [
+    "img/notice/mg-1.jpg",
+    "Finance & RH → Marges → « Catalogue » : produits à perte en rouge"
+   ],
+   [
+    "img/notice/mg-2.jpg",
+    "« Par fournisseur » ou « Par produit vendu », période, seuil, ⬇ Excel"
+   ]
+  ]
+ ],
+ [
+  "inventaire",
+  "Faire l'inventaire au téléphone",
+  [
+   [
+    "img/notice/inv-1.jpg",
+    "Produits & stock → « 📋 Inventaire » → Commencer"
+   ],
+   [
+    "img/notice/inv-2.jpg",
+    "« 📷 Scanner » les codes-barres (ou douchette / saisie) : écarts calculés"
+   ],
+   [
+    "img/notice/inv-3.jpg",
+    "« Valider l'inventaire » : le stock est remplacé par les quantités comptées"
+   ]
+  ]
+ ],
+ [
+  "expedition",
+  "Expédier une commande et envoyer le suivi",
+  [
+   [
+    "img/notice/exp-1.jpg",
+    "Ouvrez la commande → « 🚚 Expédier »"
+   ],
+   [
+    "img/notice/exp-2.jpg",
+    "Transporteur, numéro de suivi, « Prévenir le client » → Enregistrer"
+   ]
+  ]
  ]
 ]

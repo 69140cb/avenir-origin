@@ -190,6 +190,50 @@ def main():
         E("const b=document.querySelector('[data-sirm]');if(b)b.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
         st.append((shot('sir-3', '[data-sirsv]', None), '« Chercher le site », collez l\'e-mail pro, choisissez son origine → « Enregistrer »'))
         TASKS.append(('sirene', 'Trouver des entreprises à prospecter (base Sirene)', st))
+        # Relance des factures impayées (données fictives)
+        st = []
+        reset("S.tab='mkt';MT='tun';MTK='impaye'"); pg.wait_for_timeout(500)
+        E("const c=document.querySelector('[data-mtk=\"impaye\"]');if(c)c.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
+        st.append((shot('imp-1', '[data-mtk="impaye"]', None), 'E-mailing → Tunnels → « Facture impayée » (rubrique Gestion)'))
+        E("const c=document.querySelector('.mt-sw');if(c)c.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
+        st.append((shot('imp-2', '.mt-sw', None), 'Réglez délais et textes (J+7, J+15, appel, J+31) puis cochez « Activé »'))
+        reset("S.vdocs=S.vdocs.filter(d=>d.id!==9301);S.vdocs.push({id:9301,t:'F',sub:'std',num:'FA2612-EX01',client:9101,date:new Date(Date.now()-50*864e5),lines:[{name:'Spot LED exemple',qty:4,pu:25,taux:20}],pays:[],ttcF:120});S.tab='inv'")
+        E("vView(9301)"); pg.wait_for_timeout(400)
+        st.append((shot('imp-3', '[data-va="rel"]', None), 'Litige ou échéancier : ouvrez la facture → « 🔕 Arrêter les relances »'))
+        TASKS.append(('impayes', 'Relancer automatiquement les factures impayées', st))
+        # Codes promo
+        st = []
+        reset("S.mpromo=[{code:'SALON15',type:'pct',val:15,min:0,debut:'',fin:'2027-03-31',max:0,perClient:1,cible:'tous',note:'Salon exemple',on:true}];S.tab='mkt';MT='promo'"); pg.wait_for_timeout(400)
+        st.append((shot('pm-1', '[data-pm="new"]', None), 'E-mailing → 🏷 Codes promo → « + Nouveau code »'))
+        E("pmEdit(0)"); pg.wait_for_timeout(400)
+        st.append((shot('pm-2', '#pm_t', None), 'Code, type (%, € ou livraison offerte), valeur, minimum, dates, limites → Enregistrer'))
+        TASKS.append(('promo', 'Créer un code promo pour la boutique', st))
+        # Marges
+        st = []
+        E("S.products=[{id:9401,ref:'EX-HUB',ean:'3700000000101',name:'Hublot LED exemple 18 W',price:39.9,cost:21.5,stock:12,min:4,sup:'Miidex lighting',cat:'Applique',web:true,mt:'',md:'',kw:'',alt:'',desc:'',url:'exemple',img:'',cpath:[],sups:[],docs:[]},{id:9402,ref:'EX-SPOT',ean:'3700000000102',name:'Spot encastrable exemple',price:9.9,cost:11.2,stock:40,min:10,sup:'Miidex lighting',cat:'Spot',web:true,mt:'',md:'',kw:'',alt:'',desc:'',url:'exemple',img:'',cpath:[],sups:[],docs:[]},{id:9403,ref:'EX-DAL',ean:'3700000000103',name:'Dalle LED exemple 600 x 600',price:32,cost:0,stock:8,min:2,sup:'Autre fournisseur',cat:'Plafonnier',web:true,mt:'',md:'',kw:'',alt:'',desc:'',url:'exemple',img:'',cpath:[],sups:[],docs:[]}];S.vdocs=S.vdocs.filter(d=>d.id!==9303);S.vdocs.push({id:9303,t:'F',sub:'std',num:'FA2612-EX03',client:9101,date:new Date(),lines:[{pid:9401,name:'Hublot LED exemple 18 W',qty:6,pu:39.9,taux:20},{pid:9402,name:'Spot encastrable exemple',qty:20,pu:9.9,taux:20},{pid:9403,name:'Dalle LED exemple',qty:2,pu:32,taux:20}],pays:[],ttcF:0})")
+        reset("S.tab='marge';MGT='cat'"); pg.wait_for_timeout(500)
+        st.append((shot('mg-1', '[data-mgt="cat"]', None), 'Finance & RH → Marges → « Catalogue » : produits à perte en rouge'))
+        reset("S.tab='marge';MGT='sup'"); pg.wait_for_timeout(500)
+        st.append((shot('mg-2', '[data-mgp]', None), '« Par fournisseur » ou « Par produit vendu », période, seuil, ⬇ Excel'))
+        TASKS.append(('marges', 'Voir ses marges par produit et par fournisseur', st))
+        # Inventaire
+        st = []
+        reset("S.minv={};S.tab='stock'"); pg.wait_for_timeout(400)
+        st.append((shot('inv-1', '[data-invo]', None), 'Produits & stock → « 📋 Inventaire » → Commencer'))
+        E("S.minv={inv:{at:new Date().toISOString(),by:'',mode:'plus1',lines:{[S.products[0].id]:{c:S.products[0].stock+2},[S.products[1].id]:{c:Math.max(0,S.products[1].stock-1)}},last:String(S.products[0].id)}};invView()"); pg.wait_for_timeout(400)
+        st.append((shot('inv-2', '[data-inv="cam"]', None), '« 📷 Scanner » les codes-barres (ou douchette / saisie) : écarts calculés'))
+        E("const b=document.querySelector('[data-inv=\"ok\"]');if(b)b.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
+        st.append((shot('inv-3', '[data-inv="ok"]', None), '« Valider l\'inventaire » : le stock est remplacé par les quantités comptées'))
+        E("S.minv={}")
+        TASKS.append(('inventaire', 'Faire l\'inventaire au téléphone', st))
+        # Expédition d'une commande de gestion
+        st = []
+        reset("S.vdocs=S.vdocs.filter(d=>d.id!==9302);S.vdocs.push({id:9302,t:'C',num:'CO2612-EX02',client:9101,date:new Date(),objet:'Éclairage exemple',lines:[{name:'Hublot exemple',qty:2,pu:40,taux:20}]});S.tab='orders'")
+        E("vView(9302)"); pg.wait_for_timeout(400)
+        st.append((shot('exp-1', '[data-va="ship"]', None), 'Ouvrez la commande → « 🚚 Expédier »'))
+        E("vShipDlg(9302)"); pg.wait_for_timeout(400)
+        st.append((shot('exp-2', '#vs_t', None), 'Transporteur, numéro de suivi, « Prévenir le client » → Enregistrer'))
+        TASKS.append(('expedition', 'Expédier une commande et envoyer le suivi', st))
         print('erreurs page :', errs[:3])
         b.close()
     json.dump(TASKS, open(OUT + '/notice.json', 'w'), ensure_ascii=False, indent=1)
