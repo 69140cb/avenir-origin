@@ -32,6 +32,15 @@ Deno.serve(async (req) => {
   const SITE = "https://www.miidex.com";
   const n = Math.min(+(new URL(req.url).searchParams.get("n") || 15), 40);
   if (new URL(req.url).searchParams.get("a") === "docs") return await docsRun(admin, url, n, SITE);
+  // Copie ponctuelle de fichiers « m/… » du stockage Supabase « ao-docs » vers OVH (www/docs/m/), par extension (?a=ovhcopy&ext=ldt)
+  if (new URL(req.url).searchParams.get("a") === "ovhcopy") {
+    const ext = (new URL(req.url).searchParams.get("ext") || "ldt").replace(/[^a-z0-9]/gi, "").toLowerCase();
+    const all: string[] = [];
+    for (let off = 0; off < 10000; off += 1000) { const { data: L, error } = await admin.storage.from("ao-docs").list("m", { limit: 1000, offset: off }); if (error) return out({ error: error.message }, 500); (L || []).forEach((f: { name: string }) => { if (f.name.toLowerCase().endsWith("." + ext)) all.push("m/" + f.name); }); if (!L || L.length < 1000) break; }
+    const done: string[] = [], err: string[] = [];
+    for (const path of all) { try { const { data: b, error } = await admin.storage.from("ao-docs").download(path); if (error || !b) throw new Error(error?.message || "téléchargement impossible"); await ovhPut(path, new Uint8Array(await b.arrayBuffer())); done.push(path); } catch (e) { err.push(path + " : " + ((e as Error).message || e)); } }
+    return out({ ok: err.length === 0, ext, total: all.length, copies: done.length, erreurs: err });
+  }
 
   // produits Miidex retrouvés dans le FAB-DIS, sans photo ou sans vue supplémentaire, pas encore tentés
   const { data: rows, error } = await admin.rpc("ao_miidex_todo", { lim: n });
