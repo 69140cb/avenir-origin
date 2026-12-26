@@ -63,7 +63,7 @@ Deno.serve(async (req) => {
     let lines: Line[] = [];
     try { lines = JSON.parse(s.metadata?.lines || "[]").map((x: number[]) => ({ pid: +x[0], qty: +x[1] })); } catch { /* rien */ }
     const payload = { email: String(s.metadata?.email || s.customer_email || "").toLowerCase(), name: s.metadata?.name || "", city: s.metadata?.city || "", type: s.metadata?.type || "Particulier",
-      lines, paid: true, sid, amount: (s.amount_total || 0) / 100, pay: "Carte (Stripe)", code: s.metadata?.code || undefined };
+      lines, paid: true, sid, amount: (s.amount_total || 0) / 100, pay: "Carte (Stripe)", code: s.metadata?.code || undefined, pct: s.metadata?.pct ? +s.metadata.pct : undefined, promo: s.metadata?.promo || undefined };
     const { error } = await admin!.from("ao_inbox").insert({ payload });
     if (error) throw new Error(error.message);
     if (payload.code) await admin!.from("ao_tun_codes").update({ used_at: new Date().toISOString(), used_ref: sid }).eq("code", payload.code).is("used_at", null);
@@ -87,11 +87,28 @@ Deno.serve(async (req) => {
       const k = 1 - remise / 100;
       // Code de réduction personnel (tunnels de vente) : vérifié ici, jamais cru sur parole
       let cp = 0, code = "";
+      // Code promo de la boutique (gestion → E-mailing → Codes promo) : vérifié ici aussi
+      let promo: Record<string, any> | null = null;
       if (b.code) {
         code = String(b.code).trim().toUpperCase().slice(0, 20);
         const { data: cr } = await admin.from("ao_tun_codes").select("pct,min_ht,expires_at,used_at,email").eq("code", code).maybeSingle();
-        if (!cr || cr.used_at || new Date(cr.expires_at) < new Date() || String(cr.email).toLowerCase() !== email) return out({ error: "Code de réduction invalide, expiré ou déjà utilisé" }, 400);
-        cp = Math.max(0, Math.min(50, +cr.pct || 0)); b.__min = +cr.min_ht || 0;
+        if (cr) {
+          if (cr.used_at || new Date(cr.expires_at) < new Date() || String(cr.email).toLowerCase() !== email) return out({ error: "Code de réduction invalide, expiré ou déjà utilisé" }, 400);
+          cp = Math.max(0, Math.min(50, +cr.pct || 0)); b.__min = +cr.min_ht || 0;
+        } else {
+          const { data: pd } = await admin.from("ao_docs").select("data").eq("key", "mpromo").maybeSingle();
+          const P = rows(pd?.data).find((x) => String(x.code || "").trim().toUpperCase() === code && x.on !== false) as Record<string, any> | undefined;
+          const today = new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+          if (!P || (P.debut && today < String(P.debut)) || (P.fin && today > String(P.fin))) return out({ error: "Code de réduction invalide ou expiré" }, 400);
+          if (P.cible === "pro" && !pro) return out({ error: "Ce code est réservé aux comptes professionnels" }, 400);
+          if (P.cible === "part" && pro) return out({ error: "Ce code est réservé aux particuliers" }, 400);
+          if (+P.max > 0 || +P.perClient > 0) {
+            const { data: us } = await admin.from("ao_inbox").select("payload").eq("payload->>code", code).limit(5000);
+            if (+P.max > 0 && (us || []).length >= +P.max) return out({ error: "Ce code a atteint son nombre maximum d'utilisations" }, 400);
+            if (+P.perClient > 0 && (us || []).filter((u: any) => String(u.payload?.email || "").toLowerCase() === email).length >= +P.perClient) return out({ error: "Vous avez déjà utilisé ce code" }, 400);
+          }
+          promo = P; if (P.type === "pct") cp = Math.max(0, Math.min(90, +P.val || 0));
+        }
       }
       const L = (b.lines || []).slice(0, 50).map((l) => ({ pid: Math.floor(+l.pid), qty: Math.floor(+l.qty) })).filter((l) => cat.has(l.pid) && l.qty >= 1 && l.qty <= 999);
       if (!L.length) return out({ error: "Panier vide ou produits indisponibles" }, 400);
@@ -99,6 +116,11 @@ Deno.serve(async (req) => {
       p.set("mode", "payment"); p.set("locale", "fr"); p.set("customer_email", email); p.set("client_reference_id", me.user.id);
       p.set("success_url", b.back.split(/[?#]/)[0] + "?pay=ok&sid={CHECKOUT_SESSION_ID}");
       p.set("cancel_url", b.back.split(/[?#]/)[0] + "?pay=annule");
+      const htBase = Math.round(L.reduce((s, l) => s + Math.round(+cat.get(l.pid)!.price * k * 100) / 100 * l.qty, 0) * 100) / 100;
+      if (promo) {
+        if (+promo.min > 0 && htBase < +promo.min) return out({ error: "Ce code demande une commande d'au moins " + promo.min + " € HT" }, 400);
+        if (promo.type === "eur" && htBase > 0) cp = Math.max(0, Math.min(90, (+promo.val || 0) / htBase * 100));
+      }
       let ht = 0, i = 0;
       for (const l of L) {
         const q = cat.get(l.pid)!; const pu = Math.round(+q.price * k * (1 - cp / 100) * 100) / 100; ht += pu * l.qty;
@@ -118,7 +140,7 @@ Deno.serve(async (req) => {
         p.set(`line_items[${i}][price_data][product_data][name]`, "Éco-participation DEEE (recyclage)");
         i++;
       }
-      const port = vit.port || {}; const pht = ht <= 0 || ht >= +(port.franco ?? 300) ? 0 : Math.max(0, +(port.ht ?? 12));
+      const port = vit.port || {}; const pht = ht <= 0 || ht >= +(port.franco ?? 300) || promo?.type === "port" ? 0 : Math.max(0, +(port.ht ?? 12));
       if (pht > 0) {
         p.set(`line_items[${i}][quantity]`, "1");
         p.set(`line_items[${i}][price_data][currency]`, "eur");
@@ -130,7 +152,8 @@ Deno.serve(async (req) => {
       p.set("metadata[name]", String(mb.company || mb.name || "").slice(0, 120));
       p.set("metadata[city]", String(mb.city || "").slice(0, 80));
       p.set("metadata[type]", pro ? "Pro" : "Particulier");
-      if (cp) { p.set("metadata[code]", code); p.set("metadata[pct]", String(cp)); }
+      if (cp || promo) { p.set("metadata[code]", code); p.set("metadata[pct]", String(Math.round(cp * 1000) / 1000)); }
+      if (promo) p.set("metadata[promo]", String(promo.type || "pct") + ":" + String(+promo.val || 0));
       const s = await stripe("checkout/sessions", p);
       return out({ ok: true, url: s.url });
     }
