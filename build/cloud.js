@@ -1,6 +1,6 @@
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth',experimental:{passkey:true}}}):null;
 const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit','mtun','mpromo','minv'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
@@ -247,7 +247,7 @@ async function afterSignIn(session){cloud.authMsg='';if(session&&S.space==='adm'
  try{await loadAll()}catch(e){cloud.authMsg='Lecture de la base impossible : '+(e.message||e);S.me=null;return render()}
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
- const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')')}
+ const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')');PKI=null;setTimeout(()=>pkOffer().catch(()=>{}),900)}
 /* ---------- Double authentification (code à 6 chiffres d'une appli d'authentification, Supabase MFA) ---------- */
 async function mfaInfo(){try{const[f,a]=await Promise.all([sb.auth.mfa.listFactors(),sb.auth.mfa.getAuthenticatorAssuranceLevel()]);const tot=((f.data&&f.data.totp)||[]);return{ver:tot.filter(x=>x.status==='verified'),all:tot,aal:a.data&&a.data.currentLevel}}catch(e){return{ver:[],all:[],aal:'aal1',err:e}}}
 async function mfaGate(session){const I=await mfaInfo();if(I.aal==='aal2')return true;
@@ -287,6 +287,45 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(b.dataset.mfa==='off'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la désactivation';return}const I=await mfaInfo();if(I.aal!=='aal2')return toast('Reconnectez-vous avec votre code avant de désactiver');for(const f of I.ver){const r=await sb.auth.mfa.unenroll({factorId:f.id});if(r.error)return toast('Désactivation impossible : '+r.error.message)}MFAI=null;renderAdm();toast('Double authentification désactivée')}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.mfa!=='req')return;if(t.checked&&!(MFAI&&MFAI.ver.length)){t.checked=false;return toast('Activez d\'abord la double authentification sur votre compte')}S.soc.mfaReq=t.checked;saveSoon();toast(t.checked?'Double authentification exigée pour l\'équipe dès la prochaine connexion':'Double authentification facultative')},true);
 {const _socV=soc;soc=function(){const h=_socV.apply(this,arguments),i=h.indexOf('</h2>');return i<0?mfaBox()+h:h.slice(0,i+5)+mfaBox()+h.slice(i+5)}}
+/* ---------- Face ID / empreinte (clé d'accès, Supabase passkeys, bêta) : le mot de passe reste toujours valable ---------- */
+const pkLS={get(k){try{return localStorage.getItem('ao-pk-'+k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('ao-pk-'+k):localStorage.setItem('ao-pk-'+k,v)}catch(e){}}};
+/* la clé est liée au domaine avenir-origin.com : rien n'est proposé sur une autre adresse */
+const pkCan=()=>!!(sb&&window.PublicKeyCredential&&window.isSecureContext&&typeof sb.auth.signInWithPasskey==='function'&&/(^|\.)avenir-origin\.com$/.test(location.hostname));
+const pkAllowed=()=>{const u=cloud.member&&me();return !!(pkCan()&&u&&(u.role==='Gérant'||(S.soc&&S.soc.pkTeam)))};
+const pkDevice=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/SM-|Samsung/i.test(u)?'Samsung':'Téléphone Android'):/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':'Ordinateur'};
+function pkErr(e){const t=((e&&(e.code||''))+' '+(e&&e.name||'')+' '+(e&&e.message||'')).toLowerCase(),s=e&&e.status;
+ if(/previously_registered|invalidstate/.test(t))return'Cet appareil est déjà enregistré.';
+ if(/notallowed|abort|ceremony|cancel/.test(t))return'Annulé, ou aucune clé enregistrée pour ce site sur cet appareil. Utilisez votre mot de passe.';
+ if(/disabled|not_enabled|not enabled/.test(t)||s===404)return'Face ID / empreinte pas encore activé côté serveur. Utilisez votre mot de passe.';
+ if(/challenge_expired|expired/.test(t))return'Délai dépassé : réessayez.';
+ if(/credential_not_found|not found/.test(t))return'Cette clé n\'est plus enregistrée. Utilisez votre mot de passe.';
+ return'Face ID / empreinte indisponible. Utilisez votre mot de passe.'}
+let pkBusy=false;
+async function pkSignIn(btn){if(pkBusy)return;pkBusy=true;const m=btn&&btn.closest('.login,.lgdlg').querySelector('#pkmsg');if(m)m.textContent='';if(btn)btn.disabled=true;
+ try{const r=await sb.auth.signInWithPasskey();if(r.error||!r.data||!r.data.session){if(m)m.textContent=pkErr(r.error);return}pkLS.set('on','1');await afterSignIn(r.data.session)}
+ catch(e){if(m)m.textContent=pkErr(e)}finally{pkBusy=false;if(btn)btn.disabled=false}}
+async function pkRegister(btn){if(pkBusy)return false;pkBusy=true;if(btn)btn.disabled=true;const bx=btn&&btn.closest('#pkask,#pkbox'),m=bx&&bx.querySelector('.pkm');if(m)m.textContent='';
+ try{const r=await sb.auth.registerPasskey();if(r.error){const t=pkErr(r.error);if(/déjà enregistré/.test(t))pkLS.set('on','1');m?m.textContent=t:toast(t);return false}
+  pkLS.set('on','1');pkLS.set('no',null);if(r.data&&r.data.id){pkLS.set('id',r.data.id);try{await sb.auth.passkey.update({passkeyId:r.data.id,friendlyName:pkDevice()+' · '+new Date().toLocaleDateString('fr-FR')})}catch(e){}}
+  PKI=null;if(bx&&bx.id==='pkask')close();toast('Face ID / empreinte activé sur cet appareil');if(S.tab==='soc')renderAdm();return true}
+ catch(e){const t=pkErr(e);m?m.textContent=t:toast(t);return false}finally{pkBusy=false;if(btn)btn.disabled=false}}
+async function pkOffer(){if(!pkAllowed()||pkLS.get('on')||pkLS.get('no')||cloud.recovery)return;
+ const r=await sb.auth.passkey.list();if(r.error||!cloud.member||$('#ov').classList.contains('on'))return;
+ open(`<div class="lgdlg" id="pkask"><h2>Activer Face ID ou l'empreinte ?</h2><p>La prochaine fois, vous vous connecterez sur cet appareil avec votre visage ou votre doigt, sans taper le mot de passe. <b>Le mot de passe reste valable en secours.</b></p>
+ <p class="est">Votre visage et votre empreinte ne quittent jamais l'appareil. À activer seulement sur un appareil à vous.</p><p class="est pkm" role="alert" style="color:var(--bad)"></p>
+ <div class="row" style="flex-wrap:wrap"><button class="pri" data-pk="add" title="Enregistre cet appareil : Face ID, Touch ID ou empreinte vous est demandé une fois">Activer sur cet appareil</button><button data-pk="later" title="Ferme ; la question reviendra à la prochaine connexion">Plus tard</button><button data-pk="never" title="Ne plus poser la question sur cet appareil ; activable ensuite dans Réglages">Ne plus demander</button></div></div>`)}
+let PKI=null;
+function pkBox(){if(!pkAllowed())return'';if(PKI&&PKI.err&&Date.now()-PKI.t>10000)PKI=null;if(!PKI){sb.auth.passkey.list().then(r=>{PKI={t:Date.now(),err:r.error,list:Array.isArray(r.data)?r.data:[]};if(S.tab==='soc')renderAdm()}).catch(e=>{PKI={t:Date.now(),err:e,list:[]};if(S.tab==='soc')renderAdm()});return''}
+ const boss=me().role==='Gérant',d=x=>x?new Date(x).toLocaleDateString('fr-FR'):'';
+ return`<div class="box" id="pkbox" style="margin:0 0 14px"><h3>Face ID / empreinte</h3><p class="est">Connectez-vous avec votre visage ou votre doigt (iPhone, Android, Samsung, Mac). Le mot de passe reste valable en secours.</p>
+ ${PKI.err?`<p style="color:var(--bad)">${esc(pkErr(PKI.err))}</p>`:`${PKI.list.length?'<ul style="list-style:none;padding:0;margin:0 0 10px">'+PKI.list.map(k=>`<li style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#ddd)"><span><b>${esc(k.friendly_name||'Appareil')}</b><br><span class="est">Ajouté le ${d(k.created_at)}${k.last_used_at?' · utilisé le '+d(k.last_used_at):''}</span></span><button data-pk="del" data-v="${esc(k.id)}" title="Cet appareil ne pourra plus se connecter avec Face ID ou l'empreinte (confirmation demandée)">Retirer</button></li>`).join('')+'</ul>':'<p>Aucun appareil enregistré.</p>'}
+ <div class="row"><button class="pri" data-pk="add" title="Enregistre l'appareil que vous utilisez en ce moment">Activer sur cet appareil</button></div>`}<p class="est pkm" role="alert" style="color:var(--bad)"></p>
+ ${boss?`<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 0"><input type="checkbox" data-pk="team" ${S.soc.pkTeam?'checked':''} style="width:22px;height:22px;min-height:0;margin:0;flex:none" title="Propose Face ID / empreinte à chaque membre de l'équipe après sa connexion"> Proposer aussi à toute l'équipe</label><p class="est">Décoché : proposé au dirigeant seulement.</p>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('button[data-pk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.pk;
+ if(a==='in')return pkSignIn(b);if(a==='add')return pkRegister(b);if(a==='later')return close();if(a==='never'){pkLS.set('no','1');return close()}
+ if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}b.disabled=true;const r=await sb.auth.passkey.delete({passkeyId:b.dataset.v});if(r.error){b.disabled=false;return toast('Retrait impossible : réessayez')}PKI=null;if(pkLS.get('id')===b.dataset.v){pkLS.set('on',null);pkLS.set('id',null)}renderAdm();toast('Appareil retiré. Supprimez aussi la clé dans les mots de passe du téléphone.')}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.pk!=='team')return;S.soc.pkTeam=t.checked;saveSoon();toast(t.checked?'Face ID / empreinte proposé à toute l\'équipe':'Face ID / empreinte proposé au dirigeant seulement')},true);
+{const _socP=soc;soc=function(){const h=_socP.apply(this,arguments),i=h.indexOf('</h2>');return i<0?pkBox()+h:h.slice(0,i+5)+pkBox()+h.slice(i+5)}}
 let proApplied=false;
 function applyPro(){if(!cloud.client||cloud.client.role!=='Client pro'||proApplied)return;const r=Math.min(60,Math.max(0,parseFloat((S.soc&&S.soc.remisePro)||0)||0));if(!r)return;S.products.forEach(p=>p.price=Math.round(p.price*(1-r/100)*100)/100);proApplied=r}
 function renderAcct(){const b=document.getElementById('acctBtn');if(!b)return;b.textContent=cloud.client?(cloud.client.name?cloud.client.name.split(' ')[0]:'Mon compte'):(cloud.member?'':'Se connecter');b.hidden=!!cloud.member}
@@ -378,6 +417,7 @@ function loginView(){
   <form id="fgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="row"><button class="pri" style="width:100%">Recevoir le lien</button></div><p class="est" id="lgmsg"></p></form>
   <p class="est" style="margin-top:12px"><a href="#gestion" data-act="authmode" data-v="login">Retour à la connexion</a></p></div>`;
  return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Connexion</h2><p class="sub">Clients et équipe Avenir Origin.</p>${msg}
+  ${pkCan()&&(S.space==='adm'||pkLS.get('on'))?`<div class="row"><button type="button" data-pk="in" style="width:100%;min-height:48px" title="Connexion avec Face ID, Touch ID ou l'empreinte, si vous l'avez activé sur cet appareil">Face ID / empreinte</button></div><p class="est" id="pkmsg" role="alert" style="color:var(--bad)"></p><p class="est" style="text-align:center">ou avec votre mot de passe</p>`:''}
   <form id="lgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="fld"><label for="lgp">Mot de passe</label><input id="lgp" type="password" required autocomplete="current-password"></div><p class="est" style="margin:-4px 0 8px">Vous avez reçu un code provisoire ? Saisissez-le ici comme mot de passe.</p><div class="row"><button class="pri" style="width:100%">Se connecter</button></div><p class="est" id="lgmsg" style="color:var(--bad)"></p></form>
   <p class="est" style="margin-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="#gestion" data-act="authmode" data-v="forgot">Mot de passe oublié</a><a href="#gestion" data-act="authmode" data-v="signup">Créer mon compte</a></p></div>`;
 }

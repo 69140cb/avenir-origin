@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Avenir Origin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
@@ -470,7 +470,7 @@ body{max-width:100%}
 <section id="help"><div class="hwrap">
  <h2 style="margin-top:6px">Aide : comment marche Avenir Origin Suite</h2>
  <p class="sub">Une seule appli pour vendre (boutique) et gérer (commandes, clients, stock, achats, factures), sur téléphone comme sur ordinateur.</p>
- <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-tunnels">Tunnels</a><a href="#h-prospection">Prospection</a><a href="#h-promo">Codes promo</a><a href="#h-2fa">Double authentification</a><a href="#h-inventaire">Inventaire</a><a href="#h-marges">Marges</a><a href="#h-images">Notice en images</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
+ <nav class="jump"><a href="#h-visuel">Le circuit</a><a href="#h-acces">Accès client</a><a href="#h-tiers">Tiers</a><a href="#h-ticket">Ticket</a><a href="#h-envente">Produits en vente</a><a href="#h-design">Photos de la boutique</a><a href="#h-banque">Banque</a><a href="#h-drive">Google Drive</a><a href="#h-ventes">Ventes clients</a><a href="#h-achats">Achats fournisseurs</a><a href="#h-mail">E-mailing</a><a href="#h-tunnels">Tunnels</a><a href="#h-prospection">Prospection</a><a href="#h-promo">Codes promo</a><a href="#h-cle">Face ID / empreinte</a><a href="#h-2fa">Double authentification</a><a href="#h-inventaire">Inventaire</a><a href="#h-marges">Marges</a><a href="#h-images">Notice en images</a><a href="#h-notice">Notice</a><a href="#h-temps">Temps</a><a href="#h-faq">FAQ</a></nav>
 
  <h2 id="h-visuel">Le circuit d'une vente</h2>
  <p>Ce que fait l'appli à chaque commande. Les cases grises se font toutes seules.</p>
@@ -823,6 +823,17 @@ body{max-width:100%}
   <li>Le client tape le code dans son panier (« Code de réduction ») ; le serveur le vérifie au paiement et refuse un code expiré, épuisé ou non autorisé. La commande arrive en gestion avec la remise et le code noté.</li>
   <li><span class="kbd">Pause</span> suspend un code sans le supprimer ; la colonne « Utilisé » compte les commandes passées avec.</li>
  </ol>
+ <!--CLE-AIDE--><h2 id="h-cle">Face ID / empreinte</h2>
+ <p>Connectez-vous à la gestion avec votre visage ou votre doigt : Face ID ou Touch ID (iPhone, Mac), empreinte ou visage (Android, Samsung). <b>Le mot de passe reste toujours valable en secours.</b></p>
+ <ol class="steps">
+  <li>Sur l'iPhone, installez d'abord l'appli : Safari → <span class="kbd">Partager</span> → <span class="kbd">Sur l'écran d'accueil</span>.</li>
+  <li>Ouvrez <b>www.avenir-origin.com</b> et connectez-vous une fois avec votre mot de passe.</li>
+  <li>L'appli propose « Activer Face ID ou l'empreinte ? » : touchez <span class="kbd">Activer sur cet appareil</span>, puis montrez votre visage ou posez votre doigt.</li>
+  <li>Les fois suivantes, touchez <span class="kbd">Face ID / empreinte</span>. Si la double authentification est activée, le code à 6 chiffres reste demandé ensuite.</li>
+  <li>Pour ajouter ou retirer un appareil : <span class="kbd">Pilotage</span> → <span class="kbd">Réglages</span> → encadré « Face ID / empreinte ».</li>
+  <li>Dirigeant : cochez <b>Proposer aussi à toute l'équipe</b> quand vous êtes prêt. Décoché, c'est proposé au dirigeant seulement.</li>
+ </ol>
+ <div class="vg-row"><figure class="vg-f"><img src="img/notice/cle-1.jpg" alt="Après le mot de passe : « Activer sur cet appareil »" loading="lazy" width="390" height="760"><figcaption><b>1.</b> Après le mot de passe : « Activer sur cet appareil »</figcaption></figure><figure class="vg-f"><img src="img/notice/cle-2.jpg" alt="Ensuite : « Face ID / empreinte »" loading="lazy" width="390" height="760"><figcaption><b>2.</b> Ensuite : « Face ID / empreinte »</figcaption></figure><figure class="vg-f"><img src="img/notice/cle-3.jpg" alt="Réglages : vos appareils, « Retirer »" loading="lazy" width="390" height="760"><figcaption><b>3.</b> Réglages : vos appareils, « Retirer »</figcaption></figure></div><!--/CLE-AIDE-->
  <h2 id="h-2fa">Double authentification</h2>
  <ol class="steps">
   <li>Installez une appli d'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator ; sur iPhone, l'appli « Mots de passe » sait aussi générer les codes).</li>
@@ -1424,6 +1435,10 @@ body{max-width:100%}
  <details><summary>Pourquoi ma facture n'a pas de numéro ?</summary><p>Elle est en brouillon : vous pouvez encore la modifier ou la supprimer. Le numéro définitif (FA2701-0001, FA2701-0002…) est donné au moment de « Valider la facture ». C'est ce qui garantit une numérotation sans trou, obligatoire.</p></details>
  <details><summary>Comment créer un code promo pour un salon ou Instagram ?</summary><p>E-mailing → <b>🏷 Codes promo</b> → <b>+ Nouveau code</b> : par exemple SALON15, pourcentage 15, fin le dernier jour du salon, 1 fois par client. Notez « Salon » dans la note interne pour vous en souvenir. Le code marche dès que le paiement en ligne est ouvert ; la remise est vérifiée par le serveur, jamais par la page.</p></details>
  <details><summary>Un code promo et un code de tunnel peuvent-ils se cumuler ?</summary><p>Non : un seul code par commande. Les codes personnels des tunnels (AO-…) sont à usage unique et liés à l'adresse e-mail du client ; les codes promo sont partagés et suivent vos conditions.</p></details>
+ <!--CLE-FAQ--><details><summary>Mon visage ou mon empreinte sont-ils enregistrés sur le site ?</summary><p>Non. Ils ne quittent jamais votre appareil. Le site ne garde qu'une clé de vérification, inutilisable seule.</p></details>
+ <details><summary>Face ID ou l'empreinte ne marche pas, que faire ?</summary><p>Connectez-vous avec votre mot de passe : il reste toujours valable. Vérifiez que vous êtes bien sur www.avenir-origin.com (la clé ne marche à aucune autre adresse) et que le verrouillage par visage, empreinte ou code est activé sur l'appareil. Cette fonction est encore en version bêta chez Supabase, qui gère les comptes.</p></details>
+ <details><summary>J'ai perdu mon téléphone, quelqu'un peut-il entrer avec Face ID ?</summary><p>Il lui faudrait votre visage, votre empreinte ou le code de votre téléphone. Par sécurité, connectez-vous depuis un autre appareil avec votre mot de passe, puis Réglages → « Face ID / empreinte » → <b>Retirer</b>.</p></details>
+ <details><summary>Faut-il l'activer sur chaque appareil ?</summary><p>En général une fois par famille d'appareils : une clé créée sur l'iPhone peut être partagée avec votre Mac par le trousseau iCloud, et une clé Android par votre compte Google. Sinon, activez-la aussi sur l'autre appareil.</p></details><!--/CLE-FAQ-->
  <details><summary>Comment activer la double authentification ?</summary><p>Pilotage → <b>Réglages</b> → encadré « 🔐 Double authentification » → <b>Activer sur mon compte</b>. Scannez le QR code avec une appli d'authentification (Google Authenticator, Microsoft Authenticator, ou « Mots de passe » de l'iPhone), puis tapez le code à 6 chiffres. Ensuite, à chaque connexion à la gestion, ce code est demandé après le mot de passe. Le dirigeant peut cocher « Exiger pour toute l'équipe » (désactivé par défaut) : chaque membre devra l'activer à sa prochaine connexion. Les clients de la boutique ne sont pas concernés.</p></details>
  <details><summary>J'ai perdu le téléphone qui donne mes codes, que faire ?</summary><p>Le dirigeant retire la double authentification de votre compte dans Supabase (Authentication → Users → votre compte → supprimer le facteur « totp »), puis vous la réactivez avec le nouveau téléphone. Si c'est le compte du dirigeant, la même manipulation se fait depuis Supabase, avec son accès.</p></details>
  <details><summary>Puis-je facturer un devis sans créer de commande ?</summary><p>Oui : ouvrez le devis → <b>Accepté → facturer directement</b> (deux touches pour confirmer). La facture est créée en brouillon avec les lignes du devis ; vérifiez puis « Valider la facture ». Le stock est déduit à la validation. Pour une livraison suivie ou un acompte, passez plutôt par « Accepté → créer la commande ».</p></details>
@@ -6260,7 +6275,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 
 /* ================= VERSION EN LIGNE : SUPABASE (base de données + connexion) ================= */
 const SB_URL='https://zbubfzdisxzfiqvowrss.supabase.co',SB_KEY='sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW';
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth'}}):null;
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'ao-auth',experimental:{passkey:true}}}):null;
 const KEYS=['products','clients','suppliers','orders','purchases','ecr','rec','mvts','opps','campaigns','tickets','leaves','staff','mos','boms','avoirs','charges','soc','sdocs','log','efStat','erSent','refMap','roles','misc','vdocs','adocs','releves','dimp','cdocs','boite','mcamps','mlists','mtpls','msets','mauto','vit','mtun','mpromo','minv'];
 const cloud={ready:false,member:null,last:{},timer:null,saving:false,dirty:false,members:[],authMsg:'',mode:'login'};
 const enc=v=>JSON.parse(JSON.stringify(v,function(k,x){const o=this[k];if(o instanceof Date)return{__d:o.getTime()};if((k==='url'||k==='logo')&&typeof o==='string'&&o.startsWith('blob:'))return null;return x}));
@@ -6507,7 +6522,7 @@ async function afterSignIn(session){cloud.authMsg='';if(session&&S.space==='adm'
  try{await loadAll()}catch(e){cloud.authMsg='Lecture de la base impossible : '+(e.message||e);S.me=null;return render()}
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
- const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')')}
+ const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')');PKI=null;setTimeout(()=>pkOffer().catch(()=>{}),900)}
 /* ---------- Double authentification (code à 6 chiffres d'une appli d'authentification, Supabase MFA) ---------- */
 async function mfaInfo(){try{const[f,a]=await Promise.all([sb.auth.mfa.listFactors(),sb.auth.mfa.getAuthenticatorAssuranceLevel()]);const tot=((f.data&&f.data.totp)||[]);return{ver:tot.filter(x=>x.status==='verified'),all:tot,aal:a.data&&a.data.currentLevel}}catch(e){return{ver:[],all:[],aal:'aal1',err:e}}}
 async function mfaGate(session){const I=await mfaInfo();if(I.aal==='aal2')return true;
@@ -6547,6 +6562,45 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(b.dataset.mfa==='off'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la désactivation';return}const I=await mfaInfo();if(I.aal!=='aal2')return toast('Reconnectez-vous avec votre code avant de désactiver');for(const f of I.ver){const r=await sb.auth.mfa.unenroll({factorId:f.id});if(r.error)return toast('Désactivation impossible : '+r.error.message)}MFAI=null;renderAdm();toast('Double authentification désactivée')}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.mfa!=='req')return;if(t.checked&&!(MFAI&&MFAI.ver.length)){t.checked=false;return toast('Activez d\'abord la double authentification sur votre compte')}S.soc.mfaReq=t.checked;saveSoon();toast(t.checked?'Double authentification exigée pour l\'équipe dès la prochaine connexion':'Double authentification facultative')},true);
 {const _socV=soc;soc=function(){const h=_socV.apply(this,arguments),i=h.indexOf('</h2>');return i<0?mfaBox()+h:h.slice(0,i+5)+mfaBox()+h.slice(i+5)}}
+/* ---------- Face ID / empreinte (clé d'accès, Supabase passkeys, bêta) : le mot de passe reste toujours valable ---------- */
+const pkLS={get(k){try{return localStorage.getItem('ao-pk-'+k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem('ao-pk-'+k):localStorage.setItem('ao-pk-'+k,v)}catch(e){}}};
+/* la clé est liée au domaine avenir-origin.com : rien n'est proposé sur une autre adresse */
+const pkCan=()=>!!(sb&&window.PublicKeyCredential&&window.isSecureContext&&typeof sb.auth.signInWithPasskey==='function'&&/(^|\.)avenir-origin\.com$/.test(location.hostname));
+const pkAllowed=()=>{const u=cloud.member&&me();return !!(pkCan()&&u&&(u.role==='Gérant'||(S.soc&&S.soc.pkTeam)))};
+const pkDevice=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/SM-|Samsung/i.test(u)?'Samsung':'Téléphone Android'):/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':'Ordinateur'};
+function pkErr(e){const t=((e&&(e.code||''))+' '+(e&&e.name||'')+' '+(e&&e.message||'')).toLowerCase(),s=e&&e.status;
+ if(/previously_registered|invalidstate/.test(t))return'Cet appareil est déjà enregistré.';
+ if(/notallowed|abort|ceremony|cancel/.test(t))return'Annulé, ou aucune clé enregistrée pour ce site sur cet appareil. Utilisez votre mot de passe.';
+ if(/disabled|not_enabled|not enabled/.test(t)||s===404)return'Face ID / empreinte pas encore activé côté serveur. Utilisez votre mot de passe.';
+ if(/challenge_expired|expired/.test(t))return'Délai dépassé : réessayez.';
+ if(/credential_not_found|not found/.test(t))return'Cette clé n\'est plus enregistrée. Utilisez votre mot de passe.';
+ return'Face ID / empreinte indisponible. Utilisez votre mot de passe.'}
+let pkBusy=false;
+async function pkSignIn(btn){if(pkBusy)return;pkBusy=true;const m=btn&&btn.closest('.login,.lgdlg').querySelector('#pkmsg');if(m)m.textContent='';if(btn)btn.disabled=true;
+ try{const r=await sb.auth.signInWithPasskey();if(r.error||!r.data||!r.data.session){if(m)m.textContent=pkErr(r.error);return}pkLS.set('on','1');await afterSignIn(r.data.session)}
+ catch(e){if(m)m.textContent=pkErr(e)}finally{pkBusy=false;if(btn)btn.disabled=false}}
+async function pkRegister(btn){if(pkBusy)return false;pkBusy=true;if(btn)btn.disabled=true;const bx=btn&&btn.closest('#pkask,#pkbox'),m=bx&&bx.querySelector('.pkm');if(m)m.textContent='';
+ try{const r=await sb.auth.registerPasskey();if(r.error){const t=pkErr(r.error);if(/déjà enregistré/.test(t))pkLS.set('on','1');m?m.textContent=t:toast(t);return false}
+  pkLS.set('on','1');pkLS.set('no',null);if(r.data&&r.data.id){pkLS.set('id',r.data.id);try{await sb.auth.passkey.update({passkeyId:r.data.id,friendlyName:pkDevice()+' · '+new Date().toLocaleDateString('fr-FR')})}catch(e){}}
+  PKI=null;if(bx&&bx.id==='pkask')close();toast('Face ID / empreinte activé sur cet appareil');if(S.tab==='soc')renderAdm();return true}
+ catch(e){const t=pkErr(e);m?m.textContent=t:toast(t);return false}finally{pkBusy=false;if(btn)btn.disabled=false}}
+async function pkOffer(){if(!pkAllowed()||pkLS.get('on')||pkLS.get('no')||cloud.recovery)return;
+ const r=await sb.auth.passkey.list();if(r.error||!cloud.member||$('#ov').classList.contains('on'))return;
+ open(`<div class="lgdlg" id="pkask"><h2>Activer Face ID ou l'empreinte ?</h2><p>La prochaine fois, vous vous connecterez sur cet appareil avec votre visage ou votre doigt, sans taper le mot de passe. <b>Le mot de passe reste valable en secours.</b></p>
+ <p class="est">Votre visage et votre empreinte ne quittent jamais l'appareil. À activer seulement sur un appareil à vous.</p><p class="est pkm" role="alert" style="color:var(--bad)"></p>
+ <div class="row" style="flex-wrap:wrap"><button class="pri" data-pk="add" title="Enregistre cet appareil : Face ID, Touch ID ou empreinte vous est demandé une fois">Activer sur cet appareil</button><button data-pk="later" title="Ferme ; la question reviendra à la prochaine connexion">Plus tard</button><button data-pk="never" title="Ne plus poser la question sur cet appareil ; activable ensuite dans Réglages">Ne plus demander</button></div></div>`)}
+let PKI=null;
+function pkBox(){if(!pkAllowed())return'';if(PKI&&PKI.err&&Date.now()-PKI.t>10000)PKI=null;if(!PKI){sb.auth.passkey.list().then(r=>{PKI={t:Date.now(),err:r.error,list:Array.isArray(r.data)?r.data:[]};if(S.tab==='soc')renderAdm()}).catch(e=>{PKI={t:Date.now(),err:e,list:[]};if(S.tab==='soc')renderAdm()});return''}
+ const boss=me().role==='Gérant',d=x=>x?new Date(x).toLocaleDateString('fr-FR'):'';
+ return`<div class="box" id="pkbox" style="margin:0 0 14px"><h3>Face ID / empreinte</h3><p class="est">Connectez-vous avec votre visage ou votre doigt (iPhone, Android, Samsung, Mac). Le mot de passe reste valable en secours.</p>
+ ${PKI.err?`<p style="color:var(--bad)">${esc(pkErr(PKI.err))}</p>`:`${PKI.list.length?'<ul style="list-style:none;padding:0;margin:0 0 10px">'+PKI.list.map(k=>`<li style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line,#ddd)"><span><b>${esc(k.friendly_name||'Appareil')}</b><br><span class="est">Ajouté le ${d(k.created_at)}${k.last_used_at?' · utilisé le '+d(k.last_used_at):''}</span></span><button data-pk="del" data-v="${esc(k.id)}" title="Cet appareil ne pourra plus se connecter avec Face ID ou l'empreinte (confirmation demandée)">Retirer</button></li>`).join('')+'</ul>':'<p>Aucun appareil enregistré.</p>'}
+ <div class="row"><button class="pri" data-pk="add" title="Enregistre l'appareil que vous utilisez en ce moment">Activer sur cet appareil</button></div>`}<p class="est pkm" role="alert" style="color:var(--bad)"></p>
+ ${boss?`<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 0"><input type="checkbox" data-pk="team" ${S.soc.pkTeam?'checked':''} style="width:22px;height:22px;min-height:0;margin:0;flex:none" title="Propose Face ID / empreinte à chaque membre de l'équipe après sa connexion"> Proposer aussi à toute l'équipe</label><p class="est">Décoché : proposé au dirigeant seulement.</p>`:''}</div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('button[data-pk]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const a=b.dataset.pk;
+ if(a==='in')return pkSignIn(b);if(a==='add')return pkRegister(b);if(a==='later')return close();if(a==='never'){pkLS.set('no','1');return close()}
+ if(a==='del'){if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer';return}b.disabled=true;const r=await sb.auth.passkey.delete({passkeyId:b.dataset.v});if(r.error){b.disabled=false;return toast('Retrait impossible : réessayez')}PKI=null;if(pkLS.get('id')===b.dataset.v){pkLS.set('on',null);pkLS.set('id',null)}renderAdm();toast('Appareil retiré. Supprimez aussi la clé dans les mots de passe du téléphone.')}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t||t.dataset.pk!=='team')return;S.soc.pkTeam=t.checked;saveSoon();toast(t.checked?'Face ID / empreinte proposé à toute l\'équipe':'Face ID / empreinte proposé au dirigeant seulement')},true);
+{const _socP=soc;soc=function(){const h=_socP.apply(this,arguments),i=h.indexOf('</h2>');return i<0?pkBox()+h:h.slice(0,i+5)+pkBox()+h.slice(i+5)}}
 let proApplied=false;
 function applyPro(){if(!cloud.client||cloud.client.role!=='Client pro'||proApplied)return;const r=Math.min(60,Math.max(0,parseFloat((S.soc&&S.soc.remisePro)||0)||0));if(!r)return;S.products.forEach(p=>p.price=Math.round(p.price*(1-r/100)*100)/100);proApplied=r}
 function renderAcct(){const b=document.getElementById('acctBtn');if(!b)return;b.textContent=cloud.client?(cloud.client.name?cloud.client.name.split(' ')[0]:'Mon compte'):(cloud.member?'':'Se connecter');b.hidden=!!cloud.member}
@@ -6638,6 +6692,7 @@ function loginView(){
   <form id="fgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="row"><button class="pri" style="width:100%">Recevoir le lien</button></div><p class="est" id="lgmsg"></p></form>
   <p class="est" style="margin-top:12px"><a href="#gestion" data-act="authmode" data-v="login">Retour à la connexion</a></p></div>`;
  return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Connexion</h2><p class="sub">Clients et équipe Avenir Origin.</p>${msg}
+  ${pkCan()&&(S.space==='adm'||pkLS.get('on'))?`<div class="row"><button type="button" data-pk="in" style="width:100%;min-height:48px" title="Connexion avec Face ID, Touch ID ou l'empreinte, si vous l'avez activé sur cet appareil">Face ID / empreinte</button></div><p class="est" id="pkmsg" role="alert" style="color:var(--bad)"></p><p class="est" style="text-align:center">ou avec votre mot de passe</p>`:''}
   <form id="lgf"><div class="fld"><label for="lge">E-mail</label><input id="lge" type="email" required autocomplete="username"></div><div class="fld"><label for="lgp">Mot de passe</label><input id="lgp" type="password" required autocomplete="current-password"></div><p class="est" style="margin:-4px 0 8px">Vous avez reçu un code provisoire ? Saisissez-le ici comme mot de passe.</p><div class="row"><button class="pri" style="width:100%">Se connecter</button></div><p class="est" id="lgmsg" style="color:var(--bad)"></p></form>
   <p class="est" style="margin-top:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><a href="#gestion" data-act="authmode" data-v="forgot">Mot de passe oublié</a><a href="#gestion" data-act="authmode" data-v="signup">Créer mon compte</a></p></div>`;
 }
