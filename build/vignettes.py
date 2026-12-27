@@ -1,3 +1,4 @@
+import os
 # Avenir Origin · fabrique les vignettes de la « Notice en images » (captures réelles de l'appli, format téléphone)
 # Usage : python3 build/vignettes.py   (après build.py ; écrit /home/claude/suite/img/notice/*.jpg et notice.json)
 # Données d'exemple fictives uniquement (aucun vrai client).
@@ -46,6 +47,13 @@ def main():
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.route('**/jspdf.umd.min.js', lambda r: r.fulfill(path='/tmp/libs/jspdf-2.5.1/package/dist/jspdf.umd.min.js', content_type='application/javascript'))
+        def _lf(r):
+            u = r.request.url; d = u.split('/dist/')[1]
+            base = '/tmp/libs/leaflet.markercluster-1.5.3/package/dist/' if 'markercluster' in u else '/tmp/libs/leaflet-1.9.4/package/dist/'
+            r.fulfill(path=base + d, content_type='text/css' if d.endswith('.css') else 'application/javascript')
+        if os.path.exists('/tmp/libs/leaflet-1.9.4'):
+            pg.route('https://cdn.jsdelivr.net/npm/leaflet*/**', _lf)
+            pg.route('https://tile.openstreetmap.org/**', lambda r: r.fulfill(path='/tmp/libs/tile.png', content_type='image/png'))
         pg.goto('http://localhost:8765/vg.html#gestion'); pg.wait_for_timeout(1500)
         E = lambda c: pg.evaluate("c=>window.__E(c)", c)
         E(SETUP); pg.wait_for_timeout(600)
@@ -255,17 +263,17 @@ def main():
         st.append((shot('asp-3', '[data-asp="add"]', None), 'Cochez, puis « ➕ Ajouter au suivi » : les fiches arrivent en « À contacter »'))
         E("ASP.res=null")
         TASKS.append(('aspirateur', 'Trouver des prospects avec l\'aspirateur', st))
-        # Aspirateur de prospects (résultat fictif, sans appel réseau)
+        # Carte des tiers (positions fictives, fond de carte neutre)
         st = []
-        reset("S.tab='crm';ASP.res=null;S.msets=S.msets||{};S.msets.asp={deps:'01, 38, 42, 69',gr:['elec','pac','pv','lum'],mail:true}"); pg.wait_for_timeout(400)
-        st.append((shot('asp-1', '[data-asp="open"]', None), 'Suivi commercial → « 🧲 Aspirateur de prospects »'))
-        E("aspView()"); pg.wait_for_timeout(400)
-        st.append((shot('asp-2', '[data-asp="run"]', None), 'Départements, métiers, puis « 🧲 Lancer la recherche »'))
-        E("ASP.res={found:6,stat:{opp:2,closed:0,dup:1,stop:0,nomail:0,err:0},list:[{siren:'900000001',name:'ÉLEC EXEMPLE',email:'contact@elec-exemple.fr',tel:'',city:'Bourg-en-Bresse',cp:'01000',doms:['Radiateurs électriques, dont régulation.'],kind:'g',ok:true,on:true},{siren:'900000002',name:'CLIM DÉMO',email:'info@clim-demo.fr',tel:'',city:'Vienne',cp:'38200',doms:['Pompe à chaleur : chauffage'],kind:'g',ok:true,on:true},{siren:'900000003',name:'SOLAIRE FICTIF',email:'jean.fictif@exemple.fr',tel:'',city:'Saint-Étienne',cp:'42000',doms:['Panneaux solaires photovoltaïques'],kind:'n',ok:true,on:false}]};S.msets.asp.last='26/12/2026 · 01, 38, 42, 69';aspView()"); pg.wait_for_timeout(400)
-        E("const b=document.querySelector('[data-asp=\"add\"]');if(b)b.scrollIntoView({block:'center'})"); pg.wait_for_timeout(300)
-        st.append((shot('asp-3', '[data-asp="add"]', None), 'Cochez, puis « ➕ Ajouter au suivi » : les fiches arrivent en « À contacter »'))
-        E("ASP.res=null")
-        TASKS.append(('aspirateur', 'Trouver des prospects avec l\'aspirateur', st))
+        reset("S.clients=S.clients.filter(c=>c.id<9600);S.clients.push({id:9601,name:'Client Exemple',type:'Pro',city:'Lyon',cp:'69003',stage:'Client',notes:[],geo:{lat:45.76,lng:4.85,q:'a',k:'|69003|lyon|'}},{id:9602,name:'Prospect Démo',type:'Pro',city:'Bourg-en-Bresse',cp:'01000',stage:'Prospect',pst:'a',notes:[],geo:{lat:46.2,lng:5.22,q:'c',k:'|01000|bourg-en-bresse|'}},{id:9603,name:'Prospect Fictif',type:'Pro',city:'Vienne',cp:'38200',stage:'Prospect',pst:'r',notes:[],geo:{lat:45.52,lng:4.87,q:'c',k:'|38200|vienne|'}},{id:9604,name:'Client Saint-Étienne',type:'Pro',city:'Saint-Étienne',cp:'42000',stage:'Client',notes:[],geo:{lat:45.44,lng:4.39,q:'c',k:'|42000|saint-étienne|'}});S.msets=S.msets||{};S.msets.map={t:['cli','pro','fou','mix'],st:['a','c','r','d'],mode:'pts',met:'cli',ca:'',city:'',km:30};MAPS.view=null;S.tab='carte'"); pg.wait_for_timeout(1500)
+        st.append((shot('carte-1', '[data-map="pts"]', None), 'Tiers → Carte : un point par entreprise, couleur selon le type'))
+        E("document.getElementById('mapc').scrollIntoView({block:'start'});MAPS.m.setView([45.76,4.85],9)"); pg.wait_for_timeout(900)
+        E("MAPS.m.eachLayer(l=>{if(l instanceof L.MarkerClusterGroup){const m=l.getLayers().find(x=>/Client Exemple/.test(x.getPopup().getContent()));if(m)l.zoomToShowLayer(m,()=>m.openPopup())}})"); pg.wait_for_timeout(900)
+        st.append((shot('carte-2', '.leaflet-popup [data-mapo]', None), 'Touchez un point, puis « Ouvrir la fiche »'))
+        E("document.querySelector('#view table').scrollIntoView({block:'center'})"); pg.wait_for_timeout(400)
+        st.append((shot('carte-3', '[data-map="xls"]', None), 'Tableau par département sous la carte, exportable en Excel'))
+        E("MAPS.view=null")
+        TASKS.append(('carte', 'Voir clients, prospects et fournisseurs sur la carte', st))
         print('erreurs page :', errs[:3])
         b.close()
     json.dump(TASKS, open(OUT + '/notice.json', 'w'), ensure_ascii=False, indent=1)

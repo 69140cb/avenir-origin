@@ -364,20 +364,20 @@
   ]
  ],
  [
-  "aspirateur",
-  "Trouver des prospects avec l'aspirateur",
+  "carte",
+  "Voir clients, prospects et fournisseurs sur la carte",
   [
    [
-    "img/notice/asp-1.jpg",
-    "Suivi commercial → « 🧲 Aspirateur de prospects »"
+    "img/notice/carte-1.jpg",
+    "Tiers → Carte : un point par entreprise, couleur selon le type"
    ],
    [
-    "img/notice/asp-2.jpg",
-    "Départements, métiers, puis « 🧲 Lancer la recherche »"
+    "img/notice/carte-2.jpg",
+    "Touchez un point, puis « Ouvrir la fiche »"
    ],
    [
-    "img/notice/asp-3.jpg",
-    "Cochez, puis « ➕ Ajouter au suivi » : les fiches arrivent en « À contacter »"
+    "img/notice/carte-3.jpg",
+    "Tableau par département sous la carte, exportable en Excel"
    ]
   ]
  ]
