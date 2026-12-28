@@ -11,7 +11,7 @@ $origin = isset($_SERVER['HTTP_ORIGIN']) ? $_SERVER['HTTP_ORIGIN'] : '';
 if (preg_match('#^https://(www\.)?avenir-origin\.com$#', $origin)) {
   header('Access-Control-Allow-Origin: ' . $origin);
   header('Vary: Origin');
-  header('Access-Control-Allow-Headers: authorization, content-type');
+  header('Access-Control-Allow-Headers: authorization, content-type, x-ao-auth');
   header('Access-Control-Allow-Methods: POST, OPTIONS');
 }
 function out($a, $c = 200) { http_response_code($c); header('Content-Type: application/json; charset=utf-8'); echo json_encode($a, JSON_UNESCAPED_UNICODE); exit; }
@@ -42,6 +42,7 @@ function http_req($method, $url, $headers, $body = null, $raw = false) {
 
 // 1. Membre de l'équipe connecté
 $auth = isset($_SERVER['HTTP_AUTHORIZATION']) ? $_SERVER['HTTP_AUTHORIZATION'] : (isset($_SERVER['REDIRECT_HTTP_AUTHORIZATION']) ? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] : '');
+  if ($auth === '' && isset($_SERVER['HTTP_X_AO_AUTH'])) $auth = 'Bearer ' . $_SERVER['HTTP_X_AO_AUTH']; // OVH mutualisé peut retirer l'en-tête Authorization
 if (!preg_match('/^Bearer\s+([A-Za-z0-9._-]{20,})$/', $auth, $mm)) out(['ok' => false, 'error' => 'connexion requise'], 401);
 $h = ['apikey: ' . $SB_KEY, 'Authorization: Bearer ' . $mm[1], 'Content-Type: application/json'];
 list($c1, $u) = http_req('GET', $SB_URL . '/auth/v1/user', $h);
