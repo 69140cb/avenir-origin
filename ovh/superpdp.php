@@ -22,7 +22,7 @@ $SB_URL = 'https://zbubfzdisxzfiqvowrss.supabase.co';
 $SB_KEY = 'sb_publishable_QohWzFNg329pLlsg7W3txg_jRgd6wQW'; // clé publique (la même que dans la page)
 $API = 'https://api.superpdp.tech';
 $a = isset($_GET['a']) ? $_GET['a'] : '';
-if (!in_array($a, ['status', 'save', 'forget', 'list', 'file'], true)) out(['ok' => false, 'error' => 'action inconnue'], 400);
+if (!in_array($a, ['status', 'save', 'forget', 'list', 'get', 'file'], true)) out(['ok' => false, 'error' => 'action inconnue'], 400);
 
 function http_req($method, $url, $headers, $body = null, $raw = false) {
   if (function_exists('curl_init')) {
@@ -115,10 +115,16 @@ if (!$v) out(['ok' => false, 'error' => 'SUPER PDP n\'est pas encore connecté :
 
 if ($a === 'list') {
   $after = isset($_GET['after']) ? max(0, intval($_GET['after'])) : 0;
-  $q = '/v1.beta/invoices?direction=in&order=asc&limit=100&expand[]=en_invoice' . ($after ? '&starting_after_id=' . $after : '');
+  $q = '/v1.beta/invoices?direction=in&order=asc&limit=50&expand[]=en_invoice&expand[]=en_invoice.seller&expand[]=en_invoice.lines&expand[]=en_invoice.vat_break_down&expand[]=en_invoice.invoice' . ($after ? '&starting_after_id=' . $after : '');
   list($c, $j) = api_get($API, $v, $q);
   if ($c !== 200 || !is_array($j)) out(['ok' => false, 'error' => 'SUPER PDP ne répond pas (code ' . $c . ')'], 502);
   out(['ok' => true, 'data' => isset($j['data']) ? $j['data'] : [], 'has_after' => !empty($j['has_after'])]);
+}
+if ($a === 'get') {
+  $id = isset($_GET['id']) ? intval($_GET['id']) : 0; if ($id <= 0) out(['ok' => false, 'error' => 'facture inconnue'], 400);
+  list($c, $j) = api_get($API, $v, '/v1.beta/invoices/' . $id . '?expand[]=en_invoice&expand[]=en_invoice.seller&expand[]=en_invoice.lines&expand[]=en_invoice.vat_break_down&expand[]=en_invoice.invoice');
+  if ($c !== 200 || !is_array($j)) out(['ok' => false, 'error' => 'facture indisponible (code ' . $c . ')'], 502);
+  out(['ok' => true, 'invoice' => $j]);
 }
 if ($a === 'file') {
   $id = isset($_GET['id']) ? intval($_GET['id']) : 0; if ($id <= 0) out(['ok' => false, 'error' => 'facture inconnue'], 400);

@@ -2562,7 +2562,11 @@ async function pdpFetch(silent){if(PDPS.busy||!window.AO_PDP)return;PDPS.busy=tr
     const d={id:'c'+Date.now()+Math.random().toString(36).slice(2,5),date:new Date(),tiers:'',ref:'',lib:'',cat:'Achats de marchandises',ht:0,taux:20,tva:0,piece:'Brouillon',source:'SUPER PDP · Boîte à factures',kind:/pdf/.test(mime)?'PDF':'XML',paid:false,pay:'',po:null,url:null,path,pdpId:inv.id};
     applyRead(d,R.x);if(path)d.piece='Brouillon';S.ecr.unshift(d);
     S.boite.unshift({id:'bx'+Date.now()+Math.random().toString(36).slice(2,6),name,size,mime,at:new Date().toISOString(),st:'Lue',path,pdpId:inv.id,ecrId:d.id});n++}}
-  so.pdpAfter=after;so.pdpLast=new Date().toISOString();PDPS.msg=n?n+' facture(s) reçue(s) : « ✅ Valider à la suite »':'Aucune nouvelle facture reçue';}
+  // Compléter les brouillons reçus sans fournisseur ni lignes (première version de la récupération)
+  let fix=0;for(const d of S.ecr.filter(e=>e.pdpId&&e.piece==='Brouillon'&&e.tiers==='Fournisseur'&&!e.pdpFixed).slice(0,60)){try{const g=await AO_PDP.call('get','&id='+d.pdpId);if(g&&g.invoice){const R=pdpToRead(g.invoice);const keep={path:d.path,pdpId:d.pdpId,id:d.id,source:d.source,kind:d.kind};applyRead(d,R.x);Object.assign(d,keep);d.piece='Brouillon';d.pdpFixed=true;
+    if(R.sup.name&&!(S.suppliers||[]).some(s=>(R.sup.siren&&String(s.siren||'').replace(/\D/g,'').slice(0,9)===R.sup.siren)||norm(s.name)===norm(R.sup.name)))S.suppliers.push({id:Math.max(0,...S.suppliers.map(s=>s.id))+1,name:R.sup.name,siren:R.sup.siren,tva:R.sup.tva,adresse:R.sup.adresse,cp:R.sup.cp,city:R.sup.city,pays:'France',email:'',tel:'',contact:'',contacts:[],src:'SUPER PDP'});
+    const bx=S.boite.find(b=>b.pdpId===d.pdpId);if(bx&&/Fournisseur/.test(bx.name))bx.name=bx.name.replace('Fournisseur',R.x.fournisseur);fix++}}catch(_){}}
+  so.pdpAfter=after;so.pdpLast=new Date().toISOString();PDPS.msg=(fix?fix+' brouillon(s) complété(s) · ':'')+(n?n+' facture(s) reçue(s) : « ✅ Valider à la suite »':'Aucune nouvelle facture reçue');}
  catch(e){PDPS.msg='Récupération impossible : '+e.message;if(!silent)toast(PDPS.msg)}
  finally{PDPS.busy=false}
  (typeof saveSoon==='function')&&saveSoon();renderAdm();if(!silent||n)toast(PDPS.msg+(ko?' · '+ko+' fichier(s) non téléchargé(s)':''))}
