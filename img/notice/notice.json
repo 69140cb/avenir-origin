@@ -398,5 +398,19 @@
     "« 🧾 Refacturer » : mois, client, marge, TVA → facture en brouillon"
    ]
   ]
+ ],
+ [
+  "superpdp",
+  "Recevoir les factures électroniques (SUPER PDP)",
+  [
+   [
+    "img/notice/pdp-1.jpg",
+    "Conformité & e-facturation : collez l'identifiant et la clé secrète, puis « 🔗 Connecter SUPER PDP »"
+   ],
+   [
+    "img/notice/pdp-2.jpg",
+    "« 📥 Récupérer les factures reçues » (ou automatique à l'ouverture de la Comptabilité)"
+   ]
+  ]
  ]
 ]

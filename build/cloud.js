@@ -494,6 +494,12 @@ if(sb)window.AO_VPUT=async(bl,nom)=>{if(!cloud.member)throw new Error('connexion
 /* Fiches techniques, notices… des produits : hébergées chez OVH, en lecture libre, https://avenir-origin.com/docs/m/<fichier>.
    Dépôt et suppression par la page www/api/docs.php (équipe connectée seulement). Les anciens fichiers « p/… » restent lus dans Supabase « ao-docs ». */
 const AO_DOCS_BASE='https://avenir-origin.com/docs/';
+/* --- SUPER PDP (relais OVH : identifiants gardés côté serveur, jamais dans la page) --- */
+const aoPdpApi=()=>(/(^|\.)avenir-origin\.com$/.test(location.hostname)?'':'https://www.avenir-origin.com')+'/api/superpdp.php';
+window.AO_PDP={async call(a,q,body,raw){if(!sb)throw new Error('connexion requise');const s=await sb.auth.getSession(),t=s.data&&s.data.session&&s.data.session.access_token;if(!t)throw new Error('connexion requise');
+ let r;try{r=await fetch(aoPdpApi()+'?a='+a+(q||''),{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):''})}catch(e){throw new Error('hébergement OVH injoignable')}
+ if(raw&&r.ok&&!/json/.test(r.headers.get('content-type')||''))return{blob:await r.blob(),type:r.headers.get('content-type')||''};
+ let j=null;try{j=await r.json()}catch(e){}if(!r.ok||!j||j.ok===false)throw new Error((j&&j.error)||('erreur '+r.status));return j}};
 const aoDocsApi=()=>(/(^|\.)avenir-origin\.com$/.test(location.hostname)?'':'https://www.avenir-origin.com')+'/api/docs.php';
 async function aoDocsCall(a,name,body,extra){if(!sb)throw new Error('connexion requise');const s=await sb.auth.getSession(),t=s.data&&s.data.session&&s.data.session.access_token;if(!t)throw new Error('connexion requise');
  let r;try{r=await fetch(aoDocsApi()+'?a='+a+'&name='+encodeURIComponent(name)+(extra||''),{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/octet-stream'},body:body||''})}catch(e){throw new Error('hébergement OVH injoignable')}
