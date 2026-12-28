@@ -380,5 +380,23 @@
     "Tableau par département sous la carte, exportable en Excel"
    ]
   ]
+ ],
+ [
+  "projets",
+  "Suivre un chantier et le refacturer",
+  [
+   [
+    "img/notice/proj-1.jpg",
+    "Achats → Projets : touchez un projet (ou « ➕ Nouveau projet »)"
+   ],
+   [
+    "img/notice/proj-2.jpg",
+    "Coût par poste : le plus cher en premier ; touchez un poste pour voir ou corriger ses lignes"
+   ],
+   [
+    "img/notice/proj-3.jpg",
+    "« 🧾 Refacturer » : mois, client, marge, TVA → facture en brouillon"
+   ]
+  ]
  ]
 ]
