@@ -412,5 +412,27 @@
     "« 📥 Récupérer les factures reçues » (ou automatique à l'ouverture de la Comptabilité)"
    ]
   ]
+ ],
+ [
+  "variantes",
+  "Regrouper des références en variantes",
+  [
+   [
+    "img/notice/var-1.jpg",
+    "Produits & stock → « 🔗 Variantes » : les modèles trouvés, références cochées"
+   ],
+   [
+    "img/notice/var-2.jpg",
+    "« Regrouper la sélection », puis « Confirmer »"
+   ],
+   [
+    "img/notice/var-3.jpg",
+    "Fiche produit → onglet Variantes : valeurs, référence montrée en premier, Retirer"
+   ],
+   [
+    "img/notice/var-4.jpg",
+    "Boutique : le client choisit la couleur de lumière et la puissance, la référence suit"
+   ]
+  ]
  ]
 ]
