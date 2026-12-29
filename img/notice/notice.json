@@ -434,5 +434,45 @@
     "Boutique : le client choisit la couleur de lumière et la puissance, la référence suit"
    ]
   ]
+ ],
+ [
+  "legal",
+  "Compléter les pages légales (CGV, médiateur)",
+  [
+   [
+    "img/notice/lg-1.jpg",
+    "Réglages → « ⚖️ Pages légales » : médiateur, délai, adresse de retour ; Voir ou Modifier chaque page"
+   ],
+   [
+    "img/notice/lg-2.jpg",
+    "Au panier : case « J'accepte les CGV » obligatoire pour commander ou payer"
+   ]
+  ]
+ ],
+ [
+  "retours",
+  "Traiter un retour produit",
+  [
+   [
+    "img/notice/ret-1.jpg",
+    "Le client : « Mon compte » → Commandes → « ↩ Retour »"
+   ],
+   [
+    "img/notice/ret-2.jpg",
+    "Il coche les produits, choisit le motif, ajoute une photo, puis « Envoyer la demande »"
+   ],
+   [
+    "img/notice/ret-3.jpg",
+    "Vous : Ventes → Retours → touchez la demande"
+   ],
+   [
+    "img/notice/ret-4.jpg",
+    "Délai vérifié ; « ✅ Accepter le retour » envoie l'adresse de retour au client"
+   ],
+   [
+    "img/notice/ret-5.jpg",
+    "Colis reçu et remis en stock : « 🧾 Préparer l'avoir », déjà rempli"
+   ]
+  ]
  ]
 ]
