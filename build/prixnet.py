@@ -30,6 +30,7 @@ function pxBar(){return pxOn()?`<p class="est" style="margin:6px 0 10px">Prix in
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='pxj')return;const n=Math.min(365,Math.max(1,Math.round(+e.target.value)||60));e.target.value=n;try{localStorage.setItem('ao-px-jours',n)}catch(x){}pxFillCells();toast('Prix internet : gris après '+n+' jours')});
 /*/PXWEB*/
 '''
+SES='''/*PXSES*/;if(session)setTimeout(async()=>{try{const r=await sb.from('ao_members').select('role,active').eq('user_id',session.user.id).maybeSingle();if(!r.error&&r.data&&r.data.active&&r.data.role==='Gérant'&&!cloud.member&&!S.me&&S.mode==='shop')await afterSignIn(session)}catch(e){console.warn('reprise de session',e)}},400)/*/PXSES*/'''
 CSS='''<style id="pxcss">.pxbox{display:grid;gap:4px;margin:16px 0;padding:14px 16px;border:2px solid #C62828;border-radius:12px;background:#FFF7F6;color:#3a2a26;font-size:15px;line-height:1.45}.pxbox .pxt{font-size:15px}.pxbox .pxp{color:#C62828;font-weight:800;font-size:22px;line-height:1.25}.pxbox a{color:#8E1B1B;font-weight:700;justify-self:start;min-height:44px;display:inline-flex;align-items:center}.pxbox .pxn{color:#C62828}.pxbox small{color:#6b5b55}.pxbox.old{border-color:#9a938c;background:#f3f1ee}.pxbox.old .pxp,.pxg{color:#77706a}.pxr{color:#C62828;font-weight:800}.pxk{color:var(--ok);font-weight:700}</style>
 '''
 def fig(n,f,t):return f'<figure class="vg-f"><img src="img/notice/{f}" alt="{t}" loading="lazy" width="390" height="760"><figcaption><b>{n}.</b> {t}</figcaption></figure>'
@@ -45,7 +46,8 @@ AIDE='''<!--PX-AIDE--><h2 id="h-pxweb">Meilleur prix trouvé sur internet (Prés
  </ol>
  <div class="vg-row">'''+fig(1,'px-1.jpg','Boutique : l\'encart sur la fiche produit')+fig(2,'px-2.jpg','Gestion : la colonne « Prix internet »')+'''</div><!--/PX-AIDE-->
 '''
-FAQ=''' <!--PX-FAQ--><details><summary>Qui voit le meilleur prix trouvé sur internet ?</summary><p>Le Président seulement. La base refuse la lecture de ces prix à tous les autres comptes, clients et équipe compris.</p></details>
+FAQ=''' <!--PX-FAQ--><details><summary>Je suis Président et je ne vois pas l'encart : que faire ?</summary><p>Vérifiez que votre nom s'affiche en haut de la boutique. Sinon, touchez « Se connecter » (la connexion se coupe après 30 minutes sans activité). Les pages du catalogue ouvertes depuis Google n'ont pas de connexion : touchez « Voir dans la boutique ».</p></details>
+<details><summary>Qui voit le meilleur prix trouvé sur internet ?</summary><p>Le Président seulement. La base refuse la lecture de ces prix à tous les autres comptes, clients et équipe compris.</p></details>
  <details><summary>Les prix internet se mettent-ils à jour tout seuls ?</summary><p>Non, pas pour le moment. Chaque prix porte sa date de relevé, et passe en gris quand il est ancien. Demandez à Claude un nouveau relevé quand vous en avez besoin.</p></details>
  <details><summary>Est-ce vraiment le prix le plus bas du web ?</summary><p>C'est le plus bas trouvé sur les sites comparés (le nom du vendeur est dans l'encart), pour la même référence fabricant, hors livraison. Vérifiez avec « Voir l'offre » avant de changer un prix.</p></details>
  <details><summary>Pourquoi certains produits affichent « Aucun prix trouvé » ?</summary><p>La référence n'était pas en vente sur les sites comparés, ou la comparaison n'était pas sûre : par exemple un lot chez l'un et une pièce à l'unité chez l'autre. Ces cas sont écartés pour ne pas vous induire en erreur.</p></details><!--/PX-FAQ-->
@@ -61,6 +63,9 @@ def apply(h):
     a='<th class="num">Vente HT</th><th class="num mg">Marge</th><th class="num">Stock</th></tr></thead><tbody>${l.slice(pg*PPG';h=one(h,a,a.replace('Vente HT</th>','Vente HT</th>${pxTh()}'))
     a='data-act="pprice" data-v="${p.id}" aria-label="Prix de vente"></td>';h=one(h,a,a+'${pxTd(p)}')
     h=h.replace("s:['#h-fiche','#h-pxweb','#h-envente'","s:['#h-fiche','#h-envente'");a="stock:{t:'Produits & stock',s:['#h-fiche',";h=one(h,a,a+"'#h-pxweb',")
+    # La boutique reprend la session du Président après un rechargement (avant : seulement depuis #gestion)
+    h=re.sub(r"/\*PXSES\*/.*?/\*/PXSES\*/","",h,flags=re.S);a="\n render();loadPublic()}\n/* Paiement par carte (Stripe, fonction ao-pay) */"
+    h=one(h,a,a.replace("loadPublic()}","loadPublic()"+SES+"}"))
     a='${pager}<div class="scroll"><table class="stack"><thead><tr>${w?`<th><input type="checkbox" data-psa';h=one(h,a,'${pxBar()}'+a)
     h=h.replace('</head>',CSS+'</head>',1)
     a='<h2 id="h-2fa">';h=one(h,a,AIDE+' '+a) if ' '+a not in h else one(h,' '+a,' '+AIDE+' '+a)
