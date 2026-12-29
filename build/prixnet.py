@@ -18,8 +18,9 @@ function pxIn(p){if(!PXW.m||PXW.u!==S.me)return'<span class="pxs">Prix internet 
  const v=+x.price_ttc,ht=v/(1+TVA),c=+p.cost||0,mg=ht-c,mine=p.price*(1+TVA),u=/^https:\/\//.test(x.url)?x.url:'';
  return`<b class="pxt">Meilleur prix trouvé sur internet</b><span class="pxp">${esc(x.seller)} : ${eur(v)} TTC</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Ouvre la page de ce vendeur dans un nouvel onglet">Voir l'offre ↗</a>`:''}
  <span class="pxs">${mine>v+.005?`Vous êtes ${eur(mine-v)} plus cher.`:'Vous n\'êtes pas plus cher.'}</span>
- <span class="pxs">${c>0?`Votre achat : ${eur(c)} HT · Marge si vous vous alignez : <b${mg<0?' class="pxn"':''}>${eur(mg)} HT (${Math.round(mg/ht*100)} %)</b>`:'Prix d\'achat à renseigner pour voir la marge.'}</span>
+ <span class="pxs">${c>0?`Marge si vous vous alignez : <b${mg<0?' class="pxn"':''}>${eur(mg)} HT (${Math.round(mg/ht*100)} %)</b>`:'Prix d\'achat à renseigner pour voir la marge.'}</span>
  <span class="pxs">Relevé le ${pxDate(x)} sur ${x.sites} site${x.sites>1?'s':''}, hors livraison${pxOld(x)?' · <b>prix ancien, à revérifier</b>':''}.</span>`}
+function pxBuy(p){if(!pxOn())return'';const c=+p.cost||0,v=+p.price||0,m=v-c;return`<aside class="pxbox pxbuy" aria-label="Votre prix d'achat et votre marge, visibles par vous seul"><b class="pxt">Votre prix d'achat</b>${c>0?`<span class="pxp">${eur(c*(1+TVA))} TTC</span><span class="pxs">soit ${eur(c)} HT</span>${v>0?`<span class="pxs">Votre marge actuelle : <b class="pxm${m<0?' pxn':''}">${eur(m)} HT · ${Math.round(m/v*100)} %</b></span>`:''}`:'<span class="pxs">À renseigner dans Gestion → Produits & stock.</span>'}<small>🔒 Visible par vous seul</small></aside>`}
 function pxBox(p){if(!pxOn())return'';setTimeout(pxLoad,0);const x=pxGet(p);return`<aside class="pxbox${x&&pxOld(x)?' old':''}" data-pxb="${p.id}" aria-label="Meilleur prix trouvé sur internet, visible par vous seul">${pxIn(p)}<small>🔒 Visible par vous seul</small></aside>`}
 function pxFill(){document.querySelectorAll('[data-pxb]').forEach(b=>{const p=P(+b.dataset.pxb);if(p)b.outerHTML=pxBox(p)})}
 function pxCell(p){if(!PXW.m||PXW.u!==S.me)return'…';const x=pxGet(p);if(!x)return'<span class="est">—</span>';const v=+x.price_ttc,hi=p.price*(1+TVA)>v+.005;return`<a href="${esc(/^https:\/\//.test(x.url)?x.url:'#')}" target="_blank" rel="noopener noreferrer" class="${pxOld(x)?'pxg':hi?'pxr':'pxk'}" title="${esc(x.seller)}, relevé le ${pxDate(x)}. Ouvre l'offre dans un nouvel onglet.">${eur(v)}</a><br><small class="est">${esc(x.seller)}</small>`}
@@ -31,22 +32,23 @@ document.addEventListener('change',e=>{if(!e.target||e.target.id!=='pxj')return;
 /*/PXWEB*/
 '''
 SES='''/*PXSES*/;if(session)setTimeout(async()=>{try{const r=await sb.from('ao_members').select('role,active').eq('user_id',session.user.id).maybeSingle();if(!r.error&&r.data&&r.data.active&&r.data.role==='Gérant'&&!cloud.member&&!S.me&&S.mode==='shop')await afterSignIn(session)}catch(e){console.warn('reprise de session',e)}},400)/*/PXSES*/'''
-CSS='''<style id="pxcss">.pxbox{display:grid;gap:4px;margin:16px 0;padding:14px 16px;border:2px solid #C62828;border-radius:12px;background:#FFF7F6;color:#3a2a26;font-size:15px;line-height:1.45}.pxbox .pxt{font-size:15px}.pxbox .pxp{color:#C62828;font-weight:800;font-size:22px;line-height:1.25}.pxbox a{color:#8E1B1B;font-weight:700;justify-self:start;min-height:44px;display:inline-flex;align-items:center}.pxbox .pxn{color:#C62828}.pxbox small{color:#6b5b55}.pxbox.old{border-color:#9a938c;background:#f3f1ee}.pxbox.old .pxp,.pxg{color:#77706a}.pxr{color:#C62828;font-weight:800}.pxk{color:var(--ok);font-weight:700}</style>
+CSS='''<style id="pxcss">.pxbox{display:grid;gap:4px;margin:16px 0;padding:14px 16px;border:2px solid #C62828;border-radius:12px;background:#FFF7F6;color:#3a2a26;font-size:15px;line-height:1.45}.pxbox .pxt{font-size:15px}.pxbox .pxp{color:#C62828;font-weight:800;font-size:22px;line-height:1.25}.pxbox a{color:#8E1B1B;font-weight:700;justify-self:start;min-height:44px;display:inline-flex;align-items:center}.pxbuy{border-color:#1557B0;background:#F3F8FF}.pxbox.pxbuy .pxp{color:#1557B0}.pxbox .pxm{font-size:18px;color:#1557B0}.pxbuy+.pxbox{margin-top:0}.pxbox .pxn,.pxbox .pxm.pxn{color:#C62828}.pxbox small{color:#6b5b55}.pxbox.old{border-color:#9a938c;background:#f3f1ee}.pxbox.old .pxp,.pxg{color:#77706a}.pxr{color:#C62828;font-weight:800}.pxk{color:var(--ok);font-weight:700}</style>
 '''
 def fig(n,f,t):return f'<figure class="vg-f"><img src="img/notice/{f}" alt="{t}" loading="lazy" width="390" height="760"><figcaption><b>{n}.</b> {t}</figcaption></figure>'
-AIDE='''<!--PX-AIDE--><h2 id="h-pxweb">Meilleur prix trouvé sur internet (Président seul)</h2>
- <p>Sur chaque fiche produit de la boutique, un encart rouge vous montre le vendeur le moins cher trouvé sur internet et son prix. <b>Vous seul le voyez</b> : ni les clients, ni le reste de l'équipe.</p>
+AIDE='''<!--PX-AIDE--><h2 id="h-pxweb">Prix d'achat, marge et meilleur prix internet (Président seul)</h2>
+ <p>Sur chaque fiche produit de la boutique, un encart <b>bleu</b> vous montre votre prix d'achat TTC et votre marge actuelle, en euros et en pourcentage. Juste en dessous, un encart <b>rouge</b> vous montre le vendeur le moins cher trouvé sur internet et son prix. <b>Vous seul les voyez</b> : ni les clients, ni le reste de l'équipe.</p>
  <ol class="steps">
   <li>Connectez-vous avec votre compte Président, puis touchez <span class="kbd">Voir la boutique</span>.</li>
-  <li>Ouvrez un produit : l'encart est sous le prix. En rouge : le vendeur et son prix TTC.</li>
+  <li>Ouvrez un produit : les encarts sont sous le prix. En bleu : votre achat et votre marge. En rouge : le vendeur le moins cher et son prix TTC.</li>
   <li>Touchez <span class="kbd">Voir l'offre</span> pour vérifier sur le site du vendeur (nouvel onglet).</li>
   <li>Lisez <b>Marge si vous vous alignez</b> : ce qu'il vous resterait en vendant au même prix, avant livraison et frais.</li>
   <li>Pour comparer en liste : <span class="kbd">Gestion</span> → <span class="kbd">Produits & stock</span>, colonne <b>Prix internet</b> (TTC). Rouge : vous êtes plus cher. Vert : vous ne l'êtes pas. Gris : prix ancien.</li>
   <li>Le délai avant le gris (60 jours) se change juste au-dessus du tableau. Ce réglage vaut pour l'appareil utilisé.</li>
  </ol>
- <div class="vg-row">'''+fig(1,'px-1.jpg','Boutique : l\'encart sur la fiche produit')+fig(2,'px-2.jpg','Gestion : la colonne « Prix internet »')+'''</div><!--/PX-AIDE-->
+ <div class="vg-row">'''+fig(1,'px-1.jpg','Boutique : achat et marge en bleu, prix internet en rouge')+fig(2,'px-2.jpg','Gestion : la colonne « Prix internet »')+'''</div><!--/PX-AIDE-->
 '''
-FAQ=''' <!--PX-FAQ--><details><summary>Je suis Président et je ne vois pas l'encart : que faire ?</summary><p>Vérifiez que votre nom s'affiche en haut de la boutique. Sinon, touchez « Se connecter » (la connexion se coupe après 30 minutes sans activité). Les pages du catalogue ouvertes depuis Google n'ont pas de connexion : touchez « Voir dans la boutique ».</p></details>
+FAQ=''' <!--PX-FAQ--><details><summary>Comment est calculée la marge de l'encart bleu ?</summary><p>Prix de vente HT moins prix d'achat HT, puis divisé par le prix de vente HT pour le pourcentage : c'est le même calcul que la colonne Marge de Produits & stock. Elle est en HT, car la TVA n'est pas un gain. La livraison, les frais de paiement et l'éco-participation ne sont pas comptés.</p></details>
+ <details><summary>Je suis Président et je ne vois pas l'encart : que faire ?</summary><p>Vérifiez que votre nom s'affiche en haut de la boutique. Sinon, touchez « Se connecter » (la connexion se coupe après 30 minutes sans activité). Les pages du catalogue ouvertes depuis Google n'ont pas de connexion : touchez « Voir dans la boutique ».</p></details>
 <details><summary>Qui voit le meilleur prix trouvé sur internet ?</summary><p>Le Président seulement. La base refuse la lecture de ces prix à tous les autres comptes, clients et équipe compris.</p></details>
  <details><summary>Les prix internet se mettent-ils à jour tout seuls ?</summary><p>Non, pas pour le moment. Chaque prix porte sa date de relevé, et passe en gris quand il est ancien. Demandez à Claude un nouveau relevé quand vous en avez besoin.</p></details>
  <details><summary>Est-ce vraiment le prix le plus bas du web ?</summary><p>C'est le plus bas trouvé sur les sites comparés (le nom du vendeur est dans l'encart), pour la même référence fabricant, hors livraison. Vérifiez avec « Voir l'offre » avant de changer un prix.</p></details>
@@ -57,9 +59,9 @@ def one(h,a,b):
 def apply(h):
     h=re.sub(r'/\*PXWEB\*/.*?/\*/PXWEB\*/\n','',h,flags=re.S);h=re.sub(r'<style id="pxcss">.*?</style>\n','',h,flags=re.S)
     for t in('AIDE','FAQ'):h=re.sub(r' ?<!--PX-%s-->.*?<!--/PX-%s-->\n'%(t,t),'',h,flags=re.S)
-    for x in("${pxBox(p)}","${pxTd(p)}","${pxTh()}","${pxBar()}"):h=h.replace(x,'')
+    for x in("${pxBuy(p)}","${pxBox(p)}","${pxTd(p)}","${pxTh()}","${pxBar()}"):h=h.replace(x,'')
     a='/* Notes de la gestion : Équipe et Perso';h=one(h,a,JS+a)
-    a='\n <div class="bach"><label><span>Quantité';h=one(h,a,'${pxBox(p)}'+a)
+    a='\n <div class="bach"><label><span>Quantité';h=one(h,a,'${pxBuy(p)}${pxBox(p)}'+a)
     a='<th class="num">Vente HT</th><th class="num mg">Marge</th><th class="num">Stock</th></tr></thead><tbody>${l.slice(pg*PPG';h=one(h,a,a.replace('Vente HT</th>','Vente HT</th>${pxTh()}'))
     a='data-act="pprice" data-v="${p.id}" aria-label="Prix de vente"></td>';h=one(h,a,a+'${pxTd(p)}')
     h=h.replace("s:['#h-fiche','#h-pxweb','#h-envente'","s:['#h-fiche','#h-envente'");a="stock:{t:'Produits & stock',s:['#h-fiche',";h=one(h,a,a+"'#h-pxweb',")
