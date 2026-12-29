@@ -67,6 +67,25 @@ def load(src):
         rows = json.load(r)
     return rows[0]['data'] if rows else []
 
+def rem_of(p):
+    """Remise boutique valable aujourd'hui : (%, ancien prix HT, nouveau prix HT) ou None"""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    d = datetime.now(ZoneInfo('Europe/Paris')).strftime('%Y-%m-%d'); o = None
+    for pct, a, z, b in p.get('rem') or []:
+        if (a and d < a) or (z and d > z): continue
+        n = int(float(b) * (1 - float(pct) / 100) * 100 + .5) / 100
+        if n < float(p.get('price') or 0) and (o is None or n < o[2]): o = (pct, float(b), n)
+    return o
+
+def net(p):
+    r = rem_of(p)
+    return r[2] if r else float(p.get('price') or 0)
+
+def old_txt(p):
+    r = rem_of(p)
+    return f'<s style="font-size:.7em;font-weight:400;color:#6B5D4F">{eur(r[1] * (1 + TVA))}</s> <span style="background:#C62828;color:#fff;border-radius:6px;padding:2px 7px;font-size:.6em">−{str(r[0]).replace(".", ",")} %</span> ' if r else ''
+
 def prod_path(p):
     return f"{slugify(p['cat']) or 'produits'}/{p['id']}-{p.get('url') or slugify(p['name'])}.html"
 
@@ -137,7 +156,7 @@ def build(out, data):
         ct, cd = cat_info(c)
         L.sort(key=lambda p: (-(1 if p.get('star') else 0), p.get('sord') or 0, p['name']))
         for p in L:
-            pr = float(p.get('price') or 0) * (1 + TVA)
+            pr = net(p) * (1 + TVA)
             path = prod_path(p); canon = f"{DOMAIN}/{path}"
             title = p.get('mt') or f"{p['name']} | {SHOP}"
             md = p.get('md') or f"{p['name']} à {eur(pr)} TTC. Livraison à Lyon et partout en France."
@@ -149,7 +168,7 @@ def build(out, data):
             bc = f'<p class="ari"><a href="/">Accueil</a> › <a href="/{cs}/">{E(ct)}</a> › {E(p["name"])}</p>'
             body = f"""{bc}<div class="pg"><div>{ph}</div><div><h1>{E(p['name'])}</h1>
 <p class="ref">Réf. {E(p.get('ref'))}{(' · EAN ' + E(p.get('ean'))) if p.get('ean') else ''}</p>
-<p class="px">{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(float(p.get('price') or 0))} HT{eco_txt(p)}</p>
+<p class="px">{old_txt(p)}{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(net(p))} HT{eco_txt(p)}</p>
 <a class="bt" href="/#produit-{E(p.get('url'))}">Voir dans la boutique</a>
 {desc_html(p.get('desc'))}</div></div>
 <h2>Dans la même catégorie</h2><div class="gr">{''.join(card(q) for q in [q for q in L if q is not p][:8])}</div>"""
@@ -201,9 +220,9 @@ def eco_txt(p):
     return f"<br>+ {eur(e * (1 + TVA))} TTC d'éco-participation DEEE, en plus du prix" if e > 0 else ''
 
 def card(q):
-    pr = float(q.get('price') or 0) * (1 + TVA)
+    pr = net(q) * (1 + TVA)
     im = f'<img src="{E(q["img"])}" alt="{E(q.get("alt") or q["name"])}" loading="lazy" width="160" height="160">' if q.get('img') else ''
-    return f'<a class="cd" href="/{prod_path(q)}">{im}<span>{E(q["name"])}</span><b>{eur(pr)} TTC</b></a>'
+    return f'<a class="cd" href="/{prod_path(q)}">{im}<span>{E(q["name"])}</span><b>{old_txt(q)}{eur(pr)} TTC</b></a>'
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else 'dist'

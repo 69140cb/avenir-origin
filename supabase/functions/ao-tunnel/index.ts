@@ -83,7 +83,9 @@ async function run(admin: any) {
   const { data: inbox } = await admin.from("ao_inbox").select("created_at,payload").gte("created_at", new Date(+now - 400 * 864e5).toISOString()).limit(5000);
   const boughtAfter = (email: string, after: Date, pid?: number) => (inbox || []).find((x: A) => String(x.payload?.email || "").toLowerCase() === email && new Date(x.created_at) > after && (!pid || arr(x.payload?.lines).some((l: A) => +l.pid === pid)));
   const htOf = (d: A) => { const r = 1 - (+d.rem || 0) / 100; return Math.round(arr(d.lines).filter((l) => !l.kind).reduce((s, l) => s + (+l.qty || 0) * (+l.pu || 0) * (1 - (+l.rem || 0) / 100), 0) * r * 100) / 100; };
-  const priceFor = (p: A, pro: boolean) => Math.round(+p.price * (pro && remPro ? 1 - remPro / 100 : 1) * 100) / 100;
+  const dayP = now.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  // Prix de l'e-mail : remise pro ou remise boutique du jour (p.rem), la meilleure des deux
+  const priceFor = (p: A, pro: boolean) => { let u = Math.round(+p.price * (pro && remPro ? 1 - remPro / 100 : 1) * 100) / 100; arr(p.rem).forEach((x: A) => { if ((x[1] && dayP < x[1]) || (x[2] && dayP > x[2]) || !(+x[0] > 0 && +x[0] <= 90)) return; u = Math.min(u, Math.round(+x[3] * (1 - +x[0] / 100) * 100) / 100); }); return u; };
 
   // ---------- 1. Entrées ----------
   const since = (k: string) => D(T[k].since) || now;

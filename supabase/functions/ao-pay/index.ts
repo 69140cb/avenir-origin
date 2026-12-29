@@ -37,6 +37,14 @@ async function getAdmin() {
   return null;
 }
 // Le catalogue publié peut être enregistré tel quel ou chiffré par l'appli (dates en {__d}) : on ne lit que id, name, price, web, aud et _vit
+// Remises de la boutique (p.rem = [[%, début, fin, prix de référence HT]]) : la plus forte valable ce jour, sans cumul avec la remise pro
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const parisDay = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+function promoNet(p: Record<string, any>, day: string): number {
+  let n = Infinity;
+  for (const x of Array.isArray(p.rem) ? p.rem : []) { const [pct, a, z, b] = x; if ((a && day < a) || (z && day > z) || !(+pct > 0 && +pct <= 90) || !(+b > 0)) continue; n = Math.min(n, r2(+b * (1 - +pct / 100))); }
+  return n;
+}
 function rows(d: unknown): Record<string, unknown>[] { return Array.isArray(d) ? d as Record<string, unknown>[] : []; }
 
 Deno.serve(async (req) => {
@@ -112,18 +120,24 @@ Deno.serve(async (req) => {
       }
       const L = (b.lines || []).slice(0, 50).map((l) => ({ pid: Math.floor(+l.pid), qty: Math.floor(+l.qty) })).filter((l) => cat.has(l.pid) && l.qty >= 1 && l.qty <= 999);
       if (!L.length) return out({ error: "Panier vide ou produits indisponibles" }, 400);
+      // Prix unitaire : meilleure des deux remises (pro ou boutique), puis code, jamais sous le prix d'achat (lu dans la base, jamais renvoyé)
+      const { data: cs, error: ce } = await admin.from("ao_products").select("id,cost:data->cost").in("id", L.map((l) => l.pid));
+      if (ce) return out({ error: "Prix momentanément indisponibles, réessayez" }, 503);
+      const cost = new Map<number, number>((cs || []).map((x: any) => [+x.id, +x.cost || 0]));
+      const day = parisDay();
+      const unit = (pid: number, c = 0) => { const q = cat.get(pid)! as Record<string, any>, a = +q.price || 0, k0 = cost.get(pid) || 0; const u = r2(Math.min(r2(a * k), promoNet(q, day)) * (1 - c / 100)); return Math.max(u, k0 > 0 ? Math.min(a, Math.ceil(k0 * 100 - 1e-6) / 100) : 0); };
       const p = new URLSearchParams();
       p.set("mode", "payment"); p.set("locale", "fr"); p.set("customer_email", email); p.set("client_reference_id", me.user.id);
       p.set("success_url", b.back.split(/[?#]/)[0] + "?pay=ok&sid={CHECKOUT_SESSION_ID}");
       p.set("cancel_url", b.back.split(/[?#]/)[0] + "?pay=annule");
-      const htBase = Math.round(L.reduce((s, l) => s + Math.round(+cat.get(l.pid)!.price * k * 100) / 100 * l.qty, 0) * 100) / 100;
+      const htBase = Math.round(L.reduce((s, l) => s + unit(l.pid) * l.qty, 0) * 100) / 100;
       if (promo) {
         if (+promo.min > 0 && htBase < +promo.min) return out({ error: "Ce code demande une commande d'au moins " + promo.min + " € HT" }, 400);
         if (promo.type === "eur" && htBase > 0) cp = Math.max(0, Math.min(90, (+promo.val || 0) / htBase * 100));
       }
       let ht = 0, i = 0;
       for (const l of L) {
-        const q = cat.get(l.pid)!; const pu = Math.round(+q.price * k * (1 - cp / 100) * 100) / 100; ht += pu * l.qty;
+        const q = cat.get(l.pid)!; const pu = unit(l.pid, cp); ht += pu * l.qty;
         p.set(`line_items[${i}][quantity]`, String(l.qty));
         p.set(`line_items[${i}][price_data][currency]`, "eur");
         p.set(`line_items[${i}][price_data][unit_amount]`, String(Math.round(pu * 1.2 * 100)));
@@ -140,7 +154,12 @@ Deno.serve(async (req) => {
         p.set(`line_items[${i}][price_data][product_data][name]`, "Éco-participation DEEE (recyclage)");
         i++;
       }
-      const port = vit.port || {}; const pht = ht <= 0 || ht >= +(port.franco ?? 300) || promo?.type === "port" ? 0 : Math.max(0, +(port.ht ?? 12));
+      // Minimum de commande par fournisseur (produits sans stock) : bloqué sous le minimum, supplément unique, puis franco ; sinon règle générale
+      const F = (Array.isArray(vit._frn) ? vit._frn : []) as Record<string, any>[], G = new Map<number, number>();
+      for (const l of L) { const m = +(cat.get(l.pid)!.mf as number) || 0; if (m && F.some((f) => +f.id === m)) G.set(m, (G.get(m) || 0) + unit(l.pid, cp) * l.qty); }
+      let sup = 0;
+      for (const [m, v0] of G) { const f = F.find((x) => +x.id === m)!, v = r2(v0); if (v < +f.min - 0.004) return out({ error: `Minimum de commande ${f.nom} : ${(+f.min * 1.2).toFixed(2).replace(".", ",")} € TTC, il manque ${((+f.min - v) * 1.2).toFixed(2).replace(".", ",")} € TTC` }, 400); if (v < +f.franco - 0.004) sup += Math.max(0, +f.maj || 0); }
+      const port = vit.port || {}; const pht = promo?.type === "port" ? 0 : G.size ? r2(sup) : ht <= 0 || ht >= +(port.franco ?? 300) ? 0 : Math.max(0, +(port.ht ?? 12));
       if (pht > 0) {
         p.set(`line_items[${i}][quantity]`, "1");
         p.set(`line_items[${i}][price_data][currency]`, "eur");

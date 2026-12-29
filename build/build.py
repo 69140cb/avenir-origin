@@ -34,6 +34,7 @@ import sys;sys.path.insert(0,'/home/claude/avenir-origin/build')
 import design;h=design.apply(h)
 import cle;h=cle.apply(h)
 import prixnet;h=prixnet.apply(h)
+import remise;h=remise.apply(h)
 open(OUT,'w').write(h)
 os.makedirs('/home/claude/avenir-origin/img',exist_ok=True)
 for f in os.listdir('/home/claude/suite/img'):
