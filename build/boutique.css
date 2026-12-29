@@ -110,3 +110,4 @@ body{max-width:100%}
 .bvar fieldset div{display:flex;flex-wrap:wrap;gap:8px}.bvar a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid var(--b-line,#D9CCB6);border-radius:10px;text-decoration:none;color:inherit;font-size:15px;background:#fff}
 .bvar a.on{border-color:var(--b-ink,#2B2118);box-shadow:inset 0 0 0 1px var(--b-ink,#2B2118);font-weight:650}.bvar a.alt{border-style:dashed;color:var(--b-mute)}.bvref{margin:0;font-size:14px;color:var(--b-mute)}
 .bcard .bchoix{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:99px;border:1.5px solid currentColor;text-decoration:none;color:inherit;font-weight:600;font-size:14px}
+.bqo{min-height:40px;border-radius:99px;padding:0 14px;font-weight:600;white-space:nowrap}

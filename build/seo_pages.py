@@ -215,6 +215,7 @@ def build(out, data):
     lis = ''.join(f'<li><a href="/{slugify(c)}/">{E(cat_info(c)[0])}</a> ({len(L)})</li>' for c, L in sorted(bycat.items(), key=lambda x: cat_info(x[0])[0]))
     wr('catalogue/index.html', page(f"Catalogue éclairage LED | {SHOP} Lyon", "Tout le catalogue Avenir Origin : spots, hublots, dalles, rubans et ampoules LED, livrés à Lyon, dans le Grand Lyon et partout en France.",
        DOMAIN + '/catalogue/', f'<h1>Catalogue éclairage LED</h1><p>{len(P)} produits en ligne, livrés à Lyon, dans la Métropole de Lyon et partout en France.</p><ul class="cl">{lis}</ul>'))
+    wr('google-shopping.xml', gshop(P))
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"<url><loc>{E(u)}</loc><lastmod>{d}</lastmod><priority>{pr}</priority></url>" for u, d, pr in urls]
     sm.append('</urlset>')
@@ -240,6 +241,46 @@ def variants_html(p, groups):
     li = ''.join((f'<li><b>{E(" · ".join((q.get("va") or {}).values()))}</b> · réf. {E(q.get("ref"))} (cette page)</li>' if q is p else
                   f'<li><a href="/{prod_path(q)}">{E(" · ".join((q.get("va") or {}).values()))}</a> · réf. {E(q.get("ref"))}</li>') for q in G)
     return f'<h2>Existe aussi en</h2><ul>{li}</ul>'
+
+def gshop(P):
+    """Fichier produits pour Google Merchant Center (fiches gratuites Shopping) : RSS 2.0 + espace de noms g:"""
+    X = lambda s: html.escape(str(s or ''), quote=False)
+    abs_ = lambda u: u if str(u).startswith('http') else DOMAIN + '/' + str(u).lstrip('/')
+    today = datetime.date.today()
+    it = []
+    for p in P:
+        imgs = [x for x in [p.get('img')] + list(p.get('imgs') or []) if x]
+        pr = float(p.get('price') or 0)
+        if not imgs or pr <= 0:
+            continue
+        r = rem_of(p)
+        price = (r[1] if r else pr) * (1 + TVA)
+        desc = re.sub(r'\s+', ' ', p.get('desc') or p.get('md') or p['name']).strip()
+        e = float(p.get('eco') or 0)
+        if e > 0:
+            desc += f" Éco-participation DEEE en plus : {eur(e * (1 + TVA))} TTC."
+        ean = str(p.get('ean') or '')
+        gtin = ean if re.fullmatch(r'\d{8}|\d{12,14}', ean) else ''
+        brand = p.get('brand') or ''
+        avail = 'in_stock' if p.get('dispo') == 1 else 'backorder'
+        f = [f"<g:id>{X(p.get('ref') or p['id'])}</g:id>", f"<title>{X(p['name'][:150])}</title>", f"<description>{X(desc[:4900])}</description>",
+             f"<link>{X(DOMAIN + '/' + prod_path(p))}</link>", f"<g:image_link>{X(abs_(imgs[0]))}</g:image_link>"]
+        f += [f"<g:additional_image_link>{X(abs_(u))}</g:additional_image_link>" for u in imgs[1:6]]
+        f += [f"<g:availability>{avail}</g:availability>", f"<g:price>{price:.2f} EUR</g:price>", "<g:condition>new</g:condition>"]
+        if avail == 'backorder':
+            f.append(f"<g:availability_date>{(today + datetime.timedelta(days=7)).isoformat()}T12:00+01:00</g:availability_date>")
+        if r:
+            f.append(f"<g:sale_price>{r[2] * (1 + TVA):.2f} EUR</g:sale_price>")
+        if gtin: f.append(f"<g:gtin>{gtin}</g:gtin>")
+        if brand: f.append(f"<g:brand>{X(brand)}</g:brand>")
+        if p.get('ref'): f.append(f"<g:mpn>{X(p['ref'])}</g:mpn>")
+        if not gtin and not brand: f.append("<g:identifier_exists>no</g:identifier_exists>")
+        path = [c for c in (p.get('cpath') or [p.get('cat')]) if c]
+        if path: f.append(f"<g:product_type>{X(' > '.join(path))}</g:product_type>")
+        if p.get('vg'): f.append(f"<g:item_group_id>{X(p['vg'])}</g:item_group_id>")
+        it.append('<item>' + ''.join(f) + '</item>')
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>'
+            f'<title>{SHOP}</title><link>{DOMAIN}/</link><description>Catalogue {SHOP} pour Google Shopping</description>\n' + '\n'.join(it) + '\n</channel></rss>\n')
 
 def eco_txt(p):
     e = float(p.get('eco') or 0)

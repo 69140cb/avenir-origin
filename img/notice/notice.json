@@ -474,5 +474,37 @@
     "Colis reçu et remis en stock : « 🧾 Préparer l'avoir », déjà rempli"
    ]
   ]
+ ],
+ [
+  "commande-rapide",
+  "Commande rapide et listes de chantier (pros)",
+  [
+   [
+    "img/notice/qo-1.jpg",
+    "⚡ Commande rapide : collez la liste, référence puis quantité (ou un fichier Excel)"
+   ],
+   [
+    "img/notice/qo-2.jpg",
+    "Produits et prix pro vérifiés, inconnus en rouge : « Tout ajouter au panier » ou « 💾 Enregistrer la liste »"
+   ],
+   [
+    "img/notice/qo-3.jpg",
+    "« Mon compte » → Listes de chantier : « Commander » remet toute la liste au panier"
+   ]
+  ]
+ ],
+ [
+  "google-shopping",
+  "Mettre les produits sur Google Shopping",
+  [
+   [
+    "img/notice/gs-1.jpg",
+    "SEO & référencement → « 🛍 Google Shopping » : copiez l'adresse du fichier"
+   ],
+   [
+    "img/notice/gs-2.jpg",
+    "Le parcours Merchant Center clic par clic (10 minutes, une seule fois)"
+   ]
+  ]
  ]
 ]

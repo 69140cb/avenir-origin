@@ -41,7 +41,7 @@ function bNav(A){const act=S.cat!=='Tout'?S.cat:'';let h=document.getElementById
  const F=bFams(A),L=n=>F.slice(0,n).map(c=>`<a href="#categorie-${slugify(c)}" class="${act&&(act===c||A.some(p=>bFam(p)===c&&bIn(p,act)))?'on':''}">${esc(c)}</a>`).join('');
  const inp='<input type="search" data-bq placeholder="Produit ou référence" aria-label="Rechercher un produit ou une référence">';
  const up=(el,x)=>{if(el.dataset.h!==x){const had=el.contains(document.activeElement);if(had&&el.querySelector('input'))return;el.innerHTML=x;el.dataset.h=x}const i=el.querySelector('input');if(i&&i!==document.activeElement)i.value=S.q||''};
- up(h,L(5)+inp);up($('#bnavM'),`<div class="bl">${L(20)}</div>`+inp)}
+ const qb=typeof qoOK==='function'&&qoOK()&&!bTeam()?'<button type="button" class="bqo" data-qo="open" title="Coller une liste de références pour remplir le panier">⚡ Commande rapide</button>':'';up(h,L(5)+inp+qb);up($('#bnavM'),`<div class="bl">${L(20)}</div>`+inp+qb)}
 function bHome(A){const v=vit(),c=!!v.hero.img,st=A.filter(p=>p.star).sort((a,b)=>((a.sord||999)-(b.sord||999))||((b.starAt||0)-(a.starAt||0))).slice(0,typeof STARMAX==='number'?STARMAX:8),F=bFams(A);
  const kb=(k,t)=>`<button data-bkel="${k}" aria-pressed="${BF.k===k}">${t}</button>`,ph=st.length?st:A.filter(p=>p.img&&(!bTeam()||p.stock>0)).slice(0,8);
  BVN.clear();const g=bGrp(ph);ph.length=0;ph.push(...g);
