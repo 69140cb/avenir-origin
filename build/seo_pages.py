@@ -151,6 +151,23 @@ def build(out, data):
         o = cats_over.get(c) or {}
         t, d = CATS.get(c, (c, ''))
         return (o.get('t') or t), (o.get('d') or d)
+    groups = {}
+    for p in P:
+        if p.get('vg') and p.get('va'):
+            groups.setdefault(p['vg'], []).append(p)
+    groups = {k: v for k, v in groups.items() if len(v) > 1}
+    def one_per_group(L):
+        out, seen = [], set()
+        for q in L:
+            g = q.get('vg') if q.get('vg') in groups else None
+            if g:
+                if g in seen:
+                    continue
+                seen.add(g)
+                M = [x for x in L if x.get('vg') == g]
+                q = next((x for x in M if x.get('vm')), M[0])
+            out.append(q)
+        return out
     for c, L in bycat.items():
         cs = slugify(c) or 'produits'
         ct, cd = cat_info(c)
@@ -169,16 +186,17 @@ def build(out, data):
             body = f"""{bc}<div class="pg"><div>{ph}</div><div><h1>{E(p['name'])}</h1>
 <p class="ref">Réf. {E(p.get('ref'))}{(' · EAN ' + E(p.get('ean'))) if p.get('ean') else ''}</p>
 <p class="px">{old_txt(p)}{eur(pr)} <small>TTC</small></p><p class="ref">soit {eur(net(p))} HT{eco_txt(p)}</p>
-<a class="bt" href="/#produit-{E(p.get('url'))}">Voir dans la boutique</a>
+<a class="bt" href="/#produit-{E(p.get('url'))}">Voir dans la boutique</a>{variants_html(p, groups)}
 {desc_html(p.get('desc'))}</div></div>
-<h2>Dans la même catégorie</h2><div class="gr">{''.join(card(q) for q in [q for q in L if q is not p][:8])}</div>"""
+<h2>Dans la même catégorie</h2><div class="gr">{''.join(card(q) for q in one_per_group([q for q in L if q is not p and not (p.get('vg') in groups and q.get('vg') == p.get('vg'))])[:8])}</div>"""
             ld = [{'@context': 'https://schema.org', '@type': 'Product', 'name': p['name'], 'sku': p.get('ref') or str(p['id']),
                    'image': imgs[:3] or None, 'description': (p.get('md') or '')[:300], 'category': c,
                    'brand': {'@type': 'Brand', 'name': 'Miidex Lighting'} if str(p.get('ref', '')).startswith('MI-') else None,
                    'gtin13': p.get('ean') if re.fullmatch(r'\d{13}', str(p.get('ean') or '')) else None,
                    'offers': {'@type': 'Offer', 'url': canon, 'priceCurrency': 'EUR', 'price': f"{pr:.2f}",
                               'availability': 'https://schema.org/InStock' if (p.get('stock') or 0) > 0 else 'https://schema.org/BackOrder',
-                              'itemCondition': 'https://schema.org/NewCondition', 'seller': {'@type': 'Organization', 'name': SHOP}}},
+                              'itemCondition': 'https://schema.org/NewCondition', 'seller': {'@type': 'Organization', 'name': SHOP}},
+                   'inProductGroupWithID': p.get('vg') if p.get('vg') in groups else None},
                   {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
                       {'@type': 'ListItem', 'position': 1, 'name': 'Accueil', 'item': DOMAIN + '/'},
                       {'@type': 'ListItem', 'position': 2, 'name': ct, 'item': f"{DOMAIN}/{cs}/"},
@@ -190,7 +208,7 @@ def build(out, data):
         canon = f"{DOMAIN}/{cs}/"
         body = f"""<p class="ari"><a href="/">Accueil</a> › <a href="/catalogue/">Catalogue</a> › {E(ct)}</p><h1>{E(ct)}</h1><p>{E(cd)}</p>
 <p>{len(L)} produit{'s' if len(L) > 1 else ''} · prix publics TTC · livraison à Lyon, Villeurbanne et dans tout le Grand Lyon, et expédition partout en France.</p>
-<div class="gr">{''.join(card(q) for q in L)}</div>"""
+<div class="gr">{''.join(card(q) for q in one_per_group(L))}</div>"""
         wr(f"{cs}/index.html", page(f"{ct} | {SHOP} Lyon"[:65], (cd[:150] or ct), canon, body,
                                    ld=[{'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': ct, 'url': canon}]))
         urls.append((canon, now, '0.7'))
@@ -214,6 +232,14 @@ def build(out, data):
     for cs, R in rules.items():
         wr(f"{cs}/.htaccess", '\n'.join(R) + '\n')
     return len(P), len(bycat)
+
+def variants_html(p, groups):
+    G = groups.get(p.get('vg'))
+    if not G:
+        return ''
+    li = ''.join((f'<li><b>{E(" · ".join((q.get("va") or {}).values()))}</b> · réf. {E(q.get("ref"))} (cette page)</li>' if q is p else
+                  f'<li><a href="/{prod_path(q)}">{E(" · ".join((q.get("va") or {}).values()))}</a> · réf. {E(q.get("ref"))}</li>') for q in G)
+    return f'<h2>Existe aussi en</h2><ul>{li}</ul>'
 
 def eco_txt(p):
     e = float(p.get('eco') or 0)
