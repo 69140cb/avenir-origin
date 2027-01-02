@@ -249,19 +249,32 @@ async function afterSignIn(session){cloud.authMsg='';if(session&&S.space==='adm'
  const m=cloud.members.find(x=>x.user_id===session.user.id);cloud.member=m;cloud.client=null;S.me=m.id;const u=me();u.last=new Date();
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
  const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')');PKI=null;setTimeout(()=>pkOffer().catch(()=>{}),900)}
+/* ---------- Anti-robot (Cloudflare Turnstile) : connexion, inscription, mot de passe oublié, Face ID. Clé publique du site ; la clé secrète est dans Supabase (Attack Protection) ---------- */
+const ROB_KEY='';
+const robT={id:null,tok:'',wait:[],ld:null,box:null,bad:false};
+const robGive=t=>{robT.tok=t;robT.wait.splice(0).forEach(f=>f())};
+function robWarm(){if(!ROB_KEY||robT.id!=null||robT.ld)return robT.ld;robT.bad=false;
+ robT.ld=new Promise((ok,ko)=>{if(window.turnstile)return ok();const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}).then(()=>{
+  if(!robT.box){robT.box=document.createElement('div');robT.box.id='capbox';robT.box.style.cssText='position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:2147483000';document.body.appendChild(robT.box)}
+  robT.id=window.turnstile.render(robT.box,{sitekey:ROB_KEY,language:'fr',appearance:'interaction-only',callback:robGive,'expired-callback':()=>{robT.tok=''},'error-callback':()=>{robT.bad=true;robGive('')}})}).catch(()=>{robT.bad=true;robGive('')}).finally(()=>{robT.ld=null});return robT.ld}
+async function robOpt(){if(!ROB_KEY)return{};if(robT.bad&&robT.id!=null){robT.bad=false;try{window.turnstile.reset(robT.id)}catch(e){}}await robWarm();
+ if(!robT.tok&&!robT.bad)await new Promise(ok=>{robT.wait.push(ok);setTimeout(ok,60000)});
+ const t=robT.tok;robT.tok='';if(t)setTimeout(()=>{try{window.turnstile.reset(robT.id)}catch(e){}},0);return t?{captchaToken:t}:{}}
+const robMsg=e=>/captcha/i.test((e&&(e.code||''))+' '+(e&&e.message||''))?'Vérification anti-robot non passée : rechargez la page et réessayez (un bloqueur de publicité ou un VPN peut la gêner).':'';
 /* ---------- Double authentification (code à 6 chiffres d'une appli d'authentification, Supabase MFA) ---------- */
 async function mfaInfo(){try{const[f,a]=await Promise.all([sb.auth.mfa.listFactors(),sb.auth.mfa.getAuthenticatorAssuranceLevel()]);const tot=((f.data&&f.data.totp)||[]);return{ver:tot.filter(x=>x.status==='verified'),all:tot,aal:a.data&&a.data.currentLevel}}catch(e){return{ver:[],all:[],aal:'aal1',err:e}}}
 async function mfaGate(session){const I=await mfaInfo();if(I.aal==='aal2')return true;
  if(I.ver.length){mfaAsk(I.ver[0],session);return false}
- let req=false;try{const r=await sb.from('ao_docs').select('data').eq('key','soc').maybeSingle();req=!!(r.data&&r.data.data&&r.data.data.mfaReq)}catch(e){}
+ /* la base refuse la gestion sans le code : on lui demande si l'équipe doit l'activer */
+ let req=false;try{const r=await sb.rpc('ao_mfa_state');req=!!(r.data&&r.data.req)}catch(e){}
  if(!req)return true;mfaEnroll(session,true);return false}
-function mfaAsk(f,session){open(`<div class="lgdlg"><h2>🔐 Code de sécurité</h2><p>Ouvrez votre appli d'authentification (Google Authenticator, Microsoft Authenticator, ou « Mots de passe » de l'iPhone) et tapez le code à 6 chiffres affiché pour <b>Avenir Origin</b>.</p>
+function mfaAsk(f,session,then){open(`<div class="lgdlg"><h2>🔐 Code de sécurité</h2><p>Ouvrez votre appli d'authentification (Google Authenticator, Microsoft Authenticator, ou « Mots de passe » de l'iPhone) et tapez le code à 6 chiffres affiché pour <b>Avenir Origin</b>.</p>
  <div class="fld"><label for="mfac">Code à 6 chiffres</label><input id="mfac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" title="Code à 6 chiffres de votre appli d'authentification" style="font-size:24px;letter-spacing:6px;text-align:center"></div>
  <p class="est" id="mfam"></p><div class="row"><button class="pri" id="mfaok" title="Vérifie le code et ouvre la gestion">Valider</button><button id="mfaout" title="Annule la connexion">Annuler</button></div>
  <p class="est">Téléphone perdu ? Le dirigeant peut retirer la double authentification de votre compte (Supabase → Authentication → Users).</p></div>`);
  const go=async()=>{const c=($('#mfac').value||'').replace(/\D/g,'');if(c.length!==6)return $('#mfam').textContent='Tapez les 6 chiffres';$('#mfaok').disabled=true;$('#mfam').textContent='Vérification…';
   const r=await sb.auth.mfa.challengeAndVerify({factorId:f.id,code:c});if(r.error){$('#mfaok').disabled=false;$('#mfac').value='';$('#mfam').textContent='Code refusé : attendez le code suivant et réessayez';return}
-  close();const s2=(await sb.auth.getSession()).data.session;afterSignIn(s2||session)};
+  close();if(then)return then();const s2=(await sb.auth.getSession()).data.session;afterSignIn(s2||session)};
  $('#mfaok').onclick=go;$('#mfac').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});$('#mfac').addEventListener('input',e=>{if(e.target.value.replace(/\D/g,'').length===6)go()});
  $('#mfaout').onclick=async()=>{close();await sb.auth.signOut();cloud.member=null;cloud.client=null;S.me=null;render()};setTimeout(()=>{const i=$('#mfac');i&&i.focus()},60)}
 async function mfaEnroll(session,forced){const I=await mfaInfo();for(const f of I.all.filter(x=>x.status!=='verified')){try{await sb.auth.mfa.unenroll({factorId:f.id})}catch(e){}}
@@ -294,7 +307,7 @@ const pkLS={get(k){try{return localStorage.getItem('ao-pk-'+k)}catch(e){return n
 const pkCan=()=>!!(sb&&window.PublicKeyCredential&&window.isSecureContext&&typeof sb.auth.signInWithPasskey==='function'&&/(^|\.)avenir-origin\.com$/.test(location.hostname));
 const pkAllowed=()=>{const u=cloud.member&&me();return !!(pkCan()&&u&&(u.role==='Gérant'||(S.soc&&S.soc.pkTeam)))};
 const pkDevice=()=>{const u=navigator.userAgent;return /iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?(/SM-|Samsung/i.test(u)?'Samsung':'Téléphone Android'):/Mac/.test(u)?'Mac':/Windows/.test(u)?'PC Windows':'Ordinateur'};
-function pkErr(e){const t=((e&&(e.code||''))+' '+(e&&e.name||'')+' '+(e&&e.message||'')).toLowerCase(),s=e&&e.status;
+function pkErr(e){if(robMsg(e))return robMsg(e);const t=((e&&(e.code||''))+' '+(e&&e.name||'')+' '+(e&&e.message||'')).toLowerCase(),s=e&&e.status;
  if(/previously_registered|invalidstate/.test(t))return'Cet appareil est déjà enregistré.';
  if(/notallowed|abort|ceremony|cancel/.test(t))return'Annulé, ou aucune clé enregistrée pour ce site sur cet appareil. Utilisez votre mot de passe.';
  if(/disabled|not_enabled|not enabled/.test(t)||s===404)return'Face ID / empreinte pas encore activé côté serveur. Utilisez votre mot de passe.';
@@ -303,7 +316,7 @@ function pkErr(e){const t=((e&&(e.code||''))+' '+(e&&e.name||'')+' '+(e&&e.messa
  return'Face ID / empreinte indisponible. Utilisez votre mot de passe.'}
 let pkBusy=false;
 async function pkSignIn(btn){if(pkBusy)return;pkBusy=true;const m=btn&&btn.closest('.login,.lgdlg').querySelector('#pkmsg');if(m)m.textContent='';if(btn)btn.disabled=true;
- try{const r=await sb.auth.signInWithPasskey();if(r.error||!r.data||!r.data.session){if(m)m.textContent=pkErr(r.error);return}pkLS.set('on','1');await afterSignIn(r.data.session)}
+ try{const r=await sb.auth.signInWithPasskey({options:await robOpt()});if(r.error||!r.data||!r.data.session){if(m)m.textContent=pkErr(r.error);return}pkLS.set('on','1');await afterSignIn(r.data.session)}
  catch(e){if(m)m.textContent=pkErr(e)}finally{pkBusy=false;if(btn)btn.disabled=false}}
 async function pkRegister(btn){if(pkBusy)return false;pkBusy=true;if(btn)btn.disabled=true;const bx=btn&&btn.closest('#pkask,#pkbox'),m=bx&&bx.querySelector('.pkm');if(m)m.textContent='';
  try{const r=await sb.auth.registerPasskey();if(r.error){const t=pkErr(r.error);if(/déjà enregistré/.test(t))pkLS.set('on','1');m?m.textContent=t:toast(t);return false}
@@ -432,7 +445,7 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='acf')return;e.pre
  const r=await sb.rpc('ao_update_profile',{p_name:v('#ac_n'),p_company:v('#ac_c'),p_phone:v('#ac_t'),p_address:v('#ac_a'),p_cp:v('#ac_p'),p_city:v('#ac_v')});
  if(r.error)return toast('Non enregistré : '+r.error.message);Object.assign(cloud.client,{name:v('#ac_n'),company:v('#ac_c'),phone:v('#ac_t'),address:v('#ac_a'),cp:v('#ac_p'),city:v('#ac_v')});renderAcct();toast('Coordonnées enregistrées')},true);
 const _cartView=cartView;cartView=function(){_cartView.apply(this,arguments);const c=cloud.client;if(!c)return;const f=(id,val)=>{const i=$(id);if(i&&!i.value&&val)i.value=val};f('#cn',c.company||c.name);f('#ce',c.email);f('#cv',c.city);const t=$('#ct');if(t&&c.role==='Client pro')t.value='Pro';const ce=$('#ce');if(ce)ce.readOnly=true};
-function loginView(){
+function loginView(){setTimeout(robWarm,0);
  if(!sb)return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Connexion impossible</h2><p class="sub">La base de données ne répond pas (pas de connexion internet ?). Rechargez la page.</p></div>`;
  const msg=cloud.authMsg?`<p class="est" style="color:var(--bad)">${esc(cloud.authMsg)}</p>`:'';
  if(cloud.mode==='signup')return`<div class="login lgbox"><span class="lgk">${ico('efac')}</span><h2>Créer mon compte</h2><p class="sub">Pour commander et suivre vos commandes. Membres de l'équipe : utilisez l'e-mail enregistré par le dirigeant.</p>${msg}
@@ -452,18 +465,18 @@ function tmpPwForm(id){const u=S.users.find(x=>x.id===id);if(!u)return;
  <div class="row"><button data-act="copyinv">Copier le message</button>${u.uid?`<button class="pri" data-act="sendreset" data-v="${u.id}">Envoyer le lien de mot de passe</button>`:''}</div>`)}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='authmode'){e.preventDefault();e.stopImmediatePropagation();cloud.mode=b.dataset.v;cloud.authMsg='';if(b.closest('#dlg'))return authDialog(b.dataset.v);return renderAdm()}
- if(a==='sendreset'){const u=S.users.find(x=>x.id===+b.dataset.v);const r=await sb.auth.resetPasswordForEmail(u.email,{redirectTo:location.origin+location.pathname+'#gestion'});return toast(r.error?'Envoi impossible : '+r.error.message:'E-mail envoyé à '+u.email)}
+ if(a==='sendreset'){const u=S.users.find(x=>x.id===+b.dataset.v);const r=await sb.auth.resetPasswordForEmail(u.email,{redirectTo:location.origin+location.pathname+'#gestion',...(await robOpt())});return toast(r.error?'Envoi impossible : '+(robMsg(r.error)||r.error.message):'E-mail envoyé à '+u.email)}
  if(a==='logout'){e.stopImmediatePropagation();jrTouch();await saveNow();S.cur=null;close();const wasPro=proApplied;cloud.client=null;renderAcct();cloud.member=null;S.me=null;S.pwChange=false;cloud.mode='login';try{await sb.auth.signOut()}catch(x){}if(wasPro){location.reload();return}S.space=/^#gestion/.test(location.hash)?'adm':'shop';S.mode=S.space==='adm'?'adm':'shop';render();return toast('Déconnecté')}
 },true);
 document.addEventListener('submit',async e=>{const f=e.target;if(!['lgf','lgset','sgf','fgf','pwf','tpf'].includes(f.id))return;e.preventDefault();e.stopImmediatePropagation();
  const msg=$('#lgmsg')||$('#pwmsg'),say=(t,bad=true)=>{if(msg){msg.textContent=t;msg.style.color=bad?'var(--bad)':'var(--ok)'}};
  if(!sb)return say('Base de données injoignable');
- if(f.id==='lgf'){say('Connexion…',false);const r=await sb.auth.signInWithPassword({email:$('#lge').value.trim().toLowerCase(),password:$('#lgp').value});if(r.error){$('#lgp').value='';return say(/confirm/i.test(r.error.message)?'Adresse e-mail pas encore confirmée : cliquez le lien reçu par e-mail.':'E-mail ou mot de passe incorrect.')}return afterSignIn(r.data.session)}
+ if(f.id==='lgf'){say('Connexion…',false);const r=await sb.auth.signInWithPassword({email:$('#lge').value.trim().toLowerCase(),password:$('#lgp').value,options:await robOpt()});if(r.error){if(robMsg(r.error))return say(robMsg(r.error));$('#lgp').value='';return say(/confirm/i.test(r.error.message)?'Adresse e-mail pas encore confirmée : cliquez le lien reçu par e-mail.':'E-mail ou mot de passe incorrect.')}return afterSignIn(r.data.session)}
  if(f.id==='sgf'){const p=$('#lgp').value;if(!pwRule(p))return say('Mot de passe trop faible : 12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial (! # $ % …).');if(p!==$('#lgp2').value)return say('Les deux mots de passe ne sont pas identiques.');
-  const r=await sb.auth.signUp({email:$('#lge').value.trim().toLowerCase(),password:p,options:{emailRedirectTo:location.origin+location.pathname,data:{name:($('#lgn')&&$('#lgn').value.trim())||''}}});if(r.error)return say(r.error.message);
+  const r=await sb.auth.signUp({email:$('#lge').value.trim().toLowerCase(),password:p,options:{emailRedirectTo:location.origin+location.pathname,data:{name:($('#lgn')&&$('#lgn').value.trim())||''},...(await robOpt())}});if(r.error)return say(robMsg(r.error)||r.error.message);
   if(r.data.session)return afterSignIn(r.data.session);cloud.mode='login';cloud.authMsg='';if(document.querySelector('#dlg #sgf'))close();else renderAdm();return toast('Vérifiez vos e-mails : cliquez le lien de confirmation, puis connectez-vous.')}
- if(f.id==='fgf'){const r=await sb.auth.resetPasswordForEmail($('#lge').value.trim().toLowerCase(),{redirectTo:location.origin+location.pathname+'#gestion'});return say(r.error?r.error.message:'Si cet e-mail a un accès, le lien vient de partir. Pensez aux courriers indésirables.',!!r.error)}
- if(f.id==='pwf'){const p=$('#pw1').value;if(!pwRule(p))return say('Mot de passe trop faible : 12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial (! # $ % …).');if(p!==$('#pw2').value)return say('Les deux mots de passe ne sont pas identiques.');const r=await sb.auth.updateUser({password:p});if(r.error)return say(r.error.message);S.pwChange=false;cloud.recovery=false;renderAdm();return toast('Mot de passe enregistré')}
+ if(f.id==='fgf'){const r=await sb.auth.resetPasswordForEmail($('#lge').value.trim().toLowerCase(),{redirectTo:location.origin+location.pathname+'#gestion',...(await robOpt())});return say(r.error?(robMsg(r.error)||r.error.message):'Si cet e-mail a un accès, le lien vient de partir. Pensez aux courriers indésirables.',!!r.error)}
+ if(f.id==='pwf'){const p=$('#pw1').value;if(!pwRule(p))return say('Mot de passe trop faible : 12 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial (! # $ % …).');if(p!==$('#pw2').value)return say('Les deux mots de passe ne sont pas identiques.');const ok=()=>{S.pwChange=false;cloud.recovery=false;renderAdm();toast('Mot de passe enregistré')};const r=await sb.auth.updateUser({password:p});if(!r.error)return ok();if(/aal/i.test((r.error.code||'')+' '+(r.error.message||''))){const I=await mfaInfo();if(I.ver.length){say('Tapez aussi votre code à 6 chiffres.');return mfaAsk(I.ver[0],null,async()=>{const r2=await sb.auth.updateUser({password:p});r2.error?say(r2.error.message):ok()})}}return say(r.error.message)}
 },true);
 setInterval(()=>{if(cloud.member&&Date.now()-lastAct>IDLE_MIN*6e4){saveNow();cloud.member=null;sb&&sb.auth.signOut();autoLogout('Déconnecté après '+IDLE_MIN+' minutes sans activité')}},20000);
 window.addEventListener('beforeunload',()=>{if(cloud.member){jrTouch();saveNow()}});

@@ -4,6 +4,12 @@
 // les actions d'abonnement vérifient le compte de l'équipe dans le code.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
+// Compte avec double authentification active : le code à 6 chiffres doit avoir été donné (niveau aal2 du jeton, déjà vérifié par getUser).
+// deno-lint-ignore no-explicit-any
+const mfaOk = (tok: string, u: any) => {
+  if (!(u?.factors || []).some((f: { status?: string }) => f.status === "verified")) return true;
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal === "aal2"; } catch { return false; }
+};
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -90,6 +96,7 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: me } = await admin.auth.getUser(jwt);
   if (!me?.user) return out({ error: "Connectez-vous" }, 401);
+  if (!mfaOk(jwt, me.user)) return out({ error: "Code à 6 chiffres requis : reconnectez-vous" }, 401);
   const { data: mb } = await admin.from("ao_members").select("role,name,active").eq("user_id", me.user.id).maybeSingle();
   if (!mb || mb.active === false || ["Client", "Client pro"].includes(mb.role)) return out({ error: "Réservé à l'équipe" }, 403);
   const sub = b.sub || {}, ep = String(sub.endpoint || b.endpoint || "");

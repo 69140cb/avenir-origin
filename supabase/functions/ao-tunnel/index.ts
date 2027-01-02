@@ -2,6 +2,12 @@
 // Il ne fait qu'appliquer ce que l'équipe a réglé dans la gestion (ao_docs « mtun ») : entrées, sorties, e-mails mis en file, tâches d'appel.
 // Les textes arrivent déjà mis en page par l'appli ; ici on ne remplace que les champs ({{prenom}}, {{lien}}, %%BLOC%%…).
 import { createClient } from "npm:@supabase/supabase-js@2";
+// Compte avec double authentification active : le code à 6 chiffres doit avoir été donné (niveau aal2 du jeton, déjà vérifié par getUser).
+// deno-lint-ignore no-explicit-any
+const mfaOk = (tok: string, u: any) => {
+  if (!(u?.factors || []).some((f: { status?: string }) => f.status === "verified")) return true;
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal === "aal2"; } catch { return false; }
+};
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
@@ -356,6 +362,7 @@ Deno.serve(async (req) => {
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer /, ""); const { data: me } = await admin.auth.getUser(tok);
     const { data: mb } = me?.user ? await admin.from("ao_members").select("role").eq("user_id", me.user.id).maybeSingle() : { data: null };
     if (!mb || ["Client", "Client pro"].includes(mb.role)) return out({ error: "Réservé à l'équipe" }, 403);
+    if (!mfaOk(tok, me?.user)) return out({ error: "Code à 6 chiffres requis : reconnectez-vous" }, 401);
     const k = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
     await admin.from("ao_kv").upsert({ k: "lead_key", v: k, at: new Date().toISOString() });
     return out({ ok: true, key: k, url: `${Deno.env.get("SUPABASE_URL")}/functions/v1/ao-tunnel?a=lead` });

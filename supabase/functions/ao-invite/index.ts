@@ -2,6 +2,12 @@
 // Seul un compte « Gérant » actif peut l'appeler. Le code n'est jamais stocké en clair :
 // il est renvoyé une seule fois à l'appelant, et le client doit le changer à sa première connexion.
 import { createClient } from "npm:@supabase/supabase-js@2";
+// Compte avec double authentification active : le code à 6 chiffres doit avoir été donné (niveau aal2 du jeton, déjà vérifié par getUser).
+// deno-lint-ignore no-explicit-any
+const mfaOk = (tok: string, u: any) => {
+  if (!(u?.factors || []).some((f: { status?: string }) => f.status === "verified")) return true;
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal === "aal2"; } catch { return false; }
+};
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -43,6 +49,7 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: me, error: eMe } = await admin.auth.getUser(token);
   if (eMe || !me?.user) return out({ error: "Connexion requise" }, 401);
+  if (!mfaOk(token, me.user)) return out({ error: "Code à 6 chiffres requis : reconnectez-vous" }, 401);
   const { data: mg } = await admin.from("ao_members").select("id").eq("user_id", me.user.id).in("role", ["Gérant", "Directeur général"]).eq("active", true).maybeSingle();
   if (!mg) return out({ error: "Réservé au dirigeant (Président ou Directeur général) connecté" }, 403);
 
