@@ -6,7 +6,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // deno-lint-ignore no-explicit-any
 const mfaOk = (tok: string, u: any) => {
   if (!(u?.factors || []).some((f: { status?: string }) => f.status === "verified")) return true;
-  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))).aal === "aal2"; } catch { return false; }
+  try { const p = tok.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); const c = JSON.parse(atob(p + "=".repeat((4 - p.length % 4) % 4))); return c.aal === "aal2" || (c.amr || []).some((m: { method?: string }) => m && m.method === "passkey"); } catch { return false; }
 };
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, GET, OPTIONS" };
