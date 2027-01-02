@@ -7523,7 +7523,7 @@ async function afterSignIn(session){cloud.authMsg='';if(session&&S.space==='adm'
  S.cur={u:m.id,d:new Date(),f:new Date(),app:/Mobi|iPhone|Android/i.test(navigator.userAgent)?'Mobile':'Ordinateur',ecr:[]};S.log.push(S.cur);
  const toGestion=S.space==='adm'||S.mode!=='shop';S.space='adm';S.mode=toGestion?'adm':'shop';S.dd=null;lastAct=Date.now();close();render();renderAcct();setSaved('Enregistré');toast('Connecté : '+u.name+' ('+RL(u.role)+')');PKI=null;setTimeout(()=>pkOffer().catch(()=>{}),900)}
 /* ---------- Anti-robot (Cloudflare Turnstile) : connexion, inscription, mot de passe oublié, Face ID. Clé publique du site ; la clé secrète est dans Supabase (Attack Protection) ---------- */
-const ROB_KEY='';
+const ROB_KEY='0x4AAAAAAHN25-LtH9RZIbTO';
 const robT={id:null,tok:'',wait:[],ld:null,box:null,bad:false};
 const robGive=t=>{robT.tok=t;robT.wait.splice(0).forEach(f=>f())};
 function robWarm(){if(!ROB_KEY||robT.id!=null||robT.ld)return robT.ld;robT.bad=false;
